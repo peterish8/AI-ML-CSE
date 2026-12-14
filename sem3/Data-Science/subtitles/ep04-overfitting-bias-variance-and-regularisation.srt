@@ -1,0 +1,843 @@
+1
+00:00:00,600 --> 00:00:04,754
+Two friends, Asha and Kiran, have the same
+maths exam next week.
+
+2
+00:00:05,229 --> 00:00:09,346
+Asha practises how to solve each kind of
+question. Kiran memorises last year's
+
+3
+00:00:09,346 --> 00:00:13,462
+paper. Every answer, word for word.
+
+4
+00:00:14,062 --> 00:00:19,338
+They both try last year's paper. Kiran
+scores a hundred. Asha scores eighty five.
+
+5
+00:00:19,813 --> 00:00:22,460
+Kiran looks like a genius. For about a
+week.
+
+6
+00:00:23,060 --> 00:00:26,978
+Then the real exam arrives, with new
+questions. Asha gets eighty. Kiran gets
+
+7
+00:00:26,978 --> 00:00:30,896
+thirty, and a long talk with his parents.
+
+8
+00:00:31,621 --> 00:00:35,410
+Models do exactly what Kiran did. It's
+called overfitting.
+
+9
+00:00:36,010 --> 00:00:38,980
+Today we'll catch it, understand why it
+happens, and fix it with a trick called
+
+10
+00:00:38,980 --> 00:00:41,949
+regularisation.
+
+11
+00:00:43,449 --> 00:00:49,104
+Last time, in episode 3, you fitted
+regression with many features, checked its
+
+12
+00:00:49,104 --> 00:00:54,759
+assumptions with residuals, and graded it
+with R², RMSE and MAE.
+
+13
+00:00:55,359 --> 00:00:58,720
+Today, we stop models from memorising the
+training data.
+
+14
+00:00:59,820 --> 00:01:02,831
+By the end, you'll bend a straight line
+into a curve, and spot when a model
+
+15
+00:01:02,831 --> 00:01:05,842
+underfits or overfits.
+
+16
+00:01:06,317 --> 00:01:09,660
+You'll understand bias and variance, and
+tame a model with Ridge, Lasso and
+
+17
+00:01:09,660 --> 00:01:13,004
+ElasticNet, in Python.
+
+18
+00:01:16,554 --> 00:01:21,832
+Here's some new data. Meera is learning to
+type. Every week, she takes a typing test.
+
+19
+00:01:22,307 --> 00:01:27,234
+Along the bottom, weeks of practice. Up
+the side, her speed in words per minute.
+
+20
+00:01:27,834 --> 00:01:31,251
+At first she gets faster quickly, from
+forty five words a minute to about a
+
+21
+00:01:31,251 --> 00:01:34,667
+hundred by week six. Then it slows down,
+and after week seven she stops getting
+
+22
+00:01:34,667 --> 00:01:38,084
+faster.
+
+23
+00:01:38,684 --> 00:01:42,834
+A straight line can't follow that bend. It
+just keeps climbing. By the end of the
+
+24
+00:01:42,834 --> 00:01:46,983
+year it says she'll type almost four
+hundred words a minute.
+
+25
+00:01:47,458 --> 00:01:50,724
+That's the trouble with straight lines.
+They never get tired.
+
+26
+00:01:51,449 --> 00:01:54,506
+So here's the trick. Keep the same linear
+regression, but give it new features made
+
+27
+00:01:54,506 --> 00:01:57,563
+from the old one.
+
+28
+00:01:58,163 --> 00:02:01,856
+Next to weeks, add weeks squared. And
+weeks cubed, if you like.
+
+29
+00:02:02,331 --> 00:02:07,219
+Week two becomes four, then eight. Week
+three becomes nine, then twenty seven.
+
+30
+00:02:07,819 --> 00:02:11,638
+The model is still just weights times
+features, plus b. But because the features
+
+31
+00:02:11,638 --> 00:02:15,457
+bend, the picture it draws is a curve.
+
+32
+00:02:16,057 --> 00:02:20,010
+This is called polynomial regression. The
+highest power you add is called the
+
+33
+00:02:20,010 --> 00:02:23,962
+degree. Degree one is our old straight
+line.
+
+34
+00:02:24,562 --> 00:02:27,289
+In Python, a helper called polynomial
+features makes these extra columns for
+
+35
+00:02:27,289 --> 00:02:30,016
+you.
+
+36
+00:02:30,616 --> 00:02:35,549
+So the only question left is how much bend
+to allow. Let's try three choices.
+
+37
+00:02:38,849 --> 00:02:42,256
+Degree one. A straight line. It misses the
+fast start and the flat end. It's too
+
+38
+00:02:42,256 --> 00:02:45,664
+simple for this pattern.
+
+39
+00:02:46,264 --> 00:02:48,971
+That's underfitting. The model hasn't
+learned the pattern, even on the data it
+
+40
+00:02:48,971 --> 00:02:51,678
+trained on.
+
+41
+00:02:52,278 --> 00:02:55,380
+Degree three. A gentle curve. Fast at
+first, then it levels off. That looks like
+
+42
+00:02:55,380 --> 00:02:58,483
+real learning.
+
+43
+00:02:59,083 --> 00:03:03,029
+Degree nine. Ten dots, and a curve with
+all the bends it wants. It passes through
+
+44
+00:03:03,029 --> 00:03:06,975
+every single dot. Training error: zero.
+
+45
+00:03:07,575 --> 00:03:10,816
+Sounds perfect. But look at what it does
+between the dots.
+
+46
+00:03:11,291 --> 00:03:15,328
+Between her first two tests, it shoots up
+to almost a hundred, then dives back down.
+
+47
+00:03:15,328 --> 00:03:19,364
+Meera did not have one magic Tuesday.
+
+48
+00:03:19,964 --> 00:03:23,710
+And ask it about week zero, before she
+ever practised. It says minus four hundred
+
+49
+00:03:23,710 --> 00:03:27,455
+words per minute. She'd be un-typing.
+
+50
+00:03:28,180 --> 00:03:32,411
+This is overfitting. The model learned the
+noise, instead of the pattern.
+
+51
+00:03:33,011 --> 00:03:37,103
+Some weeks she slept badly. Some weeks the
+test happened to be easy. That random up
+
+52
+00:03:37,103 --> 00:03:41,195
+and down is noise, and no model should
+copy it.
+
+53
+00:03:41,795 --> 00:03:43,666
+It's Kiran with last year's paper.
+
+54
+00:03:44,266 --> 00:03:47,212
+How do we catch it? The same rule as last
+time. Grade the model on tests it has
+
+55
+00:03:47,212 --> 00:03:50,158
+never seen.
+
+56
+00:03:50,633 --> 00:03:53,812
+Meera took nine more tests, in between the
+others. We fit on the first ten, then
+
+57
+00:03:53,812 --> 00:03:56,991
+grade on these nine.
+
+58
+00:03:57,591 --> 00:04:01,745
+R squared on training, then on the new
+tests. Degree one: zero point seven four,
+
+59
+00:04:01,745 --> 00:04:05,898
+then zero point eight one. Low on both.
+
+60
+00:04:06,498 --> 00:04:11,763
+Degree three: zero point nine two, then
+zero point nine seven. High on both.
+
+61
+00:04:12,238 --> 00:04:15,370
+Degree nine: a perfect one on training,
+then zero point two two on the new tests.
+
+62
+00:04:15,370 --> 00:04:18,502
+It fell apart.
+
+63
+00:04:19,102 --> 00:04:23,485
+So here's the rule. Low on both means
+underfit. Great on training but poor on
+
+64
+00:04:23,485 --> 00:04:27,868
+new data means overfit. Good on both, just
+right.
+
+65
+00:04:28,718 --> 00:04:32,311
+Quick check. A model scores zero point
+nine nine on training, and zero point six
+
+66
+00:04:32,311 --> 00:04:35,904
+on new data. Which is it?
+
+67
+00:04:37,504 --> 00:04:40,941
+Overfit. Great at its own homework, poor
+at anything new.
+
+68
+00:04:44,241 --> 00:04:47,483
+These two problems have names. Bias and
+variance.
+
+69
+00:04:47,958 --> 00:04:51,835
+Picture a dartboard. The bullseye is the
+true answer. Each dart is the model,
+
+70
+00:04:51,835 --> 00:04:55,711
+trained on a slightly different set of
+data.
+
+71
+00:04:56,311 --> 00:04:59,087
+Low bias, low variance. The darts are
+tight, right on the bullseye. That's the
+
+72
+00:04:59,087 --> 00:05:01,863
+dream.
+
+73
+00:05:02,463 --> 00:05:05,375
+High bias, low variance. Tight together,
+but all in the wrong place. Consistently
+
+74
+00:05:05,375 --> 00:05:08,287
+wrong.
+
+75
+00:05:08,887 --> 00:05:11,997
+That's the straight line. Give it any data
+and it draws much the same line, and it
+
+76
+00:05:11,997 --> 00:05:15,107
+always misses the bend.
+
+77
+00:05:15,707 --> 00:05:19,276
+That's what bias is. The mistake is built
+into the shape. A line can never bend,
+
+78
+00:05:19,276 --> 00:05:22,845
+however much data you give it.
+
+79
+00:05:23,445 --> 00:05:27,600
+Low bias, high variance. Spread all over,
+but centred on the bullseye. Right on
+
+80
+00:05:27,600 --> 00:05:31,754
+average, but every single throw is wild.
+
+81
+00:05:32,354 --> 00:05:37,086
+That's degree nine. Change one test day,
+and the whole wiggly curve changes.
+
+82
+00:05:37,686 --> 00:05:42,001
+With so much freedom, it bends to fit
+whatever dots it happens to get.
+
+83
+00:05:42,601 --> 00:05:45,939
+And high bias with high variance.
+Everywhere, and wrong on average. That's
+
+84
+00:05:45,939 --> 00:05:49,277
+darts at the pub after midnight.
+
+85
+00:05:50,002 --> 00:05:54,838
+So bias means wrong on average, because
+the model is too simple. Variance means
+
+86
+00:05:54,838 --> 00:05:59,673
+jumpy, because it's too sensitive to the
+exact data it saw.
+
+87
+00:06:00,273 --> 00:06:04,894
+A weather app that says thirty degrees
+every single day has high bias. One that
+
+88
+00:06:04,894 --> 00:06:09,514
+changes its whole forecast every hour has
+high variance.
+
+89
+00:06:10,114 --> 00:06:14,032
+One more useful fact. More data calms
+variance. With a thousand tests, degree
+
+90
+00:06:14,032 --> 00:06:17,951
+nine has far less room to wiggle. But more
+data can't fix bias. A line is still a
+
+91
+00:06:17,951 --> 00:06:21,869
+line.
+
+92
+00:06:22,719 --> 00:06:27,089
+Now let's turn the degree up from one to
+nine, and measure the error each time.
+
+93
+00:06:27,564 --> 00:06:32,282
+Error on training keeps falling. More
+bends always fit the training dots better.
+
+94
+00:06:32,882 --> 00:06:36,096
+Error on new tests falls at first, while
+bias drops. Then it climbs again, as
+
+95
+00:06:36,096 --> 00:06:39,310
+variance takes over.
+
+96
+00:06:39,910 --> 00:06:42,671
+That makes a U shape. The bottom of the U
+is the sweet spot. For Meera, that's
+
+97
+00:06:42,671 --> 00:06:45,432
+degree three.
+
+98
+00:06:46,032 --> 00:06:49,792
+Notice that degrees two, three and four
+are all close. There's usually a small
+
+99
+00:06:49,792 --> 00:06:53,553
+range that works, not one magic number.
+
+100
+00:06:54,153 --> 00:06:56,850
+This is the bias variance tradeoff. Less
+of one usually costs you more of the
+
+101
+00:06:56,850 --> 00:06:59,548
+other.
+
+102
+00:07:02,848 --> 00:07:06,102
+So how do we keep a bendy model without
+letting it go wild? Look at the nine
+
+103
+00:07:06,102 --> 00:07:09,357
+weights of that degree nine curve.
+
+104
+00:07:09,832 --> 00:07:13,892
+To make those wild swings, it needs huge
+weights. Plus seven hundred here, minus
+
+105
+00:07:13,892 --> 00:07:17,953
+twelve hundred there, pulling against each
+other.
+
+106
+00:07:18,553 --> 00:07:22,239
+Regularisation adds one rule. Big weights
+cost extra.
+
+107
+00:07:22,714 --> 00:07:26,604
+Normally the model only tries to make the
+error small. Now it has to keep the error
+
+108
+00:07:26,604 --> 00:07:30,493
+small and the weights small, both at once.
+
+109
+00:07:31,093 --> 00:07:33,773
+So a weight only gets to be big if it
+earns it, by cutting the error by more
+
+110
+00:07:33,773 --> 00:07:36,452
+than it costs.
+
+111
+00:07:37,052 --> 00:07:41,456
+The number that sets how much big weights
+cost is called alpha. Alpha zero means no
+
+112
+00:07:41,456 --> 00:07:45,861
+extra cost at all, which is just plain
+regression.
+
+113
+00:07:46,461 --> 00:07:49,559
+The first kind is Ridge. The extra cost is
+the sum of the squared weights. People
+
+114
+00:07:49,559 --> 00:07:52,657
+call this L2.
+
+115
+00:07:53,257 --> 00:07:58,148
+Ridge shrinks every weight towards zero,
+but almost never all the way to zero.
+
+116
+00:07:58,748 --> 00:08:04,782
+Here's degree nine again, with Ridge and a
+small alpha of zero point one. The wild
+
+117
+00:08:04,782 --> 00:08:10,817
+swings are gone. Training, zero point nine
+four. New tests, zero point nine six.
+
+118
+00:08:11,417 --> 00:08:15,479
+Its biggest weight is now about twenty
+six, instead of twelve hundred.
+
+119
+00:08:16,079 --> 00:08:20,982
+Think of alpha as a dial. Turn it too
+high, and every weight gets squashed, and
+
+120
+00:08:20,982 --> 00:08:25,886
+you're back to underfitting. Too low, and
+it's plain regression, wiggles and all.
+
+121
+00:08:26,486 --> 00:08:30,172
+Ridge, Lasso and ElasticNet all have this
+same dial. They only differ in how they
+
+122
+00:08:30,172 --> 00:08:33,859
+measure the size of the weights.
+
+123
+00:08:34,584 --> 00:08:38,484
+The second kind is Lasso. Here the extra
+cost is the sum of the weights' sizes,
+
+124
+00:08:38,484 --> 00:08:42,384
+ignoring minus signs. That's L1.
+
+125
+00:08:42,984 --> 00:08:47,626
+Lasso does something Ridge doesn't. It
+pushes some weights to exactly zero.
+
+126
+00:08:48,226 --> 00:08:51,988
+Why the difference? With Ridge, a small
+weight squared is tiny. Zero point one
+
+127
+00:08:51,988 --> 00:08:55,750
+squared is zero point zero one.
+
+128
+00:08:56,100 --> 00:08:59,489
+So there's almost no reason to push it the
+last bit to zero.
+
+129
+00:08:59,964 --> 00:09:03,035
+With Lasso, even a small weight costs its
+full size. So it's often cheaper to drop
+
+130
+00:09:03,035 --> 00:09:06,106
+it completely.
+
+131
+00:09:06,831 --> 00:09:10,176
+Remember our flats from last time? We put
+every column on the same scale first, so
+
+132
+00:09:10,176 --> 00:09:13,522
+the weights are fair to compare.
+
+133
+00:09:13,997 --> 00:09:18,430
+Then we add two useless columns: the door
+number, and a paint colour code.
+
+134
+00:09:18,905 --> 00:09:23,214
+Plain regression gives every column some
+weight, even door and paint. Ridge pulls
+
+135
+00:09:23,214 --> 00:09:27,524
+the biggest ones in, but every column
+keeps a little.
+
+136
+00:09:28,124 --> 00:09:31,565
+Lasso sets door and paint to exactly zero.
+It threw them out for us. So Lasso also
+
+137
+00:09:31,565 --> 00:09:35,006
+picks your features.
+
+138
+00:09:35,731 --> 00:09:39,865
+The third kind is ElasticNet. It's a mix
+of both costs. It shrinks like Ridge, and
+
+139
+00:09:39,865 --> 00:09:43,999
+can still zero things out like Lasso.
+
+140
+00:09:44,474 --> 00:09:46,836
+Here it drops paint, and keeps a little
+door.
+
+141
+00:09:47,436 --> 00:09:52,726
+It's handy when some features are close
+twins. Lasso tends to keep one twin and
+
+142
+00:09:52,726 --> 00:09:58,017
+drop the other, almost at random.
+ElasticNet shares the weight between them.
+
+143
+00:09:58,742 --> 00:10:02,190
+So how do you pick alpha? Try a few
+values, and keep the one that scores best
+
+144
+00:10:02,190 --> 00:10:05,638
+on data the model hasn't seen.
+
+145
+00:10:06,113 --> 00:10:09,213
+For Meera, zero point one wins. Smaller
+lets the wiggles back in. Bigger flattens
+
+146
+00:10:09,213 --> 00:10:12,312
+the curve.
+
+147
+00:10:12,912 --> 00:10:16,967
+And always judge on data the model hasn't
+seen. If you picked alpha by the training
+
+148
+00:10:16,967 --> 00:10:21,022
+score, you'd pick zero, every single time.
+
+149
+00:10:22,922 --> 00:10:26,387
+Let's do this in Python. Meera's weeks and
+speeds go into numpy arrays, along with
+
+150
+00:10:26,387 --> 00:10:29,851
+the nine new tests.
+
+151
+00:10:30,326 --> 00:10:33,704
+The reshape turns the list into one
+column, because S K learn always wants a
+
+152
+00:10:33,704 --> 00:10:37,082
+table, even for one feature.
+
+153
+00:10:37,557 --> 00:10:41,026
+Make pipeline chains steps together. Scale
+the weeks, make the polynomial features,
+
+154
+00:10:41,026 --> 00:10:44,495
+then fit a regression.
+
+155
+00:10:45,095 --> 00:10:48,613
+Loop over degree one, three and nine. Fit
+on the training tests, then print R
+
+156
+00:10:48,613 --> 00:10:52,130
+squared for training and for the new
+tests. Score is a shortcut that gives you
+
+157
+00:10:52,130 --> 00:10:55,648
+R squared.
+
+158
+00:10:56,248 --> 00:10:58,267
+There's the whole story in three lines.
+
+159
+00:10:58,742 --> 00:11:03,606
+Degree one is low on both. Degree three is
+high on both. Degree nine aces training,
+
+160
+00:11:03,606 --> 00:11:08,469
+then scores zero point two two on the new
+tests.
+
+161
+00:11:09,194 --> 00:11:14,719
+Now the fix. Same degree nine, but scale
+again after making the powers, because
+
+162
+00:11:14,719 --> 00:11:20,245
+weeks to the ninth is a giant number. And
+end with Ridge, alpha zero point one.
+
+163
+00:11:20,720 --> 00:11:24,605
+Zero point nine four and zero point nine
+six. Tamed.
+
+164
+00:11:25,330 --> 00:11:28,282
+Lasso and ElasticNet work the same way.
+Import them, and drop them in where Ridge
+
+165
+00:11:28,282 --> 00:11:31,233
+is.
+
+166
+00:11:31,833 --> 00:11:35,619
+Your turn. Set alpha to ten, and watch the
+model underfit.
+
+167
+00:11:36,219 --> 00:11:39,140
+For a bigger challenge, swap Ridge for
+Lasso, and count how many weights end up
+
+168
+00:11:39,140 --> 00:11:42,061
+exactly zero.
+
+169
+00:11:45,611 --> 00:11:46,501
+Quick recap.
+
+170
+00:11:46,976 --> 00:11:50,429
+One. Give a linear model powers of a
+feature and it draws curves. Too few bends
+
+171
+00:11:50,429 --> 00:11:53,883
+underfits, too many overfits, and
+comparing training with new data tells you
+
+172
+00:11:53,883 --> 00:11:57,336
+which.
+
+173
+00:11:57,811 --> 00:12:02,274
+Two. Bias means wrong on average, from a
+model that's too simple. Variance means
+
+174
+00:12:02,274 --> 00:12:06,736
+jumpy, from a model too sensitive to its
+data.
+
+175
+00:12:07,211 --> 00:12:11,646
+Three. Regularisation makes big weights
+cost extra. Ridge shrinks them, Lasso
+
+176
+00:12:11,646 --> 00:12:16,080
+zeroes some out, and ElasticNet mixes the
+two.
+
+177
+00:12:17,430 --> 00:12:21,734
+Your task. With Meera's data, try every
+degree from one to nine.
+
+178
+00:12:22,209 --> 00:12:26,455
+Print the score on the new tests for each
+one, and find the bottom of the U.
+
+179
+00:12:27,805 --> 00:12:32,705
+Next episode: logistic regression, and
+what to do when one class is rare.
+
+180
+00:12:33,305 --> 00:12:34,144
+See you soon.

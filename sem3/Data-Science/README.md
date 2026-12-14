@@ -11,7 +11,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 1 | What data science really is: the lifecycle and the kinds of ML problems | 11:56 | [Watch](ep01-what-data-science-really-is.mp4) | [srt](subtitles/ep01-what-data-science-really-is.srt) |
 | 2 | Simple linear regression: fitting the best straight line | 11:42 | [Watch](ep02-simple-linear-regression.mp4) | [srt](subtitles/ep02-simple-linear-regression.srt) |
 | 3 | Multiple linear regression and how to grade it: R², RMSE, MAE and residuals | 12:27 | [Watch](ep03-multiple-linear-regression.mp4) | [srt](subtitles/ep03-multiple-linear-regression.srt) |
-| 4 | Overfitting, bias-variance and regularisation: Ridge, Lasso and ElasticNet | ~15 min | coming soon |  |
+| 4 | Overfitting, bias-variance and regularisation: Ridge, Lasso and ElasticNet | 12:37 | [Watch](ep04-overfitting-bias-variance-and-regularisation.mp4) | [srt](subtitles/ep04-overfitting-bias-variance-and-regularisation.srt) |
 | 5 | Logistic regression and imbalanced data: sigmoid, boundaries and SMOTE | ~14 min | coming soon |  |
 | 6 | Grading a classifier: accuracy, precision, recall, F1 and ROC-AUC | ~13 min | coming soon |  |
 | 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | ~13 min | coming soon |  |
