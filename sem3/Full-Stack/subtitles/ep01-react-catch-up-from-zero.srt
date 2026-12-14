@@ -1,0 +1,765 @@
+1
+00:00:00,600 --> 00:00:03,335
+If React feels like magic, it's only
+because nobody showed you the one rule it
+
+2
+00:00:03,335 --> 00:00:06,069
+runs on.
+
+3
+00:00:06,794 --> 00:00:10,055
+Here it is. When state changes, the screen
+redraws.
+
+4
+00:00:11,030 --> 00:00:14,901
+That's the whole trick. Instagram's
+website runs on it. So does that college
+
+5
+00:00:14,901 --> 00:00:18,773
+portal that logs you out every five
+minutes.
+
+6
+00:00:19,498 --> 00:00:23,262
+And if you're an AI and ML student
+wondering why you need this: every model
+
+7
+00:00:23,262 --> 00:00:27,027
+you build needs a screen that people can
+actually click. That screen is very often
+
+8
+00:00:27,027 --> 00:00:30,791
+React.
+
+9
+00:00:31,641 --> 00:00:35,110
+Today we build React from zero. If you
+know a little JavaScript, a function, an
+
+10
+00:00:35,110 --> 00:00:38,578
+array, an object, you're ready.
+
+11
+00:00:39,928 --> 00:00:44,671
+By the end, you'll know components and
+props, useState, useEffect, useRef and
+
+12
+00:00:44,671 --> 00:00:49,414
+Context. Five ideas, and you'll type every
+one of them yourself.
+
+13
+00:00:52,964 --> 00:00:56,240
+Before React, if you wanted to change
+something on a page, you found the element
+
+14
+00:00:56,240 --> 00:00:59,515
+yourself and changed it by hand.
+
+15
+00:00:59,990 --> 00:01:03,810
+Find the counter, change its text. Find
+the cart badge, change that too. Forget
+
+16
+00:01:03,810 --> 00:01:07,629
+one, and the page lies to the user.
+
+17
+00:01:08,479 --> 00:01:12,282
+React flips this around. You don't change
+the page. You describe what the page
+
+18
+00:01:12,282 --> 00:01:16,085
+should look like, for the data you have
+right now.
+
+19
+00:01:16,685 --> 00:01:19,758
+When the data changes, React redraws the
+parts that changed. You never touch the
+
+20
+00:01:19,758 --> 00:01:22,832
+page by hand.
+
+21
+00:01:23,557 --> 00:01:27,016
+People write it as a tiny formula. UI
+equals a function of state. Give it the
+
+22
+00:01:27,016 --> 00:01:30,475
+data, it gives you the screen.
+
+23
+00:01:31,700 --> 00:01:35,904
+Let's get a project running. Open a
+terminal and type npm create vite at
+
+24
+00:01:35,904 --> 00:01:40,108
+latest. Pick React, then JavaScript.
+
+25
+00:01:40,708 --> 00:01:44,108
+Then go into the folder, run npm install,
+then npm run dev, and open the link it
+
+26
+00:01:44,108 --> 00:01:47,507
+prints.
+
+27
+00:01:48,232 --> 00:01:51,368
+You'll see a spinning logo.
+Congratulations, you're a React developer.
+
+28
+00:01:51,368 --> 00:01:54,503
+Well, sort of. Let's earn it.
+
+29
+00:01:58,053 --> 00:02:02,342
+Look at any web page, and you can cut it
+into pieces. A navbar. A sidebar. A list
+
+30
+00:02:02,342 --> 00:02:06,632
+of posts. Each post. Each like button.
+
+31
+00:02:07,357 --> 00:02:10,543
+In React, each piece is a component. And a
+component is just a function that returns
+
+32
+00:02:10,543 --> 00:02:13,728
+what to show.
+
+33
+00:02:14,328 --> 00:02:18,986
+Here's one. A function called Welcome. It
+returns a heading that says hello.
+
+34
+00:02:19,586 --> 00:02:24,735
+That HTML-looking thing inside JavaScript
+is called JSX. It's not HTML. It's
+
+35
+00:02:24,735 --> 00:02:29,884
+JavaScript wearing an HTML costume.
+
+36
+00:02:30,734 --> 00:02:34,906
+One rule. Component names start with a
+capital letter. Lowercase names are kept
+
+37
+00:02:34,906 --> 00:02:39,077
+for normal tags, like div and h1.
+
+38
+00:02:39,802 --> 00:02:43,531
+You use a component like a tag. Welcome,
+inside angle brackets. Use it three times,
+
+39
+00:02:43,531 --> 00:02:47,260
+and you get three headings.
+
+40
+00:02:48,110 --> 00:02:52,859
+And components hold other components. Your
+whole App is just one big component, made
+
+41
+00:02:52,859 --> 00:02:57,608
+of smaller ones. Lego bricks inside bigger
+Lego bricks.
+
+42
+00:02:58,458 --> 00:03:01,554
+But three identical headings is boring. We
+want to greet different people. That's
+
+43
+00:03:01,554 --> 00:03:04,649
+what props are for.
+
+44
+00:03:05,249 --> 00:03:09,265
+You pass a value in, like an attribute.
+name equals Asha.
+
+45
+00:03:09,865 --> 00:03:15,368
+Inside, the function gets one object,
+called props. And props dot name is Asha.
+
+46
+00:03:15,968 --> 00:03:20,580
+The curly braces mean: this part is
+JavaScript, so put its value here.
+
+47
+00:03:21,430 --> 00:03:25,324
+So props are just function arguments. The
+parent passes them down, the child reads
+
+48
+00:03:25,324 --> 00:03:29,217
+them, and the child never changes them.
+
+49
+00:03:29,942 --> 00:03:33,850
+Props can be anything. Text, numbers,
+arrays, even functions. And passing a
+
+50
+00:03:33,850 --> 00:03:37,758
+function down is how a child tells its
+parent that something happened, like a
+
+51
+00:03:37,758 --> 00:03:41,666
+button that was clicked.
+
+52
+00:03:42,516 --> 00:03:45,765
+Data flows one way, from parent to child.
+Like pocket money. It goes down, never up.
+
+53
+00:03:45,765 --> 00:03:49,015
+Sadly.
+
+54
+00:03:52,565 --> 00:03:56,484
+Props come from outside. But what about
+data a component owns and changes by
+
+55
+00:03:56,484 --> 00:04:00,403
+itself? Like the number on a like counter.
+
+56
+00:04:01,003 --> 00:04:04,216
+Your first idea might be a normal
+variable. let count equals zero. On click,
+
+57
+00:04:04,216 --> 00:04:07,430
+count plus plus.
+
+58
+00:04:08,155 --> 00:04:11,484
+You click. Nothing happens on screen. The
+variable did change. But React has no idea
+
+59
+00:04:11,484 --> 00:04:14,813
+it should redraw.
+
+60
+00:04:15,538 --> 00:04:18,474
+React only redraws when you tell it
+something changed, and a normal variable
+
+61
+00:04:18,474 --> 00:04:21,410
+can't tell it anything.
+
+62
+00:04:22,260 --> 00:04:25,166
+That's what useState is for. It gives you
+two things. The current value, and a
+
+63
+00:04:25,166 --> 00:04:28,071
+function to change it.
+
+64
+00:04:28,671 --> 00:04:33,420
+Read this line as: count, and setCount,
+come from useState, starting at zero.
+
+65
+00:04:34,270 --> 00:04:36,971
+On click, we call setCount with count plus
+one.
+
+66
+00:04:37,696 --> 00:04:42,749
+Now watch. setCount saves the new value
+and tells React. React calls your function
+
+67
+00:04:42,749 --> 00:04:47,802
+again. This time useState hands back one,
+so the screen shows one.
+
+68
+00:04:48,652 --> 00:04:52,734
+That's our rule from the start. State
+changes, the component runs again, the
+
+69
+00:04:52,734 --> 00:04:56,817
+screen redraws. That run is called a
+re-render.
+
+70
+00:04:57,542 --> 00:05:00,322
+And only that component, and the ones
+inside it, re-render. The rest of the page
+
+71
+00:05:00,322 --> 00:05:03,103
+stays put.
+
+72
+00:05:03,953 --> 00:05:08,848
+Here's a sneaky one. Call setCount of
+count plus one three times in a row, and
+
+73
+00:05:08,848 --> 00:05:13,744
+the count only goes up by one. All three
+read the same old count.
+
+74
+00:05:14,344 --> 00:05:19,316
+When the new value depends on the old one,
+pass a function instead. setCount, c arrow
+
+75
+00:05:19,316 --> 00:05:24,288
+c plus one. Now React feeds each call the
+latest value.
+
+76
+00:05:25,138 --> 00:05:28,798
+You can call useState as many times as you
+like. One for the count, one for a name,
+
+77
+00:05:28,798 --> 00:05:32,458
+one for whether a menu is open.
+
+78
+00:05:33,308 --> 00:05:37,062
+One warning. Never change state directly,
+like count equals five. React won't
+
+79
+00:05:37,062 --> 00:05:40,816
+notice. Always use the setter.
+
+80
+00:05:42,041 --> 00:05:47,687
+Try it yourself. In App dot jsx, make a
+counter. A button that shows the count and
+
+81
+00:05:47,687 --> 00:05:53,333
+adds one on every click. Then add a second
+button that resets it to zero.
+
+82
+00:05:57,133 --> 00:06:01,987
+A component's main job is to return what
+to show. Quickly, and nothing else.
+
+83
+00:06:02,587 --> 00:06:07,438
+But sometimes you need to do something
+outside the drawing. Fetch data from a
+
+84
+00:06:07,438 --> 00:06:12,288
+server. Start a timer. Change the tab
+title. These are called side effects.
+
+85
+00:06:13,013 --> 00:06:16,502
+useEffect is where side effects live. You
+give it a function, and React runs it
+
+86
+00:06:16,502 --> 00:06:19,992
+after the screen has updated.
+
+87
+00:06:20,592 --> 00:06:23,390
+Here, after every render, we set the tab
+title to the count. Click, and the tab
+
+88
+00:06:23,390 --> 00:06:26,189
+updates.
+
+89
+00:06:27,039 --> 00:06:30,991
+Now the second part, the dependency array.
+It's the list after the function, and it
+
+90
+00:06:30,991 --> 00:06:34,943
+tells React when to run the effect again.
+
+91
+00:06:35,543 --> 00:06:39,049
+No array at all? It runs after every
+single render.
+
+92
+00:06:39,649 --> 00:06:43,332
+An empty array? It runs once, when the
+component first appears. Perfect for
+
+93
+00:06:43,332 --> 00:06:47,016
+loading data when the page opens.
+
+94
+00:06:47,616 --> 00:06:52,853
+count inside the array? It runs the first
+time, and then only when count changes.
+
+95
+00:06:53,578 --> 00:06:57,223
+Think of the array as a watch list. React
+checks: did anything on my list change? If
+
+96
+00:06:57,223 --> 00:07:00,868
+yes, run again. If no, skip.
+
+97
+00:07:01,968 --> 00:07:05,371
+Here's a mistake everyone makes once. You
+fetch data in an effect with no array, and
+
+98
+00:07:05,371 --> 00:07:08,775
+the data goes into state.
+
+99
+00:07:09,250 --> 00:07:12,218
+State changes, so React re-renders. The
+effect runs again, and fetches again.
+
+100
+00:07:12,218 --> 00:07:15,187
+Forever.
+
+101
+00:07:15,787 --> 00:07:21,134
+Your laptop fan will let you know. The fix
+is that empty array. Fetch once, and stop.
+
+102
+00:07:22,359 --> 00:07:25,492
+Here's the real version you'll write all
+the time. Inside the effect, fetch the
+
+103
+00:07:25,492 --> 00:07:28,626
+users from an API.
+
+104
+00:07:29,101 --> 00:07:35,002
+Turn the reply into JSON, and save it with
+setUsers. Empty array, so it runs once.
+
+105
+00:07:36,102 --> 00:07:40,753
+Last piece, cleanup. Say your effect
+starts a timer that ticks every second.
+
+106
+00:07:41,353 --> 00:07:44,409
+If the component goes away and the timer
+keeps ticking, that's a leak. A ghost
+
+107
+00:07:44,409 --> 00:07:47,465
+timer, haunting your app.
+
+108
+00:07:48,190 --> 00:07:53,026
+So the effect can return a function. React
+calls it before the component goes away,
+
+109
+00:07:53,026 --> 00:07:57,863
+and before the effect runs again. Here, it
+clears the timer.
+
+110
+00:07:58,588 --> 00:08:02,208
+Start something, return how to stop it.
+Always in pairs.
+
+111
+00:08:03,058 --> 00:08:07,840
+And a small heads up. In development,
+React runs your effects twice on purpose,
+
+112
+00:08:07,840 --> 00:08:12,622
+to catch missing cleanups. So if you see
+two logs, don't panic.
+
+113
+00:08:16,172 --> 00:08:19,407
+Sometimes you want to remember a value
+between renders, but you don't want the
+
+114
+00:08:19,407 --> 00:08:22,642
+screen to redraw when it changes.
+
+115
+00:08:23,242 --> 00:08:28,180
+Like the ID of that timer. Or how many
+times someone clicked, just for logging.
+
+116
+00:08:28,780 --> 00:08:33,564
+That's useRef. It gives you a small box
+with one slot inside, called current.
+
+117
+00:08:34,164 --> 00:08:37,425
+The box survives re-renders. And changing
+current does not cause a re-render. React
+
+118
+00:08:37,425 --> 00:08:40,686
+doesn't even look.
+
+119
+00:08:41,536 --> 00:08:44,713
+So, the difference. State is for things
+the screen shows. A ref is for things you
+
+120
+00:08:44,713 --> 00:08:47,890
+just need to remember.
+
+121
+00:08:48,740 --> 00:08:53,837
+The second use is the one you'll reach for
+most. Grabbing a real element on the page.
+
+122
+00:08:54,437 --> 00:08:58,969
+Make a ref, and put ref equals inputRef on
+an input. After the first render, inputRef
+
+123
+00:08:58,969 --> 00:09:03,501
+dot current is that actual input box.
+
+124
+00:09:04,226 --> 00:09:07,147
+Now a button can call inputRef dot current
+dot focus, and the cursor jumps into the
+
+125
+00:09:07,147 --> 00:09:10,068
+box.
+
+126
+00:09:10,918 --> 00:09:16,057
+One catch. During the very first render,
+the input doesn't exist yet, so current is
+
+127
+00:09:16,057 --> 00:09:21,196
+still null. Use refs in effects and click
+handlers, not while drawing.
+
+128
+00:09:22,296 --> 00:09:25,917
+Try it yourself. Add an input and a button
+that says Focus. Click the button, and the
+
+129
+00:09:25,917 --> 00:09:29,538
+cursor should land in the input.
+
+130
+00:09:33,338 --> 00:09:38,896
+Last problem. Your app has a theme, light
+or dark. The top App component knows it.
+
+131
+00:09:39,496 --> 00:09:42,440
+But the button that needs it is five
+levels down. App, Layout, Page, Sidebar,
+
+132
+00:09:42,440 --> 00:09:45,383
+Button.
+
+133
+00:09:45,983 --> 00:09:50,843
+So you pass theme as a prop through every
+level. Layout doesn't care about the
+
+134
+00:09:50,843 --> 00:09:55,703
+theme. Page doesn't care. Sidebar doesn't
+care. They just pass it along.
+
+135
+00:09:56,303 --> 00:09:59,197
+This is called prop drilling. It's like
+passing a note in class through four
+
+136
+00:09:59,197 --> 00:10:02,091
+people who all read it.
+
+137
+00:10:03,066 --> 00:10:05,756
+Context fixes this. It's a tunnel,
+straight from the top to whoever needs the
+
+138
+00:10:05,756 --> 00:10:08,446
+value.
+
+139
+00:10:09,171 --> 00:10:11,949
+Step one. Create it, with createContext.
+
+140
+00:10:12,549 --> 00:10:16,913
+Step two. Wrap your app in its Provider,
+and give it a value. Here, dark.
+
+141
+00:10:17,513 --> 00:10:21,162
+Step three. Any component inside can call
+useContext with ThemeContext, and it gets
+
+142
+00:10:21,162 --> 00:10:24,812
+dark. No drilling.
+
+143
+00:10:25,537 --> 00:10:30,380
+And if a deep component also needs to
+change the theme, put the setter in the
+
+144
+00:10:30,380 --> 00:10:35,222
+value too. value equals an object, with
+theme and setTheme inside.
+
+145
+00:10:35,947 --> 00:10:39,807
+Layout, Page and Sidebar don't even need
+to know it exists.
+
+146
+00:10:40,407 --> 00:10:43,845
+And when the Provider's value changes,
+every component reading it re-renders.
+
+147
+00:10:43,845 --> 00:10:47,283
+Same rule as always.
+
+148
+00:10:48,008 --> 00:10:51,860
+Use Context for things many components
+need, like the theme, the logged in user,
+
+149
+00:10:51,860 --> 00:10:55,711
+or the language. Not for everything.
+
+150
+00:10:56,436 --> 00:11:00,436
+When lots of components also need to
+change shared data, there's a bigger tool.
+
+151
+00:11:00,436 --> 00:11:04,435
+That's Redux, and it's coming in episode
+three.
+
+152
+00:11:07,785 --> 00:11:08,675
+Quick recap.
+
+153
+00:11:09,400 --> 00:11:13,176
+One. Components are functions that return
+what to show. Props come down from the
+
+154
+00:11:13,176 --> 00:11:16,952
+parent, and the child only reads them.
+
+155
+00:11:17,677 --> 00:11:20,484
+Two. useState holds data that changes.
+Call the setter, and the component
+
+156
+00:11:20,484 --> 00:11:23,291
+re-renders.
+
+157
+00:11:24,016 --> 00:11:29,722
+Three. useEffect runs after render, its
+array decides when, and its cleanup stops
+
+158
+00:11:29,722 --> 00:11:35,427
+what you started. useRef remembers without
+redrawing. Context skips the drilling.
+
+159
+00:11:36,777 --> 00:11:40,702
+Your task. Build a tiny app with a light
+and dark toggle. Keep the theme in
+
+160
+00:11:40,702 --> 00:11:44,626
+useState at the top, and share it with
+Context.
+
+161
+00:11:45,226 --> 00:11:48,938
+A button deep inside shows the current
+theme and flips it. Bonus: put the theme
+
+162
+00:11:48,938 --> 00:11:52,649
+in the tab title with useEffect.
+
+163
+00:11:54,249 --> 00:11:59,620
+Next episode: the backend from zero:
+Express, Mongoose and JWT.
+
+164
+00:12:00,220 --> 00:12:01,061
+See you soon.
