@@ -1,0 +1,192 @@
+<p align="center">
+  <img src="../assets/hero-banner.svg" width="100%" alt="AI and ML from zero, explained on a chalkboard">
+</p>
+
+# Semester 3: B.Tech AI/ML
+
+Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in plain English. Each video takes one topic, starts from zero and explains it in depth, with a few jokes along the way. Every video has an English subtitle file.
+
+## How to watch
+
+1. Open an episode from the tables below.
+2. Press **View raw** or the download button. GitHub often won't play big videos in the page.
+3. Subtitles live in each subject's `subtitles/` folder, with the same name as the video. Download the `.srt` and add it in your player (in VLC: **Subtitle > Add Subtitle File**).
+
+## Subjects
+
+| Subject | Series | Episodes | Ready |
+|---|---|---|---|
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 0 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 0 |
+| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
+| Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
+| Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
+
+Data Science and Full Stack are being made first. The rest follow.
+
+## Data Science from Zero
+
+**Fundamentals of Data Science** · folder [`Data-Science/`](Data-Science/)
+
+Twenty-four episodes, from 'what is machine learning' to tuned ensembles, clustering and two mini projects. Every algorithm is shown on a tiny dataset first, then in five lines of scikit-learn.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | What data science really is: the lifecycle and the kinds of ML problems | ~13 min | coming soon |  |
+| 2 | Simple linear regression: fitting the best straight line | ~13 min | coming soon |  |
+| 3 | Multiple linear regression and how to grade it: R², RMSE, MAE and residuals | ~15 min | coming soon |  |
+| 4 | Overfitting, bias-variance and regularisation: Ridge, Lasso and ElasticNet | ~15 min | coming soon |  |
+| 5 | Logistic regression and imbalanced data: sigmoid, boundaries and SMOTE | ~14 min | coming soon |  |
+| 6 | Grading a classifier: accuracy, precision, recall, F1 and ROC-AUC | ~13 min | coming soon |  |
+| 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | ~13 min | coming soon |  |
+| 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | ~15 min | coming soon |  |
+| 9 | Support vector machines: margins and the kernel trick | ~14 min | coming soon |  |
+| 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | ~12 min | coming soon |  |
+| 11 | Bagging and random forests: the wisdom of crowds | ~13 min | coming soon |  |
+| 12 | Boosting: AdaBoost and gradient boosting | ~15 min | coming soon |  |
+| 13 | XGBoost and LightGBM: boosting for real-world data | ~12 min | coming soon |  |
+| 14 | Voting, stacking and blending: combining different models | ~12 min | coming soon |  |
+| 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
+| 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | ~15 min | coming soon |  |
+| 17 | Hierarchical clustering and DBSCAN | ~14 min | coming soon |  |
+| 18 | Gaussian mixture models and cluster validation | ~13 min | coming soon |  |
+| 19 | PCA and SVD in practice: scree plots and reconstruction error | ~13 min | coming soon |  |
+| 20 | t-SNE and UMAP: drawing high-dimensional data | ~13 min | coming soon |  |
+| 21 | Anomaly detection: z-scores, IQR and Isolation Forest | ~13 min | coming soon |  |
+| 22 | Association rules: market baskets, Apriori and FP-Growth | ~15 min | coming soon |  |
+| 23 | Hyperparameter tuning: grid search, random search and Optuna | ~14 min | coming soon |  |
+| 24 | Two mini projects: customer segmentation and document clustering | ~15 min | coming soon |  |
+
+## Full Stack from Zero
+
+**Full Stack Web Development** · folder [`Full-Stack/`](Full-Stack/)
+
+Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend, then Redux, performance, advanced MongoDB, real-time features, WebRTC, and nine episodes of system design up to distributed systems and CAP.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | React catch-up from zero: components, useState, useEffect, useRef and Context | ~15 min | coming soon |  |
+| 2 | Backend catch-up: Express middleware, Mongoose CRUD and JWT tokens | ~15 min | coming soon |  |
+| 3 | Redux Toolkit: store, slices, Provider, useSelector, useDispatch and DevTools | ~14 min | coming soon |  |
+| 4 | Async Redux: createAsyncThunk and RTK Query | ~15 min | coming soon |  |
+| 5 | Advanced React hooks: useCallback, useMemo, useReducer, useTransition, useDeferredValue and useId | ~15 min | coming soon |  |
+| 6 | Code splitting and bundle size: React.lazy, Suspense, import(), tree shaking and Vite | ~13 min | coming soon |  |
+| 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | ~15 min | coming soon |  |
+| 8 | MongoDB aggregation pipelines: $match to $facet | ~15 min | coming soon |  |
+| 9 | Data validation: JSON Schema, Mongoose validators and Zod | ~12 min | coming soon |  |
+| 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | ~15 min | coming soon |  |
+| 11 | Node.js streams, worker threads and the cluster module | ~15 min | coming soon |  |
+| 12 | WebSockets and Socket.IO: rooms, namespaces, broadcasting and auth | ~15 min | coming soon |  |
+| 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | ~12 min | coming soon |  |
+| 14 | Building real-time features: chat, typing, presence and notifications | ~15 min | coming soon |  |
+| 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | ~15 min | coming soon |  |
+| 16 | Database schema design: ER diagrams, keys, normalisation and query speed | ~15 min | coming soon |  |
+| 17 | What happens when you type a URL: DNS, TCP, TLS, HTTP and reverse proxies | ~15 min | coming soon |  |
+| 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | ~13 min | coming soon |  |
+| 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | ~14 min | coming soon |  |
+| 20 | From 0 to 1 million users: scaling step by step | ~15 min | coming soon |  |
+| 21 | Queues, CDNs and the edge: async work and architectural trade-offs | ~15 min | coming soon |  |
+| 22 | Distributed systems and the CAP theorem | ~15 min | coming soon |  |
+
+## ML Maths from Zero
+
+**Mathematics for AI/ML - II** · folder [`Maths-for-AI-ML-II/`](Maths-for-AI-ML-II/)
+
+Fifteen episodes that start from 'what is a distribution' and end at the loss functions inside real neural networks. Stats first, then calculus, then linear algebra, then the probability that deep learning runs on.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | Distributions in real data: normal, binomial and Poisson | ~14 min | coming soon |  |
+| 2 | Sampling, standard error, the CLT and confidence intervals | ~15 min | coming soon |  |
+| 3 | Hypothesis testing from zero: null, p-value, errors and the z-test | ~14 min | coming soon |  |
+| 4 | t-tests: one-sample and two-sample, with worked examples | ~13 min | coming soon |  |
+| 5 | Chi-square and ANOVA: testing categories and many groups | ~15 min | coming soon |  |
+| 6 | Partial derivatives and the gradient: which way is uphill | ~13 min | coming soon |  |
+| 7 | The Jacobian and the Hessian: many outputs and curvature | ~13 min | coming soon |  |
+| 8 | Integration for ML: area, expectations and the Gaussian integral | ~15 min | coming soon |  |
+| 9 | Chain rule and backpropagation: how neural networks learn | ~15 min | coming soon |  |
+| 10 | LU and QR decomposition: breaking matrices into easy parts | ~14 min | coming soon |  |
+| 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | ~15 min | coming soon |  |
+| 12 | PCA step by step: squeezing data without losing the story | ~14 min | coming soon |  |
+| 13 | Training that works: learning rates, saddle points and exploding gradients | ~13 min | coming soon |  |
+| 14 | Gaussian, Bernoulli, categorical and softmax: probability in model outputs | ~14 min | coming soon |  |
+| 15 | Entropy, cross-entropy and KL divergence: the losses behind deep learning | ~15 min | coming soon |  |
+
+## Go from Zero
+
+**Advanced Programming with GO** · folder [`Go/`](Go/)
+
+Twenty episodes: Go basics, structs and interfaces, errors, five episodes of concurrency and web servers, Redis, testing and profiling, then heaps and graphs written in Go.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | Go from zero: syntax, the type system, variables and zero values | ~13 min | coming soon |  |
+| 2 | Control flow and functions: if, switch, one loop, and multiple returns | ~13 min | coming soon |  |
+| 3 | Pointers, slices and maps: how Go uses memory | ~14 min | coming soon |  |
+| 4 | Structs, methods and composition over inheritance | ~14 min | coming soon |  |
+| 5 | Interfaces, polymorphism and dependency injection | ~15 min | coming soon |  |
+| 6 | Packages and modules: visibility rules and go.mod | ~12 min | coming soon |  |
+| 7 | Errors in Go: idiomatic handling, wrapping, custom errors, panic and recover | ~13 min | coming soon |  |
+| 8 | Goroutines, channels and select | ~15 min | coming soon |  |
+| 9 | Mutex, RWMutex, WaitGroup and atomic: thread safety in Go | ~14 min | coming soon |  |
+| 10 | Context, worker pools, fan-in/fan-out and pipelines | ~15 min | coming soon |  |
+| 11 | HTTP servers in Go: net/http, routing and middleware | ~14 min | coming soon |  |
+| 12 | REST APIs in Go: CRUD, validation, auth and responses | ~15 min | coming soon |  |
+| 13 | Redis in Go: caching patterns and rate limiting | ~13 min | coming soon |  |
+| 14 | Testing and benchmarking in Go: unit tests, table-driven tests and TDD | ~13 min | coming soon |  |
+| 15 | Profiling Go: CPU, memory and finding bottlenecks | ~13 min | coming soon |  |
+| 16 | Heaps from zero: min-heap, max-heap, heapify, insert and delete | ~15 min | coming soon |  |
+| 17 | Heap problems: heap sort, priority queues, top-K, K closest and running median | ~15 min | coming soon |  |
+| 18 | Graphs, DFS and BFS: representation, traversal, components and cycles | ~15 min | coming soon |  |
+| 19 | Shortest paths: Dijkstra, Bellman-Ford, Floyd-Warshall and 0-1 BFS | ~15 min | coming soon |  |
+| 20 | Graph patterns: topological sort, islands, bipartite check and clone graph | ~15 min | coming soon |  |
+
+## Build with GenAI from Zero
+
+**Introduction to AI Applications & GenAI Systems** · folder [`AI-Applications-and-GenAI/`](AI-Applications-and-GenAI/)
+
+Thirteen episodes from 'what even is AI' to working RAG apps, multi-agent systems and voice agents. Light on maths, heavy on building: most episodes end with something you can run.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | AI from zero: rules, machine learning, deep learning and GenAI | ~13 min | coming soon |  |
+| 2 | The AI toolbox: chat assistants, code assistants, media and productivity tools | ~13 min | coming soon |  |
+| 3 | How LLMs work: tokens, next-word prediction, temperature and limits | ~15 min | coming soon |  |
+| 4 | Calling LLMs from code: the OpenAI and Anthropic APIs | ~15 min | coming soon |  |
+| 5 | Embeddings: turning words and sentences into numbers | ~12 min | coming soon |  |
+| 6 | Prompt engineering basics: few-shot, chain of thought, personas and JSON | ~15 min | coming soon |  |
+| 7 | Advanced prompting: ReAct, prompt chains and how prompts fail | ~14 min | coming soon |  |
+| 8 | RAG from zero: chunk, embed, store, retrieve, with LangChain and ChromaDB | ~15 min | coming soon |  |
+| 9 | AI workflows: LangChain chains and no-code automation with n8n, Zapier and Make | ~14 min | coming soon |  |
+| 10 | Building AI apps: Streamlit, a chatbot with memory and an end-to-end prototype | ~15 min | coming soon |  |
+| 11 | Multi-agent systems: harnesses, autonomy and design patterns | ~14 min | coming soon |  |
+| 12 | Voice agents: speech-to-text, text-to-speech and realtime APIs | ~13 min | coming soon |  |
+| 13 | AI ethics: bias, misinformation, copyright, privacy and checking AI output | ~12 min | coming soon |  |
+
+## Folder layout
+
+```
+sem3/
+├── Data-Science/               Data Science from Zero
+│   ├── README.md
+│   ├── epNN-<topic>.mp4
+│   └── subtitles/epNN-<topic>.srt
+├── Full-Stack/                 Full Stack from Zero
+│   ├── README.md
+│   ├── epNN-<topic>.mp4
+│   └── subtitles/epNN-<topic>.srt
+├── Maths-for-AI-ML-II/         ML Maths from Zero
+│   ├── README.md
+│   ├── epNN-<topic>.mp4
+│   └── subtitles/epNN-<topic>.srt
+├── Go/                         Go from Zero
+│   ├── README.md
+│   ├── epNN-<topic>.mp4
+│   └── subtitles/epNN-<topic>.srt
+└── AI-Applications-and-GenAI/  Build with GenAI from Zero
+    ├── README.md
+    ├── epNN-<topic>.mp4
+    └── subtitles/epNN-<topic>.srt
+```
+
+Each episode is a 1080p `.mp4`. New episodes land here as soon as they're rendered.

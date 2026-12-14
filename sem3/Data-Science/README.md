@@ -1,0 +1,36 @@
+# Data Science from Zero
+
+**Fundamentals of Data Science** · semester 3 · [all subjects](../)
+
+Twenty-four episodes, from 'what is machine learning' to tuned ensembles, clustering and two mini projects. Every algorithm is shown on a tiny dataset first, then in five lines of scikit-learn.
+
+Supervised learning predicts a known answer: regression for numbers, classification for labels, ensembles to combine models. Unsupervised learning finds structure with no answer key: clusters, fewer dimensions, outliers and item pairs. Tuning and projects tie it together.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | What data science really is: the lifecycle and the kinds of ML problems | ~13 min | coming soon |  |
+| 2 | Simple linear regression: fitting the best straight line | ~13 min | coming soon |  |
+| 3 | Multiple linear regression and how to grade it: R², RMSE, MAE and residuals | ~15 min | coming soon |  |
+| 4 | Overfitting, bias-variance and regularisation: Ridge, Lasso and ElasticNet | ~15 min | coming soon |  |
+| 5 | Logistic regression and imbalanced data: sigmoid, boundaries and SMOTE | ~14 min | coming soon |  |
+| 6 | Grading a classifier: accuracy, precision, recall, F1 and ROC-AUC | ~13 min | coming soon |  |
+| 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | ~13 min | coming soon |  |
+| 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | ~15 min | coming soon |  |
+| 9 | Support vector machines: margins and the kernel trick | ~14 min | coming soon |  |
+| 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | ~12 min | coming soon |  |
+| 11 | Bagging and random forests: the wisdom of crowds | ~13 min | coming soon |  |
+| 12 | Boosting: AdaBoost and gradient boosting | ~15 min | coming soon |  |
+| 13 | XGBoost and LightGBM: boosting for real-world data | ~12 min | coming soon |  |
+| 14 | Voting, stacking and blending: combining different models | ~12 min | coming soon |  |
+| 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
+| 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | ~15 min | coming soon |  |
+| 17 | Hierarchical clustering and DBSCAN | ~14 min | coming soon |  |
+| 18 | Gaussian mixture models and cluster validation | ~13 min | coming soon |  |
+| 19 | PCA and SVD in practice: scree plots and reconstruction error | ~13 min | coming soon |  |
+| 20 | t-SNE and UMAP: drawing high-dimensional data | ~13 min | coming soon |  |
+| 21 | Anomaly detection: z-scores, IQR and Isolation Forest | ~13 min | coming soon |  |
+| 22 | Association rules: market baskets, Apriori and FP-Growth | ~15 min | coming soon |  |
+| 23 | Hyperparameter tuning: grid search, random search and Optuna | ~14 min | coming soon |  |
+| 24 | Two mini projects: customer segmentation and document clustering | ~15 min | coming soon |  |
+
+Subtitles are in [`subtitles/`](subtitles/), named like the video. Press **View raw** or download a video to watch it.

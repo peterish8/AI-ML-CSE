@@ -1,0 +1,34 @@
+# Full Stack from Zero
+
+**Full Stack Web Development** · semester 3 · [all subjects](../)
+
+Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend, then Redux, performance, advanced MongoDB, real-time features, WebRTC, and nine episodes of system design up to distributed systems and CAP.
+
+Frontend state and speed first, then the database layer, then real-time communication, then how the whole system scales from one server to a million users.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | React catch-up from zero: components, useState, useEffect, useRef and Context | ~15 min | coming soon |  |
+| 2 | Backend catch-up: Express middleware, Mongoose CRUD and JWT tokens | ~15 min | coming soon |  |
+| 3 | Redux Toolkit: store, slices, Provider, useSelector, useDispatch and DevTools | ~14 min | coming soon |  |
+| 4 | Async Redux: createAsyncThunk and RTK Query | ~15 min | coming soon |  |
+| 5 | Advanced React hooks: useCallback, useMemo, useReducer, useTransition, useDeferredValue and useId | ~15 min | coming soon |  |
+| 6 | Code splitting and bundle size: React.lazy, Suspense, import(), tree shaking and Vite | ~13 min | coming soon |  |
+| 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | ~15 min | coming soon |  |
+| 8 | MongoDB aggregation pipelines: $match to $facet | ~15 min | coming soon |  |
+| 9 | Data validation: JSON Schema, Mongoose validators and Zod | ~12 min | coming soon |  |
+| 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | ~15 min | coming soon |  |
+| 11 | Node.js streams, worker threads and the cluster module | ~15 min | coming soon |  |
+| 12 | WebSockets and Socket.IO: rooms, namespaces, broadcasting and auth | ~15 min | coming soon |  |
+| 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | ~12 min | coming soon |  |
+| 14 | Building real-time features: chat, typing, presence and notifications | ~15 min | coming soon |  |
+| 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | ~15 min | coming soon |  |
+| 16 | Database schema design: ER diagrams, keys, normalisation and query speed | ~15 min | coming soon |  |
+| 17 | What happens when you type a URL: DNS, TCP, TLS, HTTP and reverse proxies | ~15 min | coming soon |  |
+| 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | ~13 min | coming soon |  |
+| 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | ~14 min | coming soon |  |
+| 20 | From 0 to 1 million users: scaling step by step | ~15 min | coming soon |  |
+| 21 | Queues, CDNs and the edge: async work and architectural trade-offs | ~15 min | coming soon |  |
+| 22 | Distributed systems and the CAP theorem | ~15 min | coming soon |  |
+
+Subtitles are in [`subtitles/`](subtitles/), named like the video. Press **View raw** or download a video to watch it.

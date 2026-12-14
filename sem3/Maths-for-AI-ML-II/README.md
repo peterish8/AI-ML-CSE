@@ -1,0 +1,27 @@
+# ML Maths from Zero
+
+**Mathematics for AI/ML - II** · semester 3 · [all subjects](../)
+
+Fifteen episodes that start from 'what is a distribution' and end at the loss functions inside real neural networks. Stats first, then calculus, then linear algebra, then the probability that deep learning runs on.
+
+Statistics tells you whether a pattern is real. Calculus tells a model which way to move. Linear algebra squeezes and rotates the data. Probability and information theory turn a model's guesses into a loss it can learn from.
+
+| # | Episode | Length | Video | Subtitles |
+|---|---|---|---|---|
+| 1 | Distributions in real data: normal, binomial and Poisson | ~14 min | coming soon |  |
+| 2 | Sampling, standard error, the CLT and confidence intervals | ~15 min | coming soon |  |
+| 3 | Hypothesis testing from zero: null, p-value, errors and the z-test | ~14 min | coming soon |  |
+| 4 | t-tests: one-sample and two-sample, with worked examples | ~13 min | coming soon |  |
+| 5 | Chi-square and ANOVA: testing categories and many groups | ~15 min | coming soon |  |
+| 6 | Partial derivatives and the gradient: which way is uphill | ~13 min | coming soon |  |
+| 7 | The Jacobian and the Hessian: many outputs and curvature | ~13 min | coming soon |  |
+| 8 | Integration for ML: area, expectations and the Gaussian integral | ~15 min | coming soon |  |
+| 9 | Chain rule and backpropagation: how neural networks learn | ~15 min | coming soon |  |
+| 10 | LU and QR decomposition: breaking matrices into easy parts | ~14 min | coming soon |  |
+| 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | ~15 min | coming soon |  |
+| 12 | PCA step by step: squeezing data without losing the story | ~14 min | coming soon |  |
+| 13 | Training that works: learning rates, saddle points and exploding gradients | ~13 min | coming soon |  |
+| 14 | Gaussian, Bernoulli, categorical and softmax: probability in model outputs | ~14 min | coming soon |  |
+| 15 | Entropy, cross-entropy and KL divergence: the losses behind deep learning | ~15 min | coming soon |  |
+
+Subtitles are in [`subtitles/`](subtitles/), named like the video. Press **View raw** or download a video to watch it.
