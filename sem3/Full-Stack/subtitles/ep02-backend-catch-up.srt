@@ -1,0 +1,763 @@
+1
+00:00:00,600 --> 00:00:04,709
+Every login button you've ever pressed did
+the same thing. It sent a request through
+
+2
+00:00:04,709 --> 00:00:08,818
+a chain of small functions, and got back a
+token.
+
+3
+00:00:09,543 --> 00:00:12,255
+That token is why the app remembers you're
+logged in. Lose it, and you're a stranger
+
+4
+00:00:12,255 --> 00:00:14,967
+again.
+
+5
+00:00:15,692 --> 00:00:20,366
+Today we build that whole chain from
+nothing. A server with Express, a database
+
+6
+00:00:20,366 --> 00:00:25,039
+with MongoDB, and login tokens with JWT.
+
+7
+00:00:26,789 --> 00:00:30,749
+Last time, in episode 1, you rebuilt React
+from zero: components, useState,
+
+8
+00:00:30,749 --> 00:00:34,709
+useEffect, useRef and Context.
+
+9
+00:00:35,309 --> 00:00:40,718
+Today, we catch up on the backend:
+Express, MongoDB and login tokens.
+
+10
+00:00:41,818 --> 00:00:46,445
+By the end, you'll write Express routes
+and middleware, save and read data with
+
+11
+00:00:46,445 --> 00:00:51,073
+Mongoose, and build a login that hands out
+tokens and refreshes them.
+
+12
+00:00:54,623 --> 00:00:59,051
+A server is a program that waits for
+requests and sends back responses. Think
+
+13
+00:00:59,051 --> 00:01:03,479
+of a waiter. You ask for something, the
+waiter brings it back.
+
+14
+00:01:04,079 --> 00:01:07,195
+Node can do this by itself, but it's
+clumsy. Express is a small library that
+
+15
+00:01:07,195 --> 00:01:10,311
+makes it pleasant.
+
+16
+00:01:10,911 --> 00:01:16,432
+Make a folder, run npm init with dash y,
+then npm install express.
+
+17
+00:01:17,032 --> 00:01:21,761
+Here's a whole server. Create the app.
+Say: when someone asks for slash hello
+
+18
+00:01:21,761 --> 00:01:26,490
+with GET, send back a message. Then listen
+on port three thousand.
+
+19
+00:01:27,215 --> 00:01:30,206
+That middle bit is a route. A method, like
+GET or POST, a path, and a function that
+
+20
+00:01:30,206 --> 00:01:33,196
+handles it.
+
+21
+00:01:33,796 --> 00:01:36,894
+GET reads, POST creates, PATCH updates,
+DELETE removes. Same path, different
+
+22
+00:01:36,894 --> 00:01:39,993
+method, different job.
+
+23
+00:01:40,593 --> 00:01:44,614
+The function gets two objects. req is the
+request, everything the user sent. res is
+
+24
+00:01:44,614 --> 00:01:48,634
+the response, your way of answering.
+
+25
+00:01:49,359 --> 00:01:53,167
+req has a few pockets. req dot params
+holds parts of the path, like the id in
+
+26
+00:01:53,167 --> 00:01:56,976
+slash users slash forty two.
+
+27
+00:01:57,451 --> 00:02:02,251
+req dot query holds the bits after the
+question mark, like page equals two.
+
+28
+00:02:02,726 --> 00:02:06,626
+And req dot body holds the data sent with
+a POST, like a form. But only if you turn
+
+29
+00:02:06,626 --> 00:02:10,526
+on express dot json first.
+
+30
+00:02:11,001 --> 00:02:14,032
+Forget that, and body is undefined, and
+you'll spend an hour wondering why. Ask me
+
+31
+00:02:14,032 --> 00:02:17,062
+how I know.
+
+32
+00:02:17,912 --> 00:02:23,906
+To answer, res dot json sends data, and
+res dot status sets the code. Two hundred
+
+33
+00:02:23,906 --> 00:02:29,900
+means fine, four oh four means not found,
+five hundred means the server broke.
+
+34
+00:02:30,750 --> 00:02:34,560
+Small tip. Install nodemon, and the server
+restarts by itself every time you save.
+
+35
+00:02:34,560 --> 00:02:38,369
+Your future self says thanks.
+
+36
+00:02:39,094 --> 00:02:43,593
+Try it yourself. Run node server dot js,
+open localhost three thousand slash hello
+
+37
+00:02:43,593 --> 00:02:48,092
+in your browser, and you'll see your
+message.
+
+38
+00:02:51,892 --> 00:02:56,599
+Now the most important idea in Express.
+Think of an airport. Before you reach the
+
+39
+00:02:56,599 --> 00:03:01,307
+plane, you go through checks. Ticket,
+security, passport.
+
+40
+00:03:01,907 --> 00:03:04,562
+A request in Express goes through checks
+too. Each check is a function called
+
+41
+00:03:04,562 --> 00:03:07,218
+middleware.
+
+42
+00:03:07,818 --> 00:03:11,142
+Middleware gets three things. req, res,
+and next.
+
+43
+00:03:11,617 --> 00:03:15,253
+It can look at the request, change it, and
+then call next to pass it on. Or it can
+
+44
+00:03:15,253 --> 00:03:18,890
+answer right there, and the chain stops.
+
+45
+00:03:19,740 --> 00:03:24,020
+Here's the simplest one, a logger. It
+prints the method and the path, then calls
+
+46
+00:03:24,020 --> 00:03:28,301
+next. app dot use puts it in front of
+every route.
+
+47
+00:03:29,026 --> 00:03:32,772
+You've already met one middleware. express
+dot json reads the body, puts it on req
+
+48
+00:03:32,772 --> 00:03:36,517
+dot body, and calls next.
+
+49
+00:03:37,242 --> 00:03:40,694
+Order matters. Middleware runs in the
+order you write it. Put the logger after
+
+50
+00:03:40,694 --> 00:03:44,145
+your routes, and it never sees a thing.
+
+51
+00:03:44,870 --> 00:03:49,590
+And if a middleware forgets to call next,
+and doesn't answer either, the request
+
+52
+00:03:49,590 --> 00:03:54,310
+just hangs. Like a friend who texts, five
+minutes away. An hour ago.
+
+53
+00:03:55,285 --> 00:03:59,642
+You can also put middleware on just one
+route. Like a check that only lets logged
+
+54
+00:03:59,642 --> 00:04:04,000
+in users through. We'll build that exact
+one later today.
+
+55
+00:04:04,725 --> 00:04:08,420
+Last piece, errors. If something breaks,
+call next with the error.
+
+56
+00:04:08,895 --> 00:04:13,584
+Express then skips every normal check and
+jumps to an error middleware. You can spot
+
+57
+00:04:13,584 --> 00:04:18,273
+it because it takes four things. err, req,
+res, next.
+
+58
+00:04:18,998 --> 00:04:21,583
+It sends one clean error message, instead
+of the server crashing in front of your
+
+59
+00:04:21,583 --> 00:04:24,169
+users.
+
+60
+00:04:25,019 --> 00:04:29,371
+Try it yourself. Add the logger, hit a few
+routes and watch your terminal. Then add a
+
+61
+00:04:29,371 --> 00:04:33,724
+route that throws, and catch it with an
+error middleware.
+
+62
+00:04:37,524 --> 00:04:39,953
+Right now our server forgets everything
+the moment it restarts. We need a
+
+63
+00:04:39,953 --> 00:04:42,383
+database.
+
+64
+00:04:42,858 --> 00:04:48,018
+MongoDB stores documents. A document looks
+just like a JavaScript object. Name,
+
+65
+00:04:48,018 --> 00:04:53,178
+email, age. A bunch of documents is a
+collection.
+
+66
+00:04:53,903 --> 00:04:57,279
+MongoDB itself doesn't check anything. You
+could save a user whose age is banana, and
+
+67
+00:04:57,279 --> 00:05:00,655
+it would say, sure.
+
+68
+00:05:01,380 --> 00:05:04,673
+That's where Mongoose comes in. It sits
+between your code and MongoDB, and checks
+
+69
+00:05:04,673 --> 00:05:07,966
+the shape of your data.
+
+70
+00:05:08,566 --> 00:05:12,999
+First, connect. mongoose dot connect, with
+the address of your database.
+
+71
+00:05:13,599 --> 00:05:17,598
+Then a schema. It's the rules. name is a
+String, and it's required. email is a
+
+72
+00:05:17,598 --> 00:05:21,598
+String, and unique. age is a Number.
+
+73
+00:05:22,323 --> 00:05:26,505
+From the schema you make a model. The
+model is the tool you actually use. Here
+
+74
+00:05:26,505 --> 00:05:30,687
+it's called User, and it talks to the
+users collection.
+
+75
+00:05:31,537 --> 00:05:34,758
+Now the four things every app does with
+data. Create, read, update, delete. People
+
+76
+00:05:34,758 --> 00:05:37,979
+call it CRUD.
+
+77
+00:05:38,579 --> 00:05:42,962
+Create. User dot create, with the data. It
+checks the rules, saves it, and gives back
+
+78
+00:05:42,962 --> 00:05:47,346
+the saved document with a brand new id.
+
+79
+00:05:47,946 --> 00:05:52,041
+That id is called underscore id. MongoDB
+makes it for you, and it's unique, so you
+
+80
+00:05:52,041 --> 00:05:56,136
+can find this exact user later.
+
+81
+00:05:56,736 --> 00:06:00,995
+Read. User dot find gets many. findById
+gets one.
+
+82
+00:06:01,595 --> 00:06:06,534
+You can also pass a filter. find, with
+age, dollar g t, eighteen, gives only the
+
+83
+00:06:06,534 --> 00:06:11,472
+people older than eighteen. g t means
+greater than.
+
+84
+00:06:12,072 --> 00:06:16,792
+Update. findByIdAndUpdate, with the id and
+the changes. Add new colon true, or it
+
+85
+00:06:16,792 --> 00:06:21,513
+hands you back the old version. Yes,
+really.
+
+86
+00:06:22,238 --> 00:06:25,081
+Delete. findByIdAndDelete. Gone.
+
+87
+00:06:25,681 --> 00:06:29,404
+All of these talk to the database, so they
+take time. That's why we write await in
+
+88
+00:06:29,404 --> 00:06:33,128
+front of them, inside an async function.
+
+89
+00:06:33,853 --> 00:06:38,229
+Put it together. A POST route reads req
+dot body, creates the user, and sends it
+
+90
+00:06:38,229 --> 00:06:42,605
+back with status two oh one, which means
+created.
+
+91
+00:06:43,455 --> 00:06:47,731
+Try it yourself. Make a User model, add
+routes to create and list users, and send
+
+92
+00:06:47,731 --> 00:06:52,007
+a few requests from Thunder Client or
+Postman.
+
+93
+00:06:55,807 --> 00:06:59,332
+Now, login. Here's the problem. HTTP has
+no memory. Every request arrives like a
+
+94
+00:06:59,332 --> 00:07:02,858
+stranger.
+
+95
+00:07:03,459 --> 00:07:07,904
+So after you log in, you need a way to
+prove who you are on every request.
+
+96
+00:07:08,379 --> 00:07:12,316
+A token is like the wristband at a
+concert. You show your ticket once at the
+
+97
+00:07:12,316 --> 00:07:16,252
+gate, and after that you just flash the
+wristband.
+
+98
+00:07:17,102 --> 00:07:21,472
+The most common token is a JWT, a JSON Web
+Token. It's one long string with two dots
+
+99
+00:07:21,472 --> 00:07:25,841
+in it. So, three parts.
+
+100
+00:07:26,441 --> 00:07:29,609
+Part one, the header. It says how the
+token was signed.
+
+101
+00:07:30,084 --> 00:07:35,783
+Part two, the payload. The data. Like the
+user's id, and when the token expires.
+
+102
+00:07:36,383 --> 00:07:40,138
+Here's the catch. These parts are only
+encoded, not locked. Anyone can paste a
+
+103
+00:07:40,138 --> 00:07:43,894
+token into a website and read them.
+
+104
+00:07:44,494 --> 00:07:48,557
+So never put a password in there. It's a
+postcard, not a sealed letter.
+
+105
+00:07:49,532 --> 00:07:54,776
+Part three, the signature. The server
+mixes the first two parts with a secret
+
+106
+00:07:54,776 --> 00:08:00,021
+that only it knows. Keep that secret in a
+dot env file, never on GitHub.
+
+107
+00:08:00,621 --> 00:08:04,199
+If someone edits the payload, say to make
+themselves admin, the signature won't
+
+108
+00:08:04,199 --> 00:08:07,777
+match any more, and the server rejects it.
+
+109
+00:08:08,502 --> 00:08:14,531
+In code, jwt dot sign makes a token, from
+the payload, the secret, and how long it
+
+110
+00:08:14,531 --> 00:08:20,560
+lives. jwt dot verify checks it, and gives
+back the payload if it's real.
+
+111
+00:08:21,160 --> 00:08:24,353
+And when a token's time is up, verify
+throws an error. That's your signal to
+
+112
+00:08:24,353 --> 00:08:27,546
+send back a four oh one.
+
+113
+00:08:28,396 --> 00:08:33,284
+Now, how long should a token live? If it's
+stolen, a long life is bad. But a short
+
+114
+00:08:33,284 --> 00:08:38,173
+life means logging in every fifteen
+minutes, which is also bad.
+
+115
+00:08:38,898 --> 00:08:41,956
+So we use two tokens. An access token that
+lives fifteen minutes, and goes with every
+
+116
+00:08:41,956 --> 00:08:45,013
+request.
+
+117
+00:08:45,613 --> 00:08:48,938
+And a refresh token that lives seven days,
+and is used for one thing only. Getting a
+
+118
+00:08:48,938 --> 00:08:52,263
+new access token.
+
+119
+00:08:53,238 --> 00:08:57,980
+If an access token leaks, it's useless in
+fifteen minutes. And the refresh token
+
+120
+00:08:57,980 --> 00:09:02,721
+sits somewhere safer, in a cookie that
+JavaScript can't read.
+
+121
+00:09:06,021 --> 00:09:08,999
+Let's walk through the whole thing. First,
+register. Never save the password itself.
+
+122
+00:09:08,999 --> 00:09:11,978
+Save a hash.
+
+123
+00:09:12,578 --> 00:09:16,522
+bcrypt turns the password into a scrambled
+string that can't be turned back. And it's
+
+124
+00:09:16,522 --> 00:09:20,466
+slow on purpose, so guessing millions of
+passwords takes forever. Finally, slow is
+
+125
+00:09:20,466 --> 00:09:24,410
+a feature.
+
+126
+00:09:25,260 --> 00:09:28,348
+Login. Find the user by email. Then bcrypt
+dot compare checks the password against
+
+127
+00:09:28,348 --> 00:09:31,435
+the hash.
+
+128
+00:09:32,035 --> 00:09:36,070
+If either is wrong, send four oh one, and
+say invalid email or password. Don't say
+
+129
+00:09:36,070 --> 00:09:40,106
+which one, or you're helping the guessers.
+
+130
+00:09:40,831 --> 00:09:45,256
+If it's right, sign both tokens. Send the
+access token in the response, and put the
+
+131
+00:09:45,256 --> 00:09:49,682
+refresh token in an httpOnly cookie.
+
+132
+00:09:50,532 --> 00:09:53,478
+Now a protected route. Remember that check
+that only lets logged in users through?
+
+133
+00:09:53,478 --> 00:09:56,423
+Here it is.
+
+134
+00:09:57,023 --> 00:10:00,036
+The browser sends the access token in a
+header called Authorization, with the word
+
+135
+00:10:00,036 --> 00:10:03,048
+Bearer in front.
+
+136
+00:10:03,648 --> 00:10:08,016
+The middleware reads it and verifies it.
+If it's good, it puts the user on req dot
+
+137
+00:10:08,016 --> 00:10:12,383
+user and calls next. If not, four oh one.
+
+138
+00:10:13,233 --> 00:10:17,330
+Inside the route, req dot user dot id
+tells you exactly who's asking. So you
+
+139
+00:10:17,330 --> 00:10:21,426
+return only their notes, not everyone's.
+
+140
+00:10:22,276 --> 00:10:25,132
+Fifteen minutes later, the access token
+expires. The next request gets a four oh
+
+141
+00:10:25,132 --> 00:10:27,988
+one.
+
+142
+00:10:28,588 --> 00:10:32,566
+So the app quietly calls slash refresh.
+The cookie with the refresh token goes
+
+143
+00:10:32,566 --> 00:10:36,545
+along. The server checks it, and sends
+back a fresh access token. The user never
+
+144
+00:10:36,545 --> 00:10:40,523
+notices.
+
+145
+00:10:41,498 --> 00:10:44,531
+And logout simply deletes the refresh
+token. No refresh token, no new access
+
+146
+00:10:44,531 --> 00:10:47,563
+tokens.
+
+147
+00:10:48,413 --> 00:10:53,188
+And that's the chain from the start of
+this video. A button, some middleware, a
+
+148
+00:10:53,188 --> 00:10:57,964
+database and a token. Not magic. Just
+small functions, in a row.
+
+149
+00:10:58,814 --> 00:11:03,749
+Try it yourself. Build register and login,
+protect one route, and call it with and
+
+150
+00:11:03,749 --> 00:11:08,684
+without the token. Watch the four oh one
+turn into real data.
+
+151
+00:11:12,484 --> 00:11:16,974
+One. Express routes get req and res, and
+middleware is a chain where each step
+
+152
+00:11:16,974 --> 00:11:21,463
+calls next. Errors jump to the middleware
+with four arguments.
+
+153
+00:11:22,188 --> 00:11:25,124
+Two. Mongoose gives your data a schema,
+and a model does create, find, update and
+
+154
+00:11:25,124 --> 00:11:28,060
+delete.
+
+155
+00:11:28,785 --> 00:11:33,562
+Three. A JWT is readable, but signed. A
+short access token goes with every
+
+156
+00:11:33,562 --> 00:11:38,339
+request, and a long refresh token gets you
+new ones.
+
+157
+00:11:39,689 --> 00:11:44,425
+Your task. Build a tiny notes API. People
+can register and log in, and only a logged
+
+158
+00:11:44,425 --> 00:11:49,161
+in user can create and read their own
+notes.
+
+159
+00:11:49,761 --> 00:11:53,949
+Add a logger, an error middleware and a
+refresh route. Bonus: make access tokens
+
+160
+00:11:53,949 --> 00:11:58,137
+last one minute, and watch the refresh
+kick in.
+
+161
+00:11:59,737 --> 00:12:03,993
+Next episode: Redux Toolkit: one shared
+store for your whole app.
+
+162
+00:12:04,593 --> 00:12:05,434
+See you soon.

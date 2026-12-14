@@ -9,7 +9,7 @@ Frontend state and speed first, then the database layer, then real-time communic
 | # | Episode | Length | Video | Subtitles |
 |---|---|---|---|---|
 | 1 | React catch-up from zero: components, useState, useEffect, useRef and Context | 12:04 | [Watch](ep01-react-catch-up-from-zero.mp4) | [srt](subtitles/ep01-react-catch-up-from-zero.srt) |
-| 2 | Backend catch-up: Express middleware, Mongoose CRUD and JWT tokens | ~15 min | coming soon |  |
+| 2 | Backend catch-up: Express middleware, Mongoose CRUD and JWT tokens | 12:08 | [Watch](ep02-backend-catch-up.mp4) | [srt](subtitles/ep02-backend-catch-up.srt) |
 | 3 | Redux Toolkit: store, slices, Provider, useSelector, useDispatch and DevTools | ~14 min | coming soon |  |
 | 4 | Async Redux: createAsyncThunk and RTK Query | ~15 min | coming soon |  |
 | 5 | Advanced React hooks: useCallback, useMemo, useReducer, useTransition, useDeferredValue and useId | ~15 min | coming soon |  |
