@@ -1,0 +1,744 @@
+1
+00:00:00,600 --> 00:00:04,698
+Here's a deal. You tell me how big a flat
+is, and I'll guess its price.
+
+2
+00:00:05,173 --> 00:00:08,890
+No website, no property agent. Just one
+straight line.
+
+3
+00:00:09,490 --> 00:00:13,907
+Five flats from one street. Size along the
+bottom, price up the side.
+
+4
+00:00:14,507 --> 00:00:16,765
+The dots almost line up. Almost.
+
+5
+00:00:17,490 --> 00:00:20,237
+Anyone can draw a line through them. But
+which line is the best one? This one? This
+
+6
+00:00:20,237 --> 00:00:22,984
+one?
+
+7
+00:00:23,584 --> 00:00:27,085
+By the end of today you'll know exactly
+which, and you'll find it with a
+
+8
+00:00:27,085 --> 00:00:30,586
+calculator. Then with five lines of
+Python.
+
+9
+00:00:32,086 --> 00:00:35,814
+Last time, in episode 1, you walked the
+data science lifecycle, sorted ML into
+
+10
+00:00:35,814 --> 00:00:39,541
+supervised, unsupervised and
+reinforcement, and learned to scope a
+
+11
+00:00:39,541 --> 00:00:43,269
+project.
+
+12
+00:00:43,869 --> 00:00:46,303
+Today, we fit the best straight line
+through data.
+
+13
+00:00:47,403 --> 00:00:50,840
+By the end, you'll be able to write a line
+as y equals w x plus b, and say what w and
+
+14
+00:00:50,840 --> 00:00:54,277
+b mean.
+
+15
+00:00:54,752 --> 00:00:58,770
+You'll measure how wrong a line is with
+mean squared error, find the best line by
+
+16
+00:00:58,770 --> 00:01:02,787
+hand with least squares, and fit it in
+scikit-learn.
+
+17
+00:01:06,337 --> 00:01:11,174
+Let's set up the problem. Our five flats.
+Size is in hundreds of square feet, so six
+
+18
+00:01:11,174 --> 00:01:16,012
+means six hundred square feet. Price is in
+lakh rupees.
+
+19
+00:01:16,612 --> 00:01:20,226
+Size is the feature, the thing we know.
+Price is the label, the thing we want to
+
+20
+00:01:20,226 --> 00:01:23,840
+guess. Same words as last time.
+
+21
+00:01:24,440 --> 00:01:28,937
+And because the answer is a number, this
+is regression. If the answer were a
+
+22
+00:01:28,937 --> 00:01:33,434
+category, like cheap or expensive, that
+would be classification.
+
+23
+00:01:34,284 --> 00:01:39,549
+Every straight line can be written like
+this. y equals w times x, plus b.
+
+24
+00:01:40,024 --> 00:01:43,596
+In school maths you met y equals m x plus
+c. Same thing. We just call the numbers w
+
+25
+00:01:43,596 --> 00:01:47,167
+and b here.
+
+26
+00:01:47,767 --> 00:01:52,165
+x is the input. Here, the size. y is the
+guess. Here, the price.
+
+27
+00:01:52,639 --> 00:01:58,029
+w is the slope. It says how much the price
+goes up for one more step of size.
+
+28
+00:01:58,629 --> 00:02:02,852
+If w is four, every extra hundred square
+feet adds four lakh.
+
+29
+00:02:03,452 --> 00:02:06,574
+b is the intercept. It's where the line
+crosses the price axis. The price when x
+
+30
+00:02:06,574 --> 00:02:09,696
+is zero.
+
+31
+00:02:10,296 --> 00:02:14,186
+A flat of zero square feet. Very
+affordable. Also known as a cupboard. So
+
+32
+00:02:14,186 --> 00:02:18,076
+don't take b too seriously on its own.
+
+33
+00:02:18,926 --> 00:02:24,744
+Once you know w and b, guessing is just
+plugging in. Say w is four and b is ten.
+
+34
+00:02:25,219 --> 00:02:31,087
+A flat of size eleven: four times eleven
+is forty four, plus ten. Fifty four lakh.
+
+35
+00:02:31,812 --> 00:02:36,416
+Watch what happens when we change them.
+Bigger w, and the line gets steeper.
+
+36
+00:02:36,891 --> 00:02:41,553
+Smaller w, flatter. Change b, and the
+whole line slides up or down.
+
+37
+00:02:42,153 --> 00:02:46,050
+So "find the best line" really means: find
+the best two numbers, w and b. That's the
+
+38
+00:02:46,050 --> 00:02:49,948
+whole model here. Two numbers.
+
+39
+00:02:50,548 --> 00:02:53,704
+People in machine learning call w a weight
+and b a bias. Fancier names, same two
+
+40
+00:02:53,704 --> 00:02:56,860
+numbers.
+
+41
+00:02:57,710 --> 00:03:01,477
+Quick question for you. What if w were
+zero? Pause and think.
+
+42
+00:03:03,452 --> 00:03:07,933
+Then size doesn't matter at all. The line
+is flat, and every flat gets the same
+
+43
+00:03:07,933 --> 00:03:12,414
+price, b. A model that ignores its only
+input.
+
+44
+00:03:15,714 --> 00:03:19,083
+To pick the best line, we first need a way
+to score a line.
+
+45
+00:03:19,558 --> 00:03:26,250
+Let's try a guess. w equals five, b equals
+zero. So the price is five times the size.
+
+46
+00:03:26,850 --> 00:03:31,479
+For the flat of size eight, the line says
+forty. The real price is forty one.
+
+47
+00:03:32,079 --> 00:03:36,545
+That gap, real minus guess, is called a
+residual. Here it's one lakh.
+
+48
+00:03:37,145 --> 00:03:41,477
+Every flat has one. Some dots sit above
+the line, some sit below it.
+
+49
+00:03:42,077 --> 00:03:45,165
+So here's an idea. Just add up the
+residuals.
+
+50
+00:03:45,640 --> 00:03:49,998
+Plus three, plus one, plus two, minus
+three, minus three. Total: zero.
+
+51
+00:03:50,598 --> 00:03:55,002
+Zero! A perfect line? No. The pluses and
+minuses cancel out. A line could miss
+
+52
+00:03:55,002 --> 00:03:59,407
+every single flat and still score zero.
+
+53
+00:04:00,257 --> 00:04:03,368
+The fix is to square each residual first.
+A square is never negative, so nothing
+
+54
+00:04:03,368 --> 00:04:06,480
+cancels.
+
+55
+00:04:07,080 --> 00:04:12,088
+You might ask, why not just drop the minus
+signs and use the size of each miss?
+
+56
+00:04:12,563 --> 00:04:16,359
+You can. That's called mean absolute
+error, and we'll use it next time. Squares
+
+57
+00:04:16,359 --> 00:04:20,155
+win here because they make the maths
+smooth.
+
+58
+00:04:20,880 --> 00:04:24,989
+And you can see it. Each residual becomes
+a real square on the chart. The total area
+
+59
+00:04:24,989 --> 00:04:29,098
+of the squares is how wrong the line is.
+
+60
+00:04:29,698 --> 00:04:33,982
+Squaring does one more thing. A miss of
+three costs nine. A miss of ten costs a
+
+61
+00:04:33,982 --> 00:04:38,265
+hundred. Big mistakes get punished much
+harder.
+
+62
+00:04:38,865 --> 00:04:43,848
+Now take the average of those squares.
+That's the mean squared error, or MSE.
+
+63
+00:04:44,448 --> 00:04:49,179
+For our guess: nine, plus one, plus four,
+plus nine, plus nine, is thirty two.
+
+64
+00:04:49,179 --> 00:04:53,911
+Divide by five flats. The MSE is six point
+four.
+
+65
+00:04:54,511 --> 00:04:58,074
+That number is the line's score, and lower
+is better. In machine learning, this score
+
+66
+00:04:58,074 --> 00:05:01,638
+is called the cost, or the loss.
+
+67
+00:05:02,238 --> 00:05:07,118
+So now "the best line" has a clear
+meaning. It's the line with the smallest
+
+68
+00:05:07,118 --> 00:05:11,997
+total square area. Our guess scores six
+point four. Can any line do better?
+
+69
+00:05:15,297 --> 00:05:18,304
+How do we find it? We could try lines
+forever. Wiggle w, wiggle b, check the
+
+70
+00:05:18,304 --> 00:05:21,312
+area, repeat.
+
+71
+00:05:21,787 --> 00:05:26,589
+Instead, picture the cost for every
+possible w. It makes a bowl. Too flat is
+
+72
+00:05:26,589 --> 00:05:31,391
+bad, too steep is bad, and somewhere in
+between is the bottom.
+
+73
+00:05:31,991 --> 00:05:35,701
+At the very bottom, the bowl is flat. Its
+slope is zero. If you've done derivatives
+
+74
+00:05:35,701 --> 00:05:39,411
+in maths, that's exactly the trick.
+
+75
+00:05:40,011 --> 00:05:44,133
+Set the slope of the cost to zero, solve,
+and you get two neat formulas. This is
+
+76
+00:05:44,133 --> 00:05:48,254
+called ordinary least squares, or OLS.
+
+77
+00:05:48,979 --> 00:05:53,617
+The slope: for every flat, take how far
+its size is from the average size, times
+
+78
+00:05:53,617 --> 00:05:58,255
+how far its price is from the average
+price. Add those up.
+
+79
+00:05:58,730 --> 00:06:01,535
+Then divide by the sum of the squared size
+gaps.
+
+80
+00:06:02,135 --> 00:06:06,971
+And the intercept: the average price,
+minus w times the average size.
+
+81
+00:06:07,571 --> 00:06:11,716
+Notice what that second formula says. The
+best line always passes through the
+
+82
+00:06:11,716 --> 00:06:15,861
+average point. Average size, average
+price.
+
+83
+00:06:16,461 --> 00:06:20,042
+So the line is like a ruler pinned at that
+one point. Least squares only has to
+
+84
+00:06:20,042 --> 00:06:23,624
+decide how much to tilt it.
+
+85
+00:06:24,474 --> 00:06:27,330
+Let's do it by hand. It's less scary than
+it looks.
+
+86
+00:06:27,805 --> 00:06:31,889
+Average size: six, eight, ten, twelve,
+fourteen. That's ten.
+
+87
+00:06:32,364 --> 00:06:35,348
+Average price: thirty three, forty one,
+fifty two, fifty seven, sixty seven.
+
+88
+00:06:35,348 --> 00:06:38,332
+That's fifty.
+
+89
+00:06:38,932 --> 00:06:44,609
+Now the gaps from the average. Size gaps:
+minus four, minus two, zero, two, four.
+
+90
+00:06:45,084 --> 00:06:49,544
+Price gaps: minus seventeen, minus nine,
+two, seven, seventeen.
+
+91
+00:06:50,019 --> 00:06:53,882
+Multiply each pair. Sixty eight, eighteen,
+zero, fourteen, sixty eight. The total is
+
+92
+00:06:53,882 --> 00:06:57,744
+one hundred sixty eight.
+
+93
+00:06:58,344 --> 00:07:03,695
+Square the size gaps. Sixteen, four, zero,
+four, sixteen. Total: forty.
+
+94
+00:07:04,295 --> 00:07:08,006
+So w is one sixty eight over forty. Four
+point two.
+
+95
+00:07:08,606 --> 00:07:12,704
+And b is fifty, minus four point two times
+ten. That's eight.
+
+96
+00:07:13,304 --> 00:07:17,807
+The best line is: price equals four point
+two times size, plus eight.
+
+97
+00:07:18,532 --> 00:07:23,180
+Check the score. The misses are now tiny.
+The MSE drops from six point four to one
+
+98
+00:07:23,180 --> 00:07:27,828
+point two eight. Five times better than
+our guess.
+
+99
+00:07:28,428 --> 00:07:33,686
+Fun fact. Add up the best line's residuals
+and you get zero again. That always
+
+100
+00:07:33,686 --> 00:07:38,944
+happens with least squares. The difference
+is that now the squares are small too.
+
+101
+00:07:39,669 --> 00:07:44,608
+And here's the strong part. No other
+straight line can beat one point two eight
+
+102
+00:07:44,608 --> 00:07:49,547
+on this data. Not "probably". Guaranteed.
+That's what least squares means.
+
+103
+00:07:50,397 --> 00:07:54,660
+One more thing. Here we had a neat
+formula. For bigger models there isn't
+
+104
+00:07:54,660 --> 00:07:58,922
+one, so the computer walks down the bowl
+in small steps instead.
+
+105
+00:07:59,397 --> 00:08:03,157
+That's called gradient descent, and you'll
+meet it later in this course.
+
+106
+00:08:05,057 --> 00:08:09,584
+Now let's make Python do the arithmetic.
+Open a notebook and type this.
+
+107
+00:08:10,059 --> 00:08:13,835
+X holds the sizes. Notice the double
+brackets. scikit-learn wants a table, even
+
+108
+00:08:13,835 --> 00:08:17,611
+when it has just one column.
+
+109
+00:08:18,086 --> 00:08:20,916
+Pass a flat list and you get an error
+saying it expected a 2D array. Now you
+
+110
+00:08:20,916 --> 00:08:23,745
+know why.
+
+111
+00:08:24,345 --> 00:08:29,418
+y holds the prices. Then one line creates
+the model and fits it to the data.
+
+112
+00:08:30,018 --> 00:08:34,658
+Print the slope and the intercept. I'm
+rounding the intercept, to keep it tidy.
+
+113
+00:08:35,133 --> 00:08:38,639
+Four point two, and eight. Exactly what we
+got by hand.
+
+114
+00:08:39,239 --> 00:08:43,660
+Now ask it about a flat it has never seen.
+Eleven hundred square feet.
+
+115
+00:08:44,135 --> 00:08:45,703
+Fifty four point two lakh.
+
+116
+00:08:46,428 --> 00:08:49,537
+One more step. Let's check the score in
+code too.
+
+117
+00:08:50,012 --> 00:08:53,371
+From scikit-learn's metrics, import mean
+squared error. Give it the real prices and
+
+118
+00:08:53,371 --> 00:08:56,730
+the model's guesses.
+
+119
+00:08:57,330 --> 00:09:02,468
+One point two eight. Same as our hand
+calculation. Now change the numbers, add
+
+120
+00:09:02,468 --> 00:09:07,606
+one flat that costs way too much, and
+watch the line and the score move.
+
+121
+00:09:11,156 --> 00:09:13,807
+So you have a line. How do you read it
+like a pro?
+
+122
+00:09:14,282 --> 00:09:18,320
+First, know that this tool is old. It's
+from the eighteen hundreds, and it's still
+
+123
+00:09:18,320 --> 00:09:22,357
+everywhere: sales forecasts, fuel used per
+kilometre, how much one extra hour of
+
+124
+00:09:22,357 --> 00:09:26,395
+study moves your marks.
+
+125
+00:09:27,120 --> 00:09:31,152
+The slope is the story. Four point two
+lakh for every extra hundred square feet.
+
+126
+00:09:31,152 --> 00:09:35,185
+You can say that to a buyer, and they'll
+get it.
+
+127
+00:09:35,785 --> 00:09:39,942
+The intercept, eight lakh, you could read
+as the cost of land and paperwork before
+
+128
+00:09:39,942 --> 00:09:44,099
+any floor space. Roughly. Remember the
+cupboard.
+
+129
+00:09:44,824 --> 00:09:46,101
+Now, three warnings.
+
+130
+00:09:46,576 --> 00:09:50,671
+One. Don't go far outside your data. We
+only saw flats from six hundred to
+
+131
+00:09:50,671 --> 00:09:54,767
+fourteen hundred square feet. Guessing
+inside that range is fairly safe. Guessing
+
+132
+00:09:54,767 --> 00:09:58,862
+far outside it is risky.
+
+133
+00:09:59,462 --> 00:10:04,186
+Ask about a five thousand square foot
+mansion, and the line will happily say two
+
+134
+00:10:04,186 --> 00:10:08,910
+hundred eighteen lakh. It has no idea. It
+has never seen a mansion.
+
+135
+00:10:09,635 --> 00:10:14,364
+Two. A straight line can only be straight.
+If the real pattern curves, the line
+
+136
+00:10:14,364 --> 00:10:19,093
+misses in a very regular way, and the
+residuals show a pattern.
+
+137
+00:10:19,693 --> 00:10:24,124
+That's why people plot the residuals. A
+good line leaves a random cloud around
+
+138
+00:10:24,124 --> 00:10:28,556
+zero. A wrong shape leaves a smile, or a
+frown.
+
+139
+00:10:29,406 --> 00:10:33,411
+Three. Squares make one strange point very
+loud. One flat sold to a cousin at half
+
+140
+00:10:33,411 --> 00:10:37,417
+price can drag the whole line down.
+
+141
+00:10:38,017 --> 00:10:41,945
+So always plot the data first, then the
+line, then the residuals. Three quick
+
+142
+00:10:41,945 --> 00:10:45,873
+pictures can save you a lot of
+embarrassment.
+
+143
+00:10:46,473 --> 00:10:50,932
+And real prices depend on more than size.
+Location, floor, the age of the building.
+
+144
+00:10:50,932 --> 00:10:55,392
+One input isn't enough. That's next time.
+
+145
+00:10:58,692 --> 00:10:59,582
+Quick recap.
+
+146
+00:11:00,057 --> 00:11:03,589
+One. A straight line guess is y equals w x
+plus b. w is the slope, b is the
+
+147
+00:11:03,589 --> 00:11:07,120
+intercept.
+
+148
+00:11:07,595 --> 00:11:10,445
+Two. Score a line with mean squared error.
+Square each residual, then take the
+
+149
+00:11:10,445 --> 00:11:13,295
+average.
+
+150
+00:11:13,770 --> 00:11:16,826
+Three. Least squares gives the best w and
+b directly, and scikit-learn does it in
+
+151
+00:11:16,826 --> 00:11:19,883
+one line.
+
+152
+00:11:21,233 --> 00:11:26,067
+Your task. Look up five phones, and write
+down each one's storage and price.
+
+153
+00:11:26,542 --> 00:11:31,084
+Fit a line in scikit-learn, and say in one
+sentence what the slope means.
+
+154
+00:11:32,434 --> 00:11:35,208
+Next episode: multiple regression, and the
+numbers that tell you if a model is any
+
+155
+00:11:35,208 --> 00:11:37,981
+good.
+
+156
+00:11:38,581 --> 00:11:39,419
+See you soon.
