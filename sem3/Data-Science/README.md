@@ -8,7 +8,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 
 | # | Episode | Length | Video | Subtitles |
 |---|---|---|---|---|
-| 1 | What data science really is: the lifecycle and the kinds of ML problems | ~13 min | coming soon |  |
+| 1 | What data science really is: the lifecycle and the kinds of ML problems | 11:56 | [Watch](ep01-what-data-science-really-is.mp4) | [srt](subtitles/ep01-what-data-science-really-is.srt) |
 | 2 | Simple linear regression: fitting the best straight line | ~13 min | coming soon |  |
 | 3 | Multiple linear regression and how to grade it: R², RMSE, MAE and residuals | ~15 min | coming soon |  |
 | 4 | Overfitting, bias-variance and regularisation: Ridge, Lasso and ElasticNet | ~15 min | coming soon |  |
