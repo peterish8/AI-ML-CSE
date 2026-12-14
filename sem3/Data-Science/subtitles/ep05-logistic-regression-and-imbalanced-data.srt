@@ -1,0 +1,845 @@
+1
+00:00:00,600 --> 00:00:05,299
+Divya runs a small online shop, and her
+inbox is drowning in spam.
+
+2
+00:00:05,774 --> 00:00:11,020
+She wants a model that looks at an email
+and says spam, or not spam. Yes or no.
+
+3
+00:00:11,620 --> 00:00:14,638
+We already know linear regression. So
+let's just use that. Spam is one, not spam
+
+4
+00:00:14,638 --> 00:00:17,656
+is zero.
+
+5
+00:00:18,256 --> 00:00:22,334
+Give it an email with fifteen links, and
+it says one point seven seven.
+
+6
+00:00:22,934 --> 00:00:26,450
+One point seven seven what? A hundred and
+seventy seven percent spam? That's not an
+
+7
+00:00:26,450 --> 00:00:29,967
+answer. That's a mood.
+
+8
+00:00:30,692 --> 00:00:35,546
+And it gets worse. An email with no links
+at all gets minus zero point zero two.
+
+9
+00:00:35,546 --> 00:00:40,400
+Minus two percent spam. Somehow, it owes
+us spam.
+
+10
+00:00:41,125 --> 00:00:44,937
+Today we fix that with one S-shaped curve.
+Then we deal with a nastier problem: when
+
+11
+00:00:44,937 --> 00:00:48,749
+the answer you care about is rare.
+
+12
+00:00:50,249 --> 00:00:55,261
+Last time, in episode 4, you saw
+overfitting with polynomials, met the
+
+13
+00:00:55,261 --> 00:01:00,273
+bias-variance tradeoff, and fixed it with
+Ridge, Lasso and ElasticNet.
+
+14
+00:01:00,873 --> 00:01:04,796
+Today, we predict yes or no, even when one
+answer is rare.
+
+15
+00:01:05,896 --> 00:01:08,767
+By the end, you'll turn any score into a
+probability with the sigmoid, and draw a
+
+16
+00:01:08,767 --> 00:01:11,637
+decision boundary.
+
+17
+00:01:12,112 --> 00:01:15,570
+You'll see how log loss trains the model,
+why ninety eight percent accuracy can mean
+
+18
+00:01:15,570 --> 00:01:19,027
+nothing, and how SMOTE helps.
+
+19
+00:01:22,577 --> 00:01:27,855
+Here's Divya's data. Sixteen emails. Along
+the bottom, how many links each one has.
+
+20
+00:01:27,855 --> 00:01:33,133
+Up the side, the label. One means spam,
+zero means not spam.
+
+21
+00:01:33,733 --> 00:01:38,506
+So every dot sits either on the floor or
+on the ceiling. Nothing in between.
+
+22
+00:01:39,106 --> 00:01:41,712
+Fit a straight line, like we did for flat
+prices, and it slices right through the
+
+23
+00:01:41,712 --> 00:01:44,319
+middle.
+
+24
+00:01:44,919 --> 00:01:49,652
+For an email with no links, it says minus
+zero point zero two. Below zero. For
+
+25
+00:01:49,652 --> 00:01:54,384
+fifteen links, one point seven seven.
+Above one.
+
+26
+00:01:54,984 --> 00:01:58,835
+A probability has to live between zero and
+one. A line doesn't know that. It just
+
+27
+00:01:58,835 --> 00:02:02,686
+keeps going, in both directions.
+
+28
+00:02:03,286 --> 00:02:07,980
+There's a second problem. Add one email
+with forty links, and it drags the whole
+
+29
+00:02:07,980 --> 00:02:12,673
+line flatter. Now every normal email looks
+forty percent spammy.
+
+30
+00:02:13,273 --> 00:02:15,808
+That's not fair. One weird email shouldn't
+change what we think about all the normal
+
+31
+00:02:15,808 --> 00:02:18,342
+ones.
+
+32
+00:02:18,942 --> 00:02:22,175
+What we want is a curve that stays flat
+near zero, rises in the middle, and
+
+33
+00:02:22,175 --> 00:02:25,407
+flattens out again near one.
+
+34
+00:02:28,707 --> 00:02:31,070
+That curve exists. It's called the
+sigmoid, and it looks like a stretched
+
+35
+00:02:31,070 --> 00:02:33,433
+letter S.
+
+36
+00:02:34,033 --> 00:02:39,575
+Here's the formula. Sigma of z equals one
+over, one plus e to the minus z.
+
+37
+00:02:40,175 --> 00:02:43,698
+Don't worry about the e. Just watch what
+it does. Put in any number, and you get
+
+38
+00:02:43,698 --> 00:02:47,220
+back something between zero and one.
+
+39
+00:02:47,820 --> 00:02:52,254
+Put in zero, and you get exactly zero
+point five. Right in the middle.
+
+40
+00:02:52,729 --> 00:02:58,007
+Put in two, and you get zero point eight
+eight. Minus two gives zero point one two.
+
+41
+00:02:58,607 --> 00:03:02,413
+Put in a huge number, like a hundred, and
+you get almost exactly one. A huge
+
+42
+00:03:02,413 --> 00:03:06,220
+negative number gives almost exactly zero.
+It never goes through the ceiling or the
+
+43
+00:03:06,220 --> 00:03:10,026
+floor.
+
+44
+00:03:10,751 --> 00:03:14,862
+Think of z as a score for how spammy
+something looks. Big positive score, very
+
+45
+00:03:14,862 --> 00:03:18,972
+spammy. Big negative score, very clean.
+
+46
+00:03:19,447 --> 00:03:24,870
+Zero means no idea either way. The sigmoid
+just turns that score into a chance.
+
+47
+00:03:25,595 --> 00:03:30,798
+So here's logistic regression in one line.
+First compute z, the same way as before:
+
+48
+00:03:30,798 --> 00:03:36,000
+weight times feature, plus b. Then squash
+z through the sigmoid.
+
+49
+00:03:36,600 --> 00:03:40,414
+For Divya's emails, S K learn finds a
+weight of zero point seven five, and b is
+
+50
+00:03:40,414 --> 00:03:44,227
+minus three point one two.
+
+51
+00:03:44,827 --> 00:03:50,547
+Now read the answers as probabilities. One
+link: nine percent chance of spam. Four
+
+52
+00:03:50,547 --> 00:03:56,267
+links: forty seven percent. Six links:
+eighty. Nine links: ninety seven.
+
+53
+00:03:56,992 --> 00:04:01,130
+Look at the dots again. The curve hugs the
+floor where the emails are clean, and
+
+54
+00:04:01,130 --> 00:04:05,267
+climbs through the messy middle, where
+both kinds mix.
+
+55
+00:04:05,742 --> 00:04:10,667
+Then it hugs the ceiling, where they're
+all spam. Exactly the shape we asked for.
+
+56
+00:04:11,392 --> 00:04:16,131
+To turn a probability into a yes or no, we
+pick a threshold. The usual one is zero
+
+57
+00:04:16,131 --> 00:04:20,870
+point five. Above it, spam. Below it, not
+spam.
+
+58
+00:04:21,470 --> 00:04:24,642
+For Divya, that happens at about four
+links. Up to four links, inbox. Five or
+
+59
+00:04:24,642 --> 00:04:27,813
+more, spam folder.
+
+60
+00:04:28,413 --> 00:04:31,342
+You can move the threshold too. Say losing
+a real customer email would cost Divya an
+
+61
+00:04:31,342 --> 00:04:34,270
+order.
+
+62
+00:04:34,745 --> 00:04:37,312
+Then she could raise it to zero point
+eight, and only send the really obvious
+
+63
+00:04:37,312 --> 00:04:39,878
+spam away.
+
+64
+00:04:40,353 --> 00:04:42,966
+Pick the threshold for the cost of being
+wrong, not because zero point five looks
+
+65
+00:04:42,966 --> 00:04:45,580
+tidy.
+
+66
+00:04:46,305 --> 00:04:50,568
+And yes, it's called regression even
+though it answers yes or no. Statisticians
+
+67
+00:04:50,568 --> 00:04:54,832
+named it, and statisticians don't do
+rebranding.
+
+68
+00:04:58,132 --> 00:05:01,491
+Real spam filters use more than one
+feature. Let's add a second one: the
+
+69
+00:05:01,491 --> 00:05:04,850
+number of exclamation marks.
+
+70
+00:05:05,450 --> 00:05:10,272
+Now each email is a dot on a flat map.
+Links along the bottom, exclamation marks
+
+71
+00:05:10,272 --> 00:05:15,094
+up the side. Blue for normal emails, red
+for spam.
+
+72
+00:05:15,694 --> 00:05:20,362
+The z formula just grows, exactly like
+multiple regression. Weight one times
+
+73
+00:05:20,362 --> 00:05:25,031
+links, plus weight two times exclamation
+marks, plus b.
+
+74
+00:05:25,631 --> 00:05:30,216
+Where is the probability exactly zero
+point five? Where z is exactly zero. And
+
+75
+00:05:30,216 --> 00:05:34,802
+all the points where z is zero form a
+straight line.
+
+76
+00:05:35,402 --> 00:05:38,651
+That line is the decision boundary. On one
+side, the model says spam. On the other
+
+77
+00:05:38,651 --> 00:05:41,900
+side, not spam.
+
+78
+00:05:42,500 --> 00:05:47,948
+Far from the line, the model is confident.
+Two links and one exclamation mark: two
+
+79
+00:05:47,948 --> 00:05:53,395
+percent chance of spam. Seven links and
+six marks: almost certainly spam.
+
+80
+00:05:53,995 --> 00:05:57,156
+Close to the line, it's unsure. Four links
+and three marks: fifty seven percent. Only
+
+81
+00:05:57,156 --> 00:06:00,318
+just over.
+
+82
+00:06:00,918 --> 00:06:03,624
+Notice the boundary is straight. Logistic
+regression always draws straight
+
+83
+00:06:03,624 --> 00:06:06,329
+boundaries.
+
+84
+00:06:06,804 --> 00:06:11,052
+If spam and normal emails were tangled in
+a curvy shape, it would struggle, unless
+
+85
+00:06:11,052 --> 00:06:15,301
+you add squared features, like we did last
+episode.
+
+86
+00:06:18,601 --> 00:06:22,094
+Now, how does it find the weights? For
+prices, we squared the misses. Here we
+
+87
+00:06:22,094 --> 00:06:25,586
+need something made for probabilities.
+
+88
+00:06:26,186 --> 00:06:29,680
+The idea is called maximum likelihood.
+Pick the weights that make the real labels
+
+89
+00:06:29,680 --> 00:06:33,174
+as likely as possible.
+
+90
+00:06:33,774 --> 00:06:39,015
+Say we have three emails: spam, not spam,
+spam. Model A gives them a zero point
+
+91
+00:06:39,015 --> 00:06:44,256
+nine, zero point two, and zero point seven
+chance of spam.
+
+92
+00:06:44,856 --> 00:06:48,912
+So the chance it gives each real answer is
+zero point nine, then zero point eight for
+
+93
+00:06:48,912 --> 00:06:52,967
+the normal one, then zero point seven.
+
+94
+00:06:53,567 --> 00:06:57,192
+Multiply them, and you get about zero
+point five. That's the likelihood. It
+
+95
+00:06:57,192 --> 00:07:00,817
+answers one question: if this model were
+true, how likely is the data we actually
+
+96
+00:07:00,817 --> 00:07:04,442
+saw?
+
+97
+00:07:05,042 --> 00:07:11,356
+Model B shrugs at everything. Zero point
+six, zero point five, zero point five. Its
+
+98
+00:07:11,356 --> 00:07:17,671
+likelihood is only zero point one five.
+Model A explains the data better.
+
+99
+00:07:18,396 --> 00:07:22,936
+In practice, we take minus the log of each
+chance, and average them. That's called
+
+100
+00:07:22,936 --> 00:07:27,475
+log loss. Lower is better, just like mean
+squared error.
+
+101
+00:07:28,075 --> 00:07:32,780
+And here's the picture that shows why it
+works. Say the true answer is spam. If the
+
+102
+00:07:32,780 --> 00:07:37,485
+model said ninety percent, the loss is
+small. Zero point one.
+
+103
+00:07:38,085 --> 00:07:42,776
+At fifty percent, the loss is zero point
+seven. At ten percent, two point three. At
+
+104
+00:07:42,776 --> 00:07:47,467
+one percent, four point six. And it keeps
+shooting up.
+
+105
+00:07:48,067 --> 00:07:52,478
+Log loss punishes confident wrong answers
+really hard. Saying definitely not spam
+
+106
+00:07:52,478 --> 00:07:56,889
+about real spam costs far more than
+shrugging.
+
+107
+00:07:57,614 --> 00:08:00,568
+If you've done the Bernoulli distribution
+in maths, this is that same likelihood, in
+
+108
+00:08:00,568 --> 00:08:03,521
+disguise.
+
+109
+00:08:06,821 --> 00:08:11,742
+Divya's shop also takes card payments.
+About two in every hundred are fraud.
+
+110
+00:08:12,342 --> 00:08:15,638
+She has two thousand past payments. She
+trains a model on half of them, then tests
+
+111
+00:08:15,638 --> 00:08:18,935
+it on the other thousand.
+
+112
+00:08:19,535 --> 00:08:23,080
+Accuracy: ninety eight point two percent.
+Sounds brilliant.
+
+113
+00:08:23,680 --> 00:08:27,747
+Now meet the laziest model in the world.
+It says not fraud to every single payment.
+
+114
+00:08:27,747 --> 00:08:31,814
+Its accuracy is ninety eight percent.
+
+115
+00:08:32,414 --> 00:08:35,999
+So our model is only a hair better than
+doing nothing. Look closer. Out of twenty
+
+116
+00:08:35,999 --> 00:08:39,584
+frauds in the test, it caught four.
+
+117
+00:08:40,309 --> 00:08:43,996
+Why? With nine hundred and eighty normal
+payments and only twenty frauds, the model
+
+118
+00:08:43,996 --> 00:08:47,684
+learns that saying no is almost always
+right. The rare class barely moves its
+
+119
+00:08:47,684 --> 00:08:51,371
+loss.
+
+120
+00:08:51,971 --> 00:08:55,762
+This is class imbalance, and it's
+everywhere. Fraud, rare diseases, machines
+
+121
+00:08:55,762 --> 00:08:59,553
+about to break, customers about to leave.
+
+122
+00:09:00,278 --> 00:09:03,269
+Fix one: undersampling. Throw away normal
+payments until both classes are the same
+
+123
+00:09:03,269 --> 00:09:06,260
+size.
+
+124
+00:09:06,735 --> 00:09:10,082
+Simple, but you keep only twenty of the
+nine hundred and eighty normal ones.
+
+125
+00:09:10,082 --> 00:09:13,430
+That's a lot of good data in the bin.
+
+126
+00:09:14,030 --> 00:09:18,306
+Fix two: oversampling. Copy the fraud rows
+until there are as many as the normal
+
+127
+00:09:18,306 --> 00:09:22,581
+ones. But copies are exact repeats, and
+the model can just memorise them. Hello
+
+128
+00:09:22,581 --> 00:09:26,857
+again, overfitting.
+
+129
+00:09:27,582 --> 00:09:32,720
+Fix three: SMOTE. Instead of copying, it
+makes new, believable fraud points.
+
+130
+00:09:33,195 --> 00:09:36,076
+Here's how it works, on a map of payments.
+Blue dots are normal. The few red dots are
+
+131
+00:09:36,076 --> 00:09:38,956
+fraud.
+
+132
+00:09:39,431 --> 00:09:43,673
+Take one fraud point. Find its nearest
+fraud neighbours, and pick one.
+
+133
+00:09:44,148 --> 00:09:48,456
+Then put a new point somewhere on the line
+between them. Say the two points are at
+
+134
+00:09:48,456 --> 00:09:52,765
+two, eight and four, six. Halfway between
+is three, seven.
+
+135
+00:09:53,240 --> 00:09:56,937
+A brand new fraud that never happened, but
+looks like it could have.
+
+136
+00:09:57,537 --> 00:10:00,387
+Repeat until the classes are balanced.
+Here, twenty frauds become nine hundred
+
+137
+00:10:00,387 --> 00:10:03,237
+and eighty.
+
+138
+00:10:03,837 --> 00:10:08,988
+Retrain on that, and now it catches all
+twenty frauds. Accuracy dips to ninety
+
+139
+00:10:08,988 --> 00:10:14,139
+seven percent, because it also flags
+thirty normal payments by mistake.
+
+140
+00:10:14,739 --> 00:10:18,734
+Is that a good trade? Twenty frauds
+caught, for thirty false alarms?
+
+141
+00:10:19,209 --> 00:10:22,974
+For a shop, a false alarm is one annoyed
+customer who has to try their card again.
+
+142
+00:10:22,974 --> 00:10:26,739
+A missed fraud is money gone.
+
+143
+00:10:27,339 --> 00:10:31,248
+But that's a choice you weigh, not a
+number you read off. And grading that
+
+144
+00:10:31,248 --> 00:10:35,156
+choice properly is exactly what next
+episode is about.
+
+145
+00:10:35,756 --> 00:10:40,893
+One rule you must not break. Use SMOTE
+only on the training data, never on the
+
+146
+00:10:40,893 --> 00:10:46,030
+test data. The test has to look like the
+real world, rare frauds and all.
+
+147
+00:10:47,930 --> 00:10:52,812
+Let's do both in Python. First, Divya's
+emails. Links go in as a list of one-item
+
+148
+00:10:52,812 --> 00:10:57,695
+lists, because S K learn always wants a
+table.
+
+149
+00:10:58,170 --> 00:11:02,168
+Logistic regression fits exactly like
+linear regression did.
+
+150
+00:11:02,643 --> 00:11:06,820
+Predict proba gives the probabilities. The
+second column is the chance of spam. Let's
+
+151
+00:11:06,820 --> 00:11:10,998
+ask about two links, and six links.
+
+152
+00:11:11,598 --> 00:11:14,883
+Zero point one seven, and zero point
+eight. And predict gives the yes or no.
+
+153
+00:11:14,883 --> 00:11:18,169
+Zero, then one.
+
+154
+00:11:18,894 --> 00:11:22,988
+Now the fraud problem. Make classification
+builds a fake dataset for practice. Two
+
+155
+00:11:22,988 --> 00:11:27,081
+thousand payments, two percent fraud.
+
+156
+00:11:27,681 --> 00:11:30,372
+Split it in half, keeping the same share
+of fraud in each half. That's what
+
+157
+00:11:30,372 --> 00:11:33,062
+stratify does.
+
+158
+00:11:33,662 --> 00:11:36,757
+Fit, then print the accuracy, and how many
+frauds it caught. Ninety eight point two
+
+159
+00:11:36,757 --> 00:11:39,852
+percent, and four.
+
+160
+00:11:40,577 --> 00:11:45,246
+SMOTE comes from a library called
+imbalanced learn. You install it once with
+
+161
+00:11:45,246 --> 00:11:49,914
+pip. Fit resample makes the new points, on
+the training half only.
+
+162
+00:11:50,514 --> 00:11:53,075
+Ninety seven percent, and all twenty
+caught.
+
+163
+00:11:53,800 --> 00:11:58,948
+Notice we only changed the training data.
+The test half still has its twenty real
+
+164
+00:11:58,948 --> 00:12:04,096
+frauds and nine hundred and eighty normal
+payments, just like real life.
+
+165
+00:12:04,821 --> 00:12:08,535
+Your turn. Swap SMOTE for class weight
+equals balanced inside logistic
+
+166
+00:12:08,535 --> 00:12:12,249
+regression, and count the frauds you
+catch.
+
+167
+00:12:15,799 --> 00:12:16,689
+Quick recap.
+
+168
+00:12:17,164 --> 00:12:21,406
+One. Logistic regression computes z like
+before, then squashes it with the sigmoid
+
+169
+00:12:21,406 --> 00:12:25,647
+into a probability between zero and one.
+
+170
+00:12:26,122 --> 00:12:30,968
+Two. The decision boundary is where the
+probability is zero point five. Log loss
+
+171
+00:12:30,968 --> 00:12:35,814
+trains the model, and punishes confident
+wrong answers hard.
+
+172
+00:12:36,289 --> 00:12:40,148
+Three. When one class is rare, accuracy
+lies. Undersampling, oversampling and
+
+173
+00:12:40,148 --> 00:12:44,006
+SMOTE rebalance the training data.
+
+174
+00:12:45,356 --> 00:12:47,871
+Your task. Take twenty emails from your
+own inbox, and count the links in each
+
+175
+00:12:47,871 --> 00:12:50,386
+one.
+
+176
+00:12:50,861 --> 00:12:54,114
+Label them spam or not, fit logistic
+regression, and find how many links tips
+
+177
+00:12:54,114 --> 00:12:57,367
+it over fifty percent.
+
+178
+00:12:58,717 --> 00:13:05,743
+Next episode: accuracy, precision, recall,
+F1 and ROC-AUC: how to grade a classifier.
+
+179
+00:13:06,343 --> 00:13:07,182
+See you soon.
