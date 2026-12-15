@@ -1,0 +1,712 @@
+1
+00:00:00,600 --> 00:00:05,432
+Here's a search box above a list of five
+thousand products. You type one letter.
+
+2
+00:00:06,032 --> 00:00:10,104
+The whole list redraws. You type another
+letter. It redraws again. The letters show
+
+3
+00:00:10,104 --> 00:00:14,177
+up late, like a video call on bad wifi.
+
+4
+00:00:14,902 --> 00:00:18,435
+Six hooks fix problems like this. Today
+you'll learn what each one does, and more
+
+5
+00:00:18,435 --> 00:00:21,967
+importantly, when you actually need it.
+Spoiler: less often than the internet
+
+6
+00:00:21,967 --> 00:00:25,500
+says.
+
+7
+00:00:27,250 --> 00:00:32,870
+Last time, in episode 4, you handled async
+calls with createAsyncThunk and
+
+8
+00:00:32,870 --> 00:00:38,489
+extraReducers, then replaced them with RTK
+Query, its hooks and cache tags.
+
+9
+00:00:39,089 --> 00:00:42,159
+Today, we make React fast with six
+advanced hooks.
+
+10
+00:00:43,259 --> 00:00:48,433
+By the end, you'll spot a slow render,
+cache values and functions, manage messy
+
+11
+00:00:48,433 --> 00:00:53,606
+state with a reducer, keep typing smooth,
+and give form fields proper ids.
+
+12
+00:00:57,156 --> 00:01:00,210
+First, what is a render? It's just React
+calling your component function again, to
+
+13
+00:01:00,210 --> 00:01:03,264
+get the new UI.
+
+14
+00:01:03,864 --> 00:01:07,762
+It happens when that component's state
+changes, or when its parent renders. And
+
+15
+00:01:07,762 --> 00:01:11,659
+then every child inside it renders too.
+
+16
+00:01:12,384 --> 00:01:16,822
+Notice that last part. The Footer didn't
+change at all, but it still renders, just
+
+17
+00:01:16,822 --> 00:01:21,261
+because its parent did. That surprises a
+lot of people.
+
+18
+00:01:21,986 --> 00:01:25,783
+Most of the time that's fine. React is
+fast, and a render is usually a few
+
+19
+00:01:25,783 --> 00:01:29,580
+milliseconds. Don't fix what isn't slow.
+
+20
+00:01:30,305 --> 00:01:35,279
+A good rule. If you can't feel the
+slowness, and the Profiler doesn't show
+
+21
+00:01:35,279 --> 00:01:40,253
+it, leave the code alone. Simple code is
+also a kind of speed. You read it faster.
+
+22
+00:01:40,978 --> 00:01:43,536
+But let's measure. I've put a little
+counter on our list that goes up every
+
+23
+00:01:43,536 --> 00:01:46,093
+time it renders.
+
+24
+00:01:46,693 --> 00:01:51,914
+Type m, counter says two. Type u, three.
+Type g, four. Every letter re-runs the
+
+25
+00:01:51,914 --> 00:01:57,136
+filter over five thousand items, and the
+typing starts to stutter.
+
+26
+00:01:57,986 --> 00:02:02,416
+You can see this yourself. React DevTools
+has a Profiler tab, and a setting that
+
+27
+00:02:02,416 --> 00:02:06,845
+flashes every component as it redraws.
+When half your screen flashes for one
+
+28
+00:02:06,845 --> 00:02:11,275
+letter, you've found something worth
+fixing.
+
+29
+00:02:12,125 --> 00:02:16,458
+The Profiler also records. Press record,
+type a few letters, press stop, and it
+
+30
+00:02:16,458 --> 00:02:20,790
+shows each render as a bar. The longer the
+bar, the slower that component. Ours,
+
+31
+00:02:20,790 --> 00:02:25,123
+ProductList, is the long one.
+
+32
+00:02:25,973 --> 00:02:30,335
+Try it yourself. Install React DevTools,
+turn on highlight updates, and type into
+
+33
+00:02:30,335 --> 00:02:34,697
+any input in your app. Watch what flashes.
+
+34
+00:02:38,497 --> 00:02:41,908
+The first two hooks have the same idea.
+Remember an answer, and don't work it out
+
+35
+00:02:41,908 --> 00:02:45,320
+again unless the inputs change.
+
+36
+00:02:45,920 --> 00:02:50,446
+Like your friend who asks what two hundred
+times thirty seven is, three times in a
+
+37
+00:02:50,446 --> 00:02:54,973
+row. You don't redo it. You remember seven
+thousand four hundred.
+
+38
+00:02:55,823 --> 00:02:58,796
+useMemo caches a value. You give it a
+function that does the work, and a list of
+
+39
+00:02:58,796 --> 00:03:01,768
+dependencies.
+
+40
+00:03:02,368 --> 00:03:06,954
+Here, filtered is the expensive filter.
+React runs it once, keeps the result, and
+
+41
+00:03:06,954 --> 00:03:11,540
+only runs it again when products or query
+change.
+
+42
+00:03:12,390 --> 00:03:16,311
+So if the component renders for some other
+reason, say the theme changed, the filter
+
+43
+00:03:16,311 --> 00:03:20,232
+is skipped. The cached list comes straight
+back.
+
+44
+00:03:21,082 --> 00:03:25,269
+Be careful with that dependency list.
+Forget query in it, and the cache never
+
+45
+00:03:25,269 --> 00:03:29,456
+updates. Your results freeze on the first
+letter. The React lint plugin warns you
+
+46
+00:03:29,456 --> 00:03:33,643
+about this, so keep it switched on.
+
+47
+00:03:34,493 --> 00:03:38,920
+Now functions. Every time a component
+renders, every function inside it is brand
+
+48
+00:03:38,920 --> 00:03:43,346
+new. Same code, but a new object in
+memory.
+
+49
+00:03:44,071 --> 00:03:49,102
+Usually nobody cares. But there's a
+wrapper called React dot memo. It tells a
+
+50
+00:03:49,102 --> 00:03:54,133
+child component, skip your render if your
+props are the same as last time.
+
+51
+00:03:54,858 --> 00:03:59,081
+So we wrap our big list in memo, and pass
+it an onSelect function. And it still
+
+52
+00:03:59,081 --> 00:04:03,303
+renders every time. Why? Because onSelect
+is a new function each time, so the props
+
+53
+00:04:03,303 --> 00:04:07,526
+never look the same.
+
+54
+00:04:08,376 --> 00:04:12,210
+useCallback fixes exactly that. It gives
+you the same function back, until its
+
+55
+00:04:12,210 --> 00:04:16,044
+dependencies change. Now the props match,
+memo skips the render, and the counter
+
+56
+00:04:16,044 --> 00:04:19,878
+stops climbing.
+
+57
+00:04:20,728 --> 00:04:24,673
+The same rule applies here. Anything the
+function uses from the component goes in
+
+58
+00:04:24,673 --> 00:04:28,618
+the list, or it keeps using old values.
+
+59
+00:04:29,343 --> 00:04:34,437
+So they're a pair. useMemo remembers a
+value. useCallback remembers a function.
+
+60
+00:04:34,437 --> 00:04:39,531
+And useCallback mostly matters when that
+function goes to a memo child.
+
+61
+00:04:40,256 --> 00:04:44,630
+A warning, though. Don't wrap everything.
+Caching costs memory and makes the code
+
+62
+00:04:44,630 --> 00:04:49,003
+harder to read. Measure first, then cache
+the slow part.
+
+63
+00:04:49,728 --> 00:04:53,864
+Newer React versions also have a compiler
+that adds much of this caching for you.
+
+64
+00:04:53,864 --> 00:04:58,001
+But knowing why it helps is what lets you
+debug it.
+
+65
+00:05:01,426 --> 00:05:06,006
+Next, messy state. Picture a quiz
+component. It has the current question
+
+66
+00:05:06,006 --> 00:05:10,585
+number, the score, the chosen answer, and
+whether the quiz is finished.
+
+67
+00:05:11,310 --> 00:05:14,894
+With useState, that's four setters, and
+every button updates three of them. Miss
+
+68
+00:05:14,894 --> 00:05:18,477
+one, and the score says ten out of nine.
+
+69
+00:05:19,327 --> 00:05:22,714
+useReducer is the same idea as the Redux
+reducer from episode three, but inside one
+
+70
+00:05:22,714 --> 00:05:26,102
+component.
+
+71
+00:05:26,702 --> 00:05:31,624
+You write a reducer function. It takes the
+state and an action, and returns the next
+
+72
+00:05:31,624 --> 00:05:36,546
+state. A switch on the action type.
+answer, next and restart.
+
+73
+00:05:37,396 --> 00:05:42,111
+Then in the component, useReducer gives
+you the state and a dispatch function.
+
+74
+00:05:42,711 --> 00:05:47,004
+The second argument is the starting state,
+the same shape every time. Question one,
+
+75
+00:05:47,004 --> 00:05:51,296
+score zero, nothing chosen, not finished.
+
+76
+00:05:52,021 --> 00:05:56,388
+Each button just dispatches what happened.
+Answer with choice two. Next. Restart. All
+
+77
+00:05:56,388 --> 00:06:00,755
+the rules live in one place, the reducer.
+
+78
+00:06:01,605 --> 00:06:06,042
+Bonus: a reducer is a plain function, so
+you can test it without any screen at all.
+
+79
+00:06:06,042 --> 00:06:10,479
+Give it a state and an action, check what
+comes out.
+
+80
+00:06:11,204 --> 00:06:15,324
+And notice each case returns a new object,
+with the three dots. Plain useReducer has
+
+81
+00:06:15,324 --> 00:06:19,444
+no Immer, unlike Redux Toolkit. So never
+change the state directly. Copy, then
+
+82
+00:06:19,444 --> 00:06:23,564
+change.
+
+83
+00:06:24,414 --> 00:06:29,335
+So when should you pick it? Many values
+that change together, or a next state that
+
+84
+00:06:29,335 --> 00:06:34,256
+depends on the last one. For a single
+toggle, useState is still perfect.
+
+85
+00:06:35,481 --> 00:06:40,133
+Try it yourself. Build a tiny counter with
+useReducer that handles increment,
+
+86
+00:06:40,133 --> 00:06:44,785
+decrement and reset. Then add a step size
+to the state.
+
+87
+00:06:48,585 --> 00:06:51,720
+Back to our search box. Here's the real
+problem. React treats every update as
+
+88
+00:06:51,720 --> 00:06:54,855
+equally urgent.
+
+89
+00:06:55,455 --> 00:06:58,582
+But they're not. The letter you typed must
+appear right now. The filtered list can
+
+90
+00:06:58,582 --> 00:07:01,708
+wait a few milliseconds.
+
+91
+00:07:02,433 --> 00:07:05,801
+Think of a restaurant. The waiter writes
+down your order instantly. The kitchen
+
+92
+00:07:05,801 --> 00:07:09,168
+takes a bit longer. Nobody wants the
+waiter to stand frozen until the food is
+
+93
+00:07:09,168 --> 00:07:12,536
+cooked.
+
+94
+00:07:13,386 --> 00:07:17,164
+useTransition lets you mark an update as
+not urgent. It gives you isPending, and a
+
+95
+00:07:17,164 --> 00:07:20,942
+function called startTransition.
+
+96
+00:07:21,542 --> 00:07:25,405
+In onChange, we set the input text
+normally. That's urgent. And we wrap
+
+97
+00:07:25,405 --> 00:07:29,268
+setting the filter inside startTransition.
+
+98
+00:07:30,118 --> 00:07:33,440
+Now React shows the letter first, and
+works on the list in the background. If
+
+99
+00:07:33,440 --> 00:07:36,761
+you type another letter before it's done,
+it throws away the old work and starts
+
+100
+00:07:36,761 --> 00:07:40,083
+fresh.
+
+101
+00:07:40,808 --> 00:07:43,758
+And isPending is true while the list is
+catching up, so you can fade it a little,
+
+102
+00:07:43,758 --> 00:07:46,707
+to show it's updating.
+
+103
+00:07:47,557 --> 00:07:51,991
+One limit. A transition can't make slow
+code fast. The filter takes the same time.
+
+104
+00:07:51,991 --> 00:07:56,424
+It just stops that work from blocking your
+typing. If the list is huge, also show
+
+105
+00:07:56,424 --> 00:08:00,858
+fewer rows at once.
+
+106
+00:08:01,708 --> 00:08:05,818
+useDeferredValue does the same job from
+the other side. Sometimes you don't own
+
+107
+00:08:05,818 --> 00:08:09,929
+the setter, because the value comes in as
+a prop.
+
+108
+00:08:10,654 --> 00:08:14,280
+So you make a deferred copy.
+useDeferredValue of query. The input uses
+
+109
+00:08:14,280 --> 00:08:17,907
+the real query, the slow list uses the
+deferred one, which trails a moment
+
+110
+00:08:17,907 --> 00:08:21,533
+behind.
+
+111
+00:08:22,383 --> 00:08:26,414
+For the deferred trick to really pay off,
+wrap the slow list in memo, so it only
+
+112
+00:08:26,414 --> 00:08:30,444
+redraws when the deferred value actually
+changes.
+
+113
+00:08:31,294 --> 00:08:35,036
+Simple rule. If you control the setter,
+use useTransition. If you only get the
+
+114
+00:08:35,036 --> 00:08:38,778
+value, use useDeferredValue.
+
+115
+00:08:42,203 --> 00:08:47,372
+Last hook, and it's about forms. A label
+and its input are linked by an id. Click
+
+116
+00:08:47,372 --> 00:08:52,541
+the label, and the input gets focus.
+Screen readers use it too.
+
+117
+00:08:53,266 --> 00:08:58,695
+Now you make an EmailField component with
+id email, and use it twice on the same
+
+118
+00:08:58,695 --> 00:09:04,123
+page, once for login and once for a
+newsletter. Two inputs with the same id.
+
+119
+00:09:04,123 --> 00:09:09,552
+Clicking the second label focuses the
+first input. Confusing for everyone.
+
+120
+00:09:10,402 --> 00:09:15,397
+useId gives each copy of the component its
+own unique id, and it matches between the
+
+121
+00:09:15,397 --> 00:09:20,391
+server and the browser. Use it for the
+label and the input.
+
+122
+00:09:21,241 --> 00:09:26,632
+The ids look strange, with colons, like
+colon r one colon. That's on purpose.
+
+123
+00:09:26,632 --> 00:09:32,024
+You'll never type them, and they'll never
+clash with an id you wrote by hand.
+
+124
+00:09:32,749 --> 00:09:36,267
+One thing it's not for. Don't use useId
+for list keys. Keys should come from your
+
+125
+00:09:36,267 --> 00:09:39,786
+data, like a product's id.
+
+126
+00:09:40,511 --> 00:09:46,067
+Need two ids in one component, say email
+and password? Call useId once, and add a
+
+127
+00:09:46,067 --> 00:09:51,623
+word at the end. id dash email, and id
+dash password.
+
+128
+00:09:55,048 --> 00:09:57,092
+Here's the whole episode on one board.
+
+129
+00:09:57,567 --> 00:10:00,754
+Expensive calculation runs too often,
+useMemo.
+
+130
+00:10:01,229 --> 00:10:04,036
+Function passed to a memo child,
+useCallback.
+
+131
+00:10:04,511 --> 00:10:07,409
+Many related values and rules, useReducer.
+
+132
+00:10:07,884 --> 00:10:11,544
+Typing feels slow because of a heavy
+update, useTransition, or useDeferredValue
+
+133
+00:10:11,544 --> 00:10:15,205
+if you only have the value.
+
+134
+00:10:15,805 --> 00:10:18,264
+Linking labels and inputs, useId.
+
+135
+00:10:19,114 --> 00:10:23,529
+In our search box, useTransition helped
+the most. useMemo helped a little. And
+
+136
+00:10:23,529 --> 00:10:27,945
+useCallback with memo stopped the list
+redrawing on clicks. Three small changes,
+
+137
+00:10:27,945 --> 00:10:32,360
+each one where the Profiler pointed.
+
+138
+00:10:33,210 --> 00:10:35,876
+And before any of them, measure. The best
+optimisation is the one you didn't need to
+
+139
+00:10:35,876 --> 00:10:38,541
+write.
+
+140
+00:10:42,091 --> 00:10:45,398
+One. A render re-runs your component and
+its children. Measure with the Profiler
+
+141
+00:10:45,398 --> 00:10:48,704
+before fixing anything.
+
+142
+00:10:49,429 --> 00:10:53,560
+Two. useMemo caches a value, useCallback
+caches a function, and useReducer keeps
+
+143
+00:10:53,560 --> 00:10:57,692
+complex state rules in one place.
+
+144
+00:10:58,417 --> 00:11:02,071
+Three. useTransition and useDeferredValue
+keep typing smooth, and useId links labels
+
+145
+00:11:02,071 --> 00:11:05,725
+to inputs safely.
+
+146
+00:11:07,075 --> 00:11:10,240
+Your task. Make a list of five thousand
+fake products with a search box, and add a
+
+147
+00:11:10,240 --> 00:11:13,406
+render counter.
+
+148
+00:11:14,006 --> 00:11:17,154
+Make typing smooth with useTransition,
+then try useMemo on the filter, and see
+
+149
+00:11:17,154 --> 00:11:20,303
+which helps more.
+
+150
+00:11:21,903 --> 00:11:25,704
+Next episode: code splitting and bundle
+optimisation.
+
+151
+00:11:26,304 --> 00:11:27,144
+See you soon.
