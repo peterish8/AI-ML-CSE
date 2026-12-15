@@ -17,7 +17,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 10 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 9 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 10 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -74,7 +74,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 | 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | 12:01 | [Watch](Full-Stack/ep07-advanced-mongoose.mp4) | [srt](Full-Stack/subtitles/ep07-advanced-mongoose.srt) |
 | 8 | MongoDB aggregation pipelines: $match to $facet | 11:25 | [Watch](Full-Stack/ep08-mongodb-aggregation-pipelines.mp4) | [srt](Full-Stack/subtitles/ep08-mongodb-aggregation-pipelines.srt) |
 | 9 | Data validation: JSON Schema, Mongoose validators and Zod | 11:43 | [Watch](Full-Stack/ep09-data-validation.mp4) | [srt](Full-Stack/subtitles/ep09-data-validation.srt) |
-| 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | ~15 min | coming soon |  |
+| 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | 11:42 | [Watch](Full-Stack/ep10-data-modelling-and-indexing-in-mongodb.mp4) | [srt](Full-Stack/subtitles/ep10-data-modelling-and-indexing-in-mongodb.srt) |
 | 11 | Node.js streams, worker threads and the cluster module | ~15 min | coming soon |  |
 | 12 | WebSockets and Socket.IO: rooms, namespaces, broadcasting and auth | ~15 min | coming soon |  |
 | 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | ~12 min | coming soon |  |

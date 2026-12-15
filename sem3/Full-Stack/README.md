@@ -17,7 +17,7 @@ Frontend state and speed first, then the database layer, then real-time communic
 | 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | 12:01 | [Watch](ep07-advanced-mongoose.mp4) | [srt](subtitles/ep07-advanced-mongoose.srt) |
 | 8 | MongoDB aggregation pipelines: $match to $facet | 11:25 | [Watch](ep08-mongodb-aggregation-pipelines.mp4) | [srt](subtitles/ep08-mongodb-aggregation-pipelines.srt) |
 | 9 | Data validation: JSON Schema, Mongoose validators and Zod | 11:43 | [Watch](ep09-data-validation.mp4) | [srt](subtitles/ep09-data-validation.srt) |
-| 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | ~15 min | coming soon |  |
+| 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | 11:42 | [Watch](ep10-data-modelling-and-indexing-in-mongodb.mp4) | [srt](subtitles/ep10-data-modelling-and-indexing-in-mongodb.srt) |
 | 11 | Node.js streams, worker threads and the cluster module | ~15 min | coming soon |  |
 | 12 | WebSockets and Socket.IO: rooms, namespaces, broadcasting and auth | ~15 min | coming soon |  |
 | 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | ~12 min | coming soon |  |
