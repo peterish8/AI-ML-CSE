@@ -16,7 +16,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 12 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 13 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 12 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
@@ -44,7 +44,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | 12:49 | [Watch](Data-Science/ep10-naive-bayes.mp4) | [srt](Data-Science/subtitles/ep10-naive-bayes.srt) |
 | 11 | Bagging and random forests: the wisdom of crowds | 12:18 | [Watch](Data-Science/ep11-bagging-and-random-forests.mp4) | [srt](Data-Science/subtitles/ep11-bagging-and-random-forests.srt) |
 | 12 | Boosting: AdaBoost and gradient boosting | 12:20 | [Watch](Data-Science/ep12-boosting.mp4) | [srt](Data-Science/subtitles/ep12-boosting.srt) |
-| 13 | XGBoost and LightGBM: boosting for real-world data | ~12 min | coming soon |  |
+| 13 | XGBoost and LightGBM: boosting for real-world data | 12:41 | [Watch](Data-Science/ep13-xgboost-and-lightgbm.mp4) | [srt](Data-Science/subtitles/ep13-xgboost-and-lightgbm.srt) |
 | 14 | Voting, stacking and blending: combining different models | ~12 min | coming soon |  |
 | 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
 | 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | ~15 min | coming soon |  |

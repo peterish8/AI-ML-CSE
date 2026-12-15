@@ -1,0 +1,818 @@
+1
+00:00:00,600 --> 00:00:04,715
+Here's a strange fact about machine
+learning competitions. On tables of data,
+
+2
+00:00:04,715 --> 00:00:08,830
+like sales, loans or sensor readings, the
+winning model very often isn't a fancy
+
+3
+00:00:08,830 --> 00:00:12,945
+neural network.
+
+4
+00:00:13,420 --> 00:00:18,105
+It's gradient boosting. The same idea as
+last episode. Usually through one of two
+
+5
+00:00:18,105 --> 00:00:22,790
+libraries: XGBoost, or LightGBM.
+
+6
+00:00:23,390 --> 00:00:27,346
+Not because neural networks are bad. On
+tables, boosted trees are just very hard
+
+7
+00:00:27,346 --> 00:00:31,302
+to beat, and much cheaper to train.
+
+8
+00:00:31,902 --> 00:00:36,718
+Last time we boosted six students by hand.
+Real data has a million rows, blanks
+
+9
+00:00:36,718 --> 00:00:41,535
+everywhere, and a column that says basic,
+plus or pro.
+
+10
+00:00:42,135 --> 00:00:45,659
+And a deadline. Real data always comes
+with a deadline.
+
+11
+00:00:46,259 --> 00:00:50,096
+These two libraries are what you get when
+engineers take gradient boosting and make
+
+12
+00:00:50,096 --> 00:00:53,933
+it fast, careful, and hard to break.
+
+13
+00:00:54,533 --> 00:00:58,145
+Today we open them up, and look at the
+tricks that make the difference.
+
+14
+00:00:59,645 --> 00:01:04,168
+Last time, in episode 12, you saw AdaBoost
+reweight hard points and gradient boosting
+
+15
+00:01:04,168 --> 00:01:08,692
+fit each tree to the last one's residuals.
+
+16
+00:01:09,292 --> 00:01:13,388
+Today, we meet the two boosting libraries
+used in the real world.
+
+17
+00:01:14,488 --> 00:01:18,020
+By the end, you'll know how XGBoost stops
+its trees from overfitting, and how it
+
+18
+00:01:18,020 --> 00:01:21,551
+handles missing values on its own.
+
+19
+00:01:22,026 --> 00:01:26,626
+You'll see how LightGBM grows trees
+differently, deals with categories, and
+
+20
+00:01:26,626 --> 00:01:31,226
+why it's so fast. Then you'll race the two
+on the same data.
+
+21
+00:01:34,776 --> 00:01:39,114
+XGBoost stands for extreme gradient
+boosting. It came out in 2014, and it
+
+22
+00:01:39,114 --> 00:01:43,453
+quickly started winning competitions.
+
+23
+00:01:43,928 --> 00:01:47,425
+Its first big idea is in what it tries to
+make small. Plain gradient boosting only
+
+24
+00:01:47,425 --> 00:01:50,922
+cares about the error.
+
+25
+00:01:51,522 --> 00:01:56,262
+XGBoost adds a second part: a penalty for
+complicated trees. Error, plus penalty. It
+
+26
+00:01:56,262 --> 00:02:01,001
+wants trees that are accurate, and simple.
+
+27
+00:02:01,601 --> 00:02:04,797
+Like a teacher who prefers the right
+answer in five lines over the right answer
+
+28
+00:02:04,797 --> 00:02:07,992
+in five pages.
+
+29
+00:02:08,592 --> 00:02:11,456
+The penalty has two knobs. The first one
+is called lambda. It shrinks the numbers
+
+30
+00:02:11,456 --> 00:02:14,321
+in the leaves.
+
+31
+00:02:14,921 --> 00:02:18,579
+Remember, each leaf predicts a number, a
+correction to add. With squared error,
+
+32
+00:02:18,579 --> 00:02:22,236
+that number is the sum of the residuals in
+the leaf, divided by the number of rows,
+
+33
+00:02:22,236 --> 00:02:25,894
+plus lambda.
+
+34
+00:02:26,494 --> 00:02:29,174
+Take a leaf with three rows, with
+residuals four, five and six. The sum is
+
+35
+00:02:29,174 --> 00:02:31,853
+fifteen.
+
+36
+00:02:32,328 --> 00:02:36,233
+With lambda zero, the leaf says five, the
+plain average. With lambda one, fifteen
+
+37
+00:02:36,233 --> 00:02:40,138
+over four. Three point seven five.
+
+38
+00:02:40,738 --> 00:02:45,729
+Now a leaf with just one row, residual
+nine. Without lambda, it says nine. With
+
+39
+00:02:45,729 --> 00:02:50,720
+lambda one, nine over two. Four point
+five. Cut in half.
+
+40
+00:02:51,320 --> 00:02:56,087
+And a leaf with thirty rows barely moves.
+Five becomes four point eight four.
+
+41
+00:02:56,687 --> 00:03:00,116
+So lambda is most suspicious of leaves
+built on very few rows. Which is exactly
+
+42
+00:03:00,116 --> 00:03:03,544
+where overfitting lives.
+
+43
+00:03:04,144 --> 00:03:06,746
+It's the friend who says: one bad review?
+I'll wait for a few more before I believe
+
+44
+00:03:06,746 --> 00:03:09,348
+it.
+
+45
+00:03:09,948 --> 00:03:13,851
+The second knob is gamma. A split only
+happens if it improves the score by more
+
+46
+00:03:13,851 --> 00:03:17,754
+than gamma. Not worth it? No split.
+
+47
+00:03:18,354 --> 00:03:23,551
+Gamma is the bouncer at the door of every
+split. No real improvement, no entry.
+
+48
+00:03:24,151 --> 00:03:28,295
+So a bigger gamma means fewer, more useful
+splits, and smaller trees.
+
+49
+00:03:31,595 --> 00:03:34,908
+XGBoost's second big idea is speed. The
+slow part of building a tree is finding
+
+50
+00:03:34,908 --> 00:03:38,221
+the best split.
+
+51
+00:03:38,696 --> 00:03:43,372
+For every feature, you try lots of cut
+points, and measure how good each one is.
+
+52
+00:03:43,972 --> 00:03:46,922
+With a million rows and fifty columns,
+that's a lot of measuring, for every split
+
+53
+00:03:46,922 --> 00:03:49,871
+of every tree.
+
+54
+00:03:50,471 --> 00:03:54,769
+XGBoost sorts each column once, keeps it
+ready in memory, and checks different
+
+55
+00:03:54,769 --> 00:03:59,066
+features on different processor cores at
+the same time.
+
+56
+00:03:59,666 --> 00:04:02,716
+The trees are still built one after
+another. It's the search inside each tree
+
+57
+00:04:02,716 --> 00:04:05,766
+that runs in parallel.
+
+58
+00:04:06,366 --> 00:04:09,368
+Like four people each searching one shelf
+for the same book, instead of one person
+
+59
+00:04:09,368 --> 00:04:12,370
+searching all four.
+
+60
+00:04:12,970 --> 00:04:16,016
+The next idea is my favourite. Missing
+values.
+
+61
+00:04:16,616 --> 00:04:20,745
+Say ten percent of customers left their
+monthly bill blank. Most models just stop.
+
+62
+00:04:20,745 --> 00:04:24,874
+Try S K learn's
+GradientBoostingClassifier, and you get an
+
+63
+00:04:24,874 --> 00:04:29,003
+error. Input X contains NaN.
+
+64
+00:04:29,603 --> 00:04:33,869
+XGBoost doesn't need you to fill the
+blanks. At every split, it tries sending
+
+65
+00:04:33,869 --> 00:04:38,135
+all the missing rows to the left, and then
+to the right.
+
+66
+00:04:38,735 --> 00:04:41,607
+Whichever side gives the better score
+becomes the default direction for blanks,
+
+67
+00:04:41,607 --> 00:04:44,479
+at that split.
+
+68
+00:04:45,079 --> 00:04:48,682
+And when a new customer shows up with a
+blank, they simply follow that branch. No
+
+69
+00:04:48,682 --> 00:04:52,286
+guessing, no filling in averages.
+
+70
+00:04:52,886 --> 00:04:57,250
+You can even see it. Ask XGBoost to print
+a tree, and every split says yes, no, and
+
+71
+00:04:57,250 --> 00:05:01,615
+missing, with the branch the blanks go to.
+
+72
+00:05:02,215 --> 00:05:06,323
+So the model learns what a blank usually
+means, from the data itself.
+
+73
+00:05:06,923 --> 00:05:10,088
+Sometimes a blank just means: this person
+was too busy to fill in a form. That's
+
+74
+00:05:10,088 --> 00:05:13,254
+information too.
+
+75
+00:05:16,554 --> 00:05:21,502
+In 2016, Microsoft released LightGBM. Same
+idea, gradient boosting, but built to be
+
+76
+00:05:21,502 --> 00:05:26,450
+even faster on big data.
+
+77
+00:05:26,925 --> 00:05:29,382
+Its biggest difference is how each tree
+grows.
+
+78
+00:05:29,982 --> 00:05:35,935
+XGBoost, by default, grows level by level.
+First the root splits. Then every node on
+
+79
+00:05:35,935 --> 00:05:41,888
+the next level. Then every node on the
+level after that. A neat, balanced tree.
+
+80
+00:05:42,488 --> 00:05:45,892
+It's the careful option. Every branch gets
+the same depth.
+
+81
+00:05:46,492 --> 00:05:51,170
+LightGBM grows leaf by leaf. At every
+step, it looks at all the current leaves,
+
+82
+00:05:51,170 --> 00:05:55,849
+and splits only the one that cuts the
+error the most.
+
+83
+00:05:56,449 --> 00:05:59,220
+In other words: fix the worst problem
+first.
+
+84
+00:05:59,820 --> 00:06:03,500
+So with the same number of leaves, a leaf
+wise tree can go deep where the data is
+
+85
+00:06:03,500 --> 00:06:07,179
+tricky, and stay shallow where it's easy.
+
+86
+00:06:07,779 --> 00:06:11,345
+That usually means a lower error, for the
+same number of leaves.
+
+87
+00:06:11,945 --> 00:06:16,405
+Level wise is a teacher who gives every
+student the same extra class. Leaf wise
+
+88
+00:06:16,405 --> 00:06:20,865
+spends the extra time on whoever is
+struggling most.
+
+89
+00:06:21,465 --> 00:06:24,466
+The catch: a tree that keeps chasing the
+hardest leaf can overfit, especially on
+
+90
+00:06:24,466 --> 00:06:27,466
+small data.
+
+91
+00:06:28,066 --> 00:06:33,526
+I let LightGBM grow trees with two hundred
+and fifty five leaves on today's data.
+
+92
+00:06:33,526 --> 00:06:38,986
+Training accuracy, ninety seven percent.
+New data, seventy four.
+
+93
+00:06:39,586 --> 00:06:43,369
+With fifteen leaves: training, eighty two.
+New data, seventy eight. Less impressive
+
+94
+00:06:43,369 --> 00:06:47,152
+on paper, better in real life.
+
+95
+00:06:47,752 --> 00:06:51,816
+Same lesson as every episode so far. The
+model that aces the practice paper isn't
+
+96
+00:06:51,816 --> 00:06:55,879
+always the one that aces the exam.
+
+97
+00:06:56,479 --> 00:07:01,240
+So in LightGBM, the main knob is num
+leaves, not depth. And min child samples
+
+98
+00:07:01,240 --> 00:07:06,002
+sets the fewest rows a leaf is allowed to
+have.
+
+99
+00:07:09,302 --> 00:07:12,352
+LightGBM's second trick is histograms.
+
+100
+00:07:12,827 --> 00:07:18,425
+Remember all those cut points we had to
+try? This is how LightGBM tries far fewer.
+
+101
+00:07:19,025 --> 00:07:23,035
+Our monthly bill column has about eighteen
+thousand different values. Trying a cut
+
+102
+00:07:23,035 --> 00:07:27,046
+between every pair of them is a lot of
+work.
+
+103
+00:07:27,647 --> 00:07:31,400
+So LightGBM first drops the values into
+buckets. By default, up to two hundred and
+
+104
+00:07:31,400 --> 00:07:35,153
+fifty five of them.
+
+105
+00:07:35,752 --> 00:07:39,866
+Now it only tries about two hundred and
+fifty cuts, instead of eighteen thousand.
+
+106
+00:07:39,866 --> 00:07:43,980
+Much faster, and the trees barely notice.
+
+107
+00:07:44,580 --> 00:07:48,195
+It's like rounding marks before ranking
+the class. Hardly anyone's rank changes,
+
+108
+00:07:48,195 --> 00:07:51,810
+and the teacher goes home on time.
+
+109
+00:07:52,410 --> 00:07:56,712
+Modern XGBoost uses histograms too, by the
+way. These two libraries have been
+
+110
+00:07:56,712 --> 00:08:01,014
+borrowing each other's best ideas for
+years.
+
+111
+00:08:01,614 --> 00:08:06,369
+The third trick is categories. Our plan
+column says basic, plus or pro.
+
+112
+00:08:06,969 --> 00:08:12,196
+The usual fix is one hot encoding: one yes
+or no column for each plan. With three
+
+113
+00:08:12,196 --> 00:08:17,423
+plans, fine. With a thousand cities,
+that's a thousand columns.
+
+114
+00:08:18,023 --> 00:08:23,115
+LightGBM can split categories directly. It
+sorts them by how they relate to the
+
+115
+00:08:23,115 --> 00:08:28,207
+target, then finds the best way to cut
+them into two groups.
+
+116
+00:08:28,807 --> 00:08:32,388
+In our data, about sixty five percent of
+basic customers leave, against about forty
+
+117
+00:08:32,388 --> 00:08:35,969
+percent for plus and pro.
+
+118
+00:08:36,444 --> 00:08:40,817
+So the best split is: basic on one side,
+plus and pro on the other.
+
+119
+00:08:41,417 --> 00:08:44,442
+One split, one column, no extra work. You
+just tell pandas that the column is a
+
+120
+00:08:44,442 --> 00:08:47,467
+category.
+
+121
+00:08:48,067 --> 00:08:51,062
+XGBoost can do this too, when you switch
+on enable categorical. We'll use that in a
+
+122
+00:08:51,062 --> 00:08:54,058
+minute.
+
+123
+00:08:57,358 --> 00:09:02,028
+So which one should you use? Honestly,
+both are excellent. Here's a rough guide.
+
+124
+00:09:02,503 --> 00:09:08,586
+LightGBM is usually faster on very large
+data, and handles categories easily.
+
+125
+00:09:08,586 --> 00:09:14,668
+XGBoost is very solid, has been around
+longer, and has a huge community.
+
+126
+00:09:15,268 --> 00:09:19,024
+Choosing between them is a bit like
+choosing between two good phones. How well
+
+127
+00:09:19,024 --> 00:09:22,779
+you use one matters more than which one
+you pick.
+
+128
+00:09:23,379 --> 00:09:26,776
+If the data is small and you're worried
+about overfitting, XGBoost's level wise
+
+129
+00:09:26,776 --> 00:09:30,172
+trees are a safer start.
+
+130
+00:09:30,772 --> 00:09:34,020
+There's also a third one worth knowing,
+CatBoost, which is especially good when
+
+131
+00:09:34,020 --> 00:09:37,268
+you have lots of categories.
+
+132
+00:09:37,868 --> 00:09:42,133
+Now the settings. Same ideas as last
+episode, with new names.
+
+133
+00:09:42,733 --> 00:09:46,588
+One. Learning rate and number of trees. A
+small learning rate, more trees, and early
+
+134
+00:09:46,588 --> 00:09:50,444
+stopping to decide when to stop.
+
+135
+00:09:51,044 --> 00:09:55,457
+Early stopping means: keep a validation
+set aside, and stop adding trees once its
+
+136
+00:09:55,457 --> 00:09:59,870
+score hasn't improved for, say, fifty
+rounds.
+
+137
+00:10:00,470 --> 00:10:06,302
+Two. Tree size. Max depth in XGBoost. Num
+leaves in LightGBM.
+
+138
+00:10:06,902 --> 00:10:11,320
+Three. Randomness. Each tree uses only
+some rows, and some columns. Subsample,
+
+139
+00:10:11,320 --> 00:10:15,737
+and col sample. Just like a random forest.
+
+140
+00:10:16,337 --> 00:10:19,094
+A little randomness makes the trees
+disagree a bit more, and that usually
+
+141
+00:10:19,094 --> 00:10:21,851
+helps on new data.
+
+142
+00:10:22,451 --> 00:10:29,670
+Four. Regularisation. Lambda and gamma in
+XGBoost. Min child samples in LightGBM.
+
+143
+00:10:30,270 --> 00:10:34,160
+Tune them in that order. The first two
+matter far more than the rest.
+
+144
+00:10:36,060 --> 00:10:39,396
+Let's race them. We'll make twenty
+thousand customers with four columns: how
+
+145
+00:10:39,396 --> 00:10:42,733
+long they've stayed, their monthly bill,
+how often they called support, and their
+
+146
+00:10:42,733 --> 00:10:46,069
+plan.
+
+147
+00:10:46,544 --> 00:10:49,271
+Customers who pay more, call more, and sit
+on the basic plan, are more likely to
+
+148
+00:10:49,271 --> 00:10:51,998
+leave.
+
+149
+00:10:52,598 --> 00:10:55,898
+Then we blank out ten percent of the
+bills, and turn the plan into a category.
+
+150
+00:10:55,898 --> 00:10:59,199
+No cleaning, no encoding.
+
+151
+00:10:59,799 --> 00:11:02,584
+In real work you'd still look at your
+blanks, to understand them. But the model
+
+152
+00:11:02,584 --> 00:11:05,368
+won't crash on them.
+
+153
+00:11:05,968 --> 00:11:10,084
+XGBoost with three hundred trees of depth
+four. Enable categorical equals true lets
+
+154
+00:11:10,084 --> 00:11:14,199
+it read the plan column directly.
+
+155
+00:11:14,799 --> 00:11:18,484
+LightGBM with three hundred trees and
+fifteen leaves.
+
+156
+00:11:19,084 --> 00:11:22,284
+Same data, same split. May the best
+booster win.
+
+157
+00:11:22,884 --> 00:11:30,339
+XGBoost, point seven seven four. LightGBM,
+point seven seven seven. A photo finish.
+
+158
+00:11:30,939 --> 00:11:33,961
+With a different random seed, the order
+could flip. Don't choose a library over
+
+159
+00:11:33,961 --> 00:11:36,983
+the third decimal place.
+
+160
+00:11:37,583 --> 00:11:39,858
+And neither one complained about the
+missing bills, or the words in the plan
+
+161
+00:11:39,858 --> 00:11:42,133
+column.
+
+162
+00:11:42,733 --> 00:11:45,906
+Your turn. Set num leaves to two hundred
+and fifty five, and compare the training
+
+163
+00:11:45,906 --> 00:11:49,080
+score with the test score.
+
+164
+00:11:52,630 --> 00:11:53,520
+Quick recap.
+
+165
+00:11:53,995 --> 00:11:57,441
+One. XGBoost adds a penalty for
+complicated trees, and learns which way
+
+166
+00:11:57,441 --> 00:12:00,887
+missing values should go.
+
+167
+00:12:01,362 --> 00:12:05,612
+Two. LightGBM grows the leaf with the
+biggest gain first, uses histograms for
+
+168
+00:12:05,612 --> 00:12:09,862
+speed, and splits categories directly.
+
+169
+00:12:10,337 --> 00:12:14,580
+Three. Tune the learning rate and number
+of trees first, with early stopping. Then
+
+170
+00:12:14,580 --> 00:12:18,822
+tree size. Then randomness and
+regularisation.
+
+171
+00:12:20,172 --> 00:12:23,271
+Your task. In the try it code, blank out
+thirty percent of the tenure values,
+
+172
+00:12:23,271 --> 00:12:26,369
+instead of the bills.
+
+173
+00:12:26,844 --> 00:12:30,410
+Run both models again, and see how much
+the score drops.
+
+174
+00:12:31,760 --> 00:12:36,534
+Next episode: voting, stacking and
+blending: teams of different models.
+
+175
+00:12:37,134 --> 00:12:37,973
+See you soon.
