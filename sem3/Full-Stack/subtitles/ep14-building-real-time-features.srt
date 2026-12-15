@@ -1,0 +1,688 @@
+1
+00:00:00,600 --> 00:00:04,794
+Three tiny dots that say, typing. A small
+green dot that says, online. A buzz on
+
+2
+00:00:04,794 --> 00:00:08,987
+your phone that says, Meera sent a
+message.
+
+3
+00:00:09,587 --> 00:00:14,764
+They look simple. But each one hides a
+real design problem. Send too many events,
+
+4
+00:00:14,764 --> 00:00:19,942
+and your server melts. Forget one detail,
+and people look online forever.
+
+5
+00:00:20,667 --> 00:00:24,030
+Today we build all of them properly, on
+top of Socket.IO, and tidy everything into
+
+6
+00:00:24,030 --> 00:00:27,392
+one React hook.
+
+7
+00:00:29,142 --> 00:00:35,076
+Last time, in episode 13, you streamed
+with Server-Sent Events, used named events
+
+8
+00:00:35,076 --> 00:00:41,009
+and retry, and learned when to pick SSE,
+WebSockets, WebRTC or polling.
+
+9
+00:00:41,609 --> 00:00:45,167
+Today, we build chat, typing dots and
+online status.
+
+10
+00:00:46,267 --> 00:00:50,125
+By the end, you'll have chat with saved
+history, typing dots that don't flood your
+
+11
+00:00:50,125 --> 00:00:53,982
+server, online presence with Redis,
+notifications when the tab is closed, and
+
+12
+00:00:53,982 --> 00:00:57,840
+a clean useSocket hook.
+
+13
+00:01:01,390 --> 00:01:04,985
+Let's start with chat. Last time, the
+server received a message and emitted it
+
+14
+00:01:04,985 --> 00:01:08,580
+straight to the room. But refresh the
+page, and every message is gone. Nothing
+
+15
+00:01:08,580 --> 00:01:12,175
+was saved.
+
+16
+00:01:12,775 --> 00:01:17,620
+So the rule is: save first, then emit.
+When a message arrives, write it to
+
+17
+00:01:17,620 --> 00:01:22,464
+MongoDB, and only after the save succeeds,
+send it to the room.
+
+18
+00:01:23,189 --> 00:01:27,965
+Why that order? If you emit first and the
+save fails, everyone saw a message that
+
+19
+00:01:27,965 --> 00:01:32,742
+doesn't exist. Refresh, and it vanishes.
+Very confusing.
+
+20
+00:01:33,467 --> 00:01:39,360
+The message document is small. roomId,
+senderId, text and createdAt. Put an index
+
+21
+00:01:39,360 --> 00:01:45,254
+on roomId and createdAt, because that's
+exactly how you'll read it.
+
+22
+00:01:45,979 --> 00:01:50,689
+When someone opens a room, load the
+history with a normal HTTP request. Find
+
+23
+00:01:50,689 --> 00:01:55,399
+messages for this room, newest first,
+limit fifty.
+
+24
+00:01:56,124 --> 00:02:00,319
+For older messages, use the oldest one you
+have as a marker. Give me fifty messages
+
+25
+00:02:00,319 --> 00:02:04,514
+created before this time. That's called
+cursor pagination, and it stays fast
+
+26
+00:02:04,514 --> 00:02:08,709
+however long the chat gets.
+
+27
+00:02:09,559 --> 00:02:13,502
+So the pattern is: history comes over
+HTTP, new messages come over the socket.
+
+28
+00:02:13,502 --> 00:02:17,446
+Each tool doing what it's good at.
+
+29
+00:02:18,171 --> 00:02:22,197
+One more detail. When Ravi sends, show his
+message right away, faded, with a
+
+30
+00:02:22,197 --> 00:02:26,222
+temporary id. When the server confirms the
+save, swap in the real id and make it
+
+31
+00:02:26,222 --> 00:02:30,248
+solid.
+
+32
+00:02:31,098 --> 00:02:35,166
+That's called an optimistic update. The
+app feels instant, and if the save fails,
+
+33
+00:02:35,166 --> 00:02:39,234
+you show a little retry button on that
+message.
+
+34
+00:02:40,084 --> 00:02:45,540
+One bonus you see everywhere: read
+receipts. When Meera opens the room, her
+
+35
+00:02:45,540 --> 00:02:50,997
+app emits read, with the id of the last
+message she saw. The server saves one
+
+36
+00:02:50,997 --> 00:02:56,454
+value, lastReadId, for her in that room.
+One number per person per room, not a flag
+
+37
+00:02:56,454 --> 00:03:01,910
+on every single message. Then Ravi's
+message gets a small seen label.
+
+38
+00:03:04,960 --> 00:03:10,275
+Now typing dots. The simple way: on every
+key press, emit typing. Ravi types a fifty
+
+39
+00:03:10,275 --> 00:03:15,590
+letter message, and that's fifty events,
+sent to everyone in the room.
+
+40
+00:03:16,190 --> 00:03:21,026
+Now picture a hundred people typing in
+busy rooms. Thousands of events a second,
+
+41
+00:03:21,026 --> 00:03:25,862
+just for dots. Your server is working hard
+to say almost nothing.
+
+42
+00:03:26,587 --> 00:03:29,950
+The fix is throttling. Send typing at most
+once every two seconds, no matter how fast
+
+43
+00:03:29,950 --> 00:03:33,313
+Ravi types.
+
+44
+00:03:34,038 --> 00:03:38,927
+In code: keep the time of the last typing
+event. On a key press, if two seconds have
+
+45
+00:03:38,927 --> 00:03:43,816
+passed, emit typing and update the time.
+Otherwise, do nothing.
+
+46
+00:03:44,541 --> 00:03:49,823
+On the other side, show the dots when
+typing arrives, and start a three second
+
+47
+00:03:49,823 --> 00:03:55,105
+timer. Each new typing event resets the
+timer. When it runs out, hide the dots.
+
+48
+00:03:55,830 --> 00:04:00,374
+That way, if Ravi stops typing, or closes
+his laptop mid sentence, the dots
+
+49
+00:04:00,374 --> 00:04:04,919
+disappear on their own. You never get dots
+stuck forever.
+
+50
+00:04:05,769 --> 00:04:08,760
+And emit stop typing when he sends the
+message, so the dots vanish the moment his
+
+51
+00:04:08,760 --> 00:04:11,750
+message appears.
+
+52
+00:04:12,475 --> 00:04:16,098
+Remember last episode: typing events are a
+perfect use for socket dot broadcast, so
+
+53
+00:04:16,098 --> 00:04:19,720
+Ravi doesn't see his own dots, and
+volatile, because losing one doesn't
+
+54
+00:04:19,720 --> 00:04:23,343
+matter.
+
+55
+00:04:24,193 --> 00:04:29,012
+Fun fact. Typing dots are the most
+stressful feature ever built. Dots appear.
+
+56
+00:04:29,012 --> 00:04:33,831
+Dots vanish. No message. Your only job is
+to make sure that's Ravi changing his
+
+57
+00:04:33,831 --> 00:04:38,650
+mind, and not your server dropping events.
+
+58
+00:04:41,700 --> 00:04:46,706
+Next, the green dot. Who's online? The
+first idea is to keep a list in server
+
+59
+00:04:46,706 --> 00:04:51,711
+memory. User connects, add them. User
+disconnects, remove them.
+
+60
+00:04:52,311 --> 00:04:56,692
+Two problems. First, with several server
+copies, like PM2 from episode eleven, each
+
+61
+00:04:56,692 --> 00:05:01,073
+copy only knows its own users.
+
+62
+00:05:01,798 --> 00:05:07,057
+Second, disconnect doesn't always fire. If
+a phone loses signal in a tunnel, the
+
+63
+00:05:07,057 --> 00:05:12,316
+server may not hear about it for a while.
+So Ravi looks online when he isn't.
+
+64
+00:05:13,041 --> 00:05:17,040
+The better way is a heartbeat, plus Redis.
+Redis is a very fast in-memory database
+
+65
+00:05:17,040 --> 00:05:21,038
+that every server copy can share.
+
+66
+00:05:21,763 --> 00:05:25,907
+Every thirty seconds, each browser sends a
+small heartbeat. The server records the
+
+67
+00:05:25,907 --> 00:05:30,052
+time in a Redis sorted set. The member is
+the user id, and the score is the
+
+68
+00:05:30,052 --> 00:05:34,196
+last-seen time.
+
+69
+00:05:34,921 --> 00:05:38,808
+Think of it as a scoreboard of last-seen
+times. Ravi, ten forty one. Meera, ten
+
+70
+00:05:38,808 --> 00:05:42,694
+forty. Asha, ten twenty.
+
+71
+00:05:43,419 --> 00:05:47,757
+To find who's online, ask Redis for
+everyone with a score in the last minute.
+
+72
+00:05:47,757 --> 00:05:52,095
+That's ZRANGEBYSCORE, from one minute ago
+to now.
+
+73
+00:05:52,820 --> 00:05:56,626
+And to tidy up, ZREMRANGEBYSCORE removes
+everyone older than that. Old entries
+
+74
+00:05:56,626 --> 00:06:00,433
+simply fall off the board.
+
+75
+00:06:01,158 --> 00:06:05,144
+Sorted sets are perfect here because they
+stay sorted by score, so these range
+
+76
+00:06:05,144 --> 00:06:09,130
+lookups are fast even with a million
+users.
+
+77
+00:06:09,980 --> 00:06:13,437
+Then emit a presence event to friends when
+someone comes online or drops off. And
+
+78
+00:06:13,437 --> 00:06:16,895
+show last seen two hours ago for people
+who aren't online, straight from their
+
+79
+00:06:16,895 --> 00:06:20,352
+score.
+
+80
+00:06:21,202 --> 00:06:25,011
+And give people a switch to hide their
+online status. If it's off, the server
+
+81
+00:06:25,011 --> 00:06:28,821
+simply skips them when it sends presence
+events. Some people just want to read in
+
+82
+00:06:28,821 --> 00:06:32,630
+peace, and that's fair.
+
+83
+00:06:33,480 --> 00:06:37,417
+Try it yourself. Run Redis with Docker,
+then in redis-cli use ZADD to add three
+
+84
+00:06:37,417 --> 00:06:41,354
+users with different times, and
+ZRANGEBYSCORE to find who was seen
+
+85
+00:06:41,354 --> 00:06:45,291
+recently.
+
+86
+00:06:49,091 --> 00:06:53,861
+Now notifications. Sockets only work while
+the tab is open. If Meera closed the tab,
+
+87
+00:06:53,861 --> 00:06:58,631
+her socket is gone. So how does her phone
+still buzz?
+
+88
+00:06:59,231 --> 00:07:03,167
+Two layers. First, in-app notifications:
+save each one in a notifications
+
+89
+00:07:03,167 --> 00:07:07,102
+collection, with read set to false. When
+she opens the app, show a badge with the
+
+90
+00:07:07,102 --> 00:07:11,038
+unread count.
+
+91
+00:07:11,763 --> 00:07:16,837
+Second, push notifications, which reach
+her even when the tab is closed. The
+
+92
+00:07:16,837 --> 00:07:21,911
+browser has a Push API and a helper called
+a service worker for this.
+
+93
+00:07:22,636 --> 00:07:26,192
+A service worker is a small script the
+browser keeps alive in the background,
+
+94
+00:07:26,192 --> 00:07:29,748
+separate from your page. It can wake up
+when a push message arrives and show a
+
+95
+00:07:29,748 --> 00:07:33,304
+notification.
+
+96
+00:07:34,029 --> 00:07:38,046
+The flow: ask permission with Notification
+dot requestPermission. If she says yes,
+
+97
+00:07:38,046 --> 00:07:42,063
+the browser gives you a subscription, a
+special address for her browser. Save it
+
+98
+00:07:42,063 --> 00:07:46,080
+on the server.
+
+99
+00:07:46,805 --> 00:07:51,944
+When a message arrives and Meera is
+offline, the server sends a push to that
+
+100
+00:07:51,944 --> 00:07:57,082
+subscription, using the web-push library
+and a key pair called VAPID keys.
+
+101
+00:07:57,807 --> 00:08:01,824
+Her service worker wakes up, and calls
+showNotification, with the title Ravi, and
+
+102
+00:08:01,824 --> 00:08:05,842
+the text of his message. Her phone buzzes.
+
+103
+00:08:06,692 --> 00:08:10,871
+Be polite about permission. Don't ask the
+moment someone lands on your site. Ask
+
+104
+00:08:10,871 --> 00:08:15,049
+after they've done something that makes
+sense, like joining their first chat.
+
+105
+00:08:15,049 --> 00:08:19,228
+Otherwise most people click block,
+forever.
+
+106
+00:08:20,078 --> 00:08:23,848
+And only push when they're actually
+offline. If Meera has the chat open, a
+
+107
+00:08:23,848 --> 00:08:27,618
+push on top of the message is just noise.
+
+108
+00:08:28,468 --> 00:08:32,747
+One more cleanup. Subscriptions die. If
+Meera clears her browser data, her old
+
+109
+00:08:32,747 --> 00:08:37,025
+subscription stops working, and web-push
+gets an error back, status 410, gone. When
+
+110
+00:08:37,025 --> 00:08:41,304
+you see that, delete the subscription from
+your database, so you stop pushing to
+
+111
+00:08:41,304 --> 00:08:45,583
+nobody.
+
+112
+00:08:48,633 --> 00:08:53,902
+Last part. By now, your chat component has
+socket code everywhere. Connecting,
+
+113
+00:08:53,902 --> 00:08:59,171
+listening, cleaning up, reconnecting.
+Let's tidy it into one custom hook.
+
+114
+00:08:59,771 --> 00:09:03,643
+A custom hook is just a function whose
+name starts with use, and that uses other
+
+115
+00:09:03,643 --> 00:09:07,516
+hooks inside. We'll call ours useSocket.
+
+116
+00:09:08,241 --> 00:09:13,003
+First, create the socket once, outside the
+component, in its own file, with
+
+117
+00:09:13,003 --> 00:09:17,765
+autoConnect false. Then every component
+shares the same connection.
+
+118
+00:09:18,490 --> 00:09:21,816
+Inside useSocket, a useEffect connects
+when the hook is used, and tracks whether
+
+119
+00:09:21,816 --> 00:09:25,143
+we're connected, in state.
+
+120
+00:09:25,868 --> 00:09:31,387
+Then a helper called useSocketEvent takes
+an event name and a handler. It calls
+
+121
+00:09:31,387 --> 00:09:36,906
+socket dot on, and returns a cleanup with
+socket dot off. No more double listeners.
+
+122
+00:09:37,631 --> 00:09:43,266
+Now the chat component reads like plain
+English. useSocketEvent, chat message, add
+
+123
+00:09:43,266 --> 00:09:48,900
+message. useSocketEvent, typing, show
+dots. And isConnected for the banner.
+
+124
+00:09:49,750 --> 00:09:54,372
+All the socket details live in one file.
+If you ever change how you connect, or add
+
+125
+00:09:54,372 --> 00:09:58,994
+auth, you change it in one place, and
+every component gets it.
+
+126
+00:09:59,844 --> 00:10:03,563
+A small catch. If your handler uses state,
+keep the latest handler in a ref, so the
+
+127
+00:10:03,563 --> 00:10:07,282
+listener doesn't read old values. It's the
+same stale closure trap we met with
+
+128
+00:10:07,282 --> 00:10:11,001
+useEffect.
+
+129
+00:10:11,851 --> 00:10:15,661
+There's a bonus too. Because every
+component talks to the socket through one
+
+130
+00:10:15,661 --> 00:10:19,472
+file, you can test a component by swapping
+in a fake socket. No real server needed
+
+131
+00:10:19,472 --> 00:10:23,282
+for a quick test.
+
+132
+00:10:24,132 --> 00:10:29,344
+Try it yourself. Move your chat's socket
+code into useSocket and useSocketEvent,
+
+133
+00:10:29,344 --> 00:10:34,557
+then add typing dots with a two second
+throttle and a three second timeout.
+
+134
+00:10:38,357 --> 00:10:43,244
+One. Save messages first, then emit. Load
+history over HTTP with cursor pagination,
+
+135
+00:10:43,244 --> 00:10:48,131
+and show new messages optimistically.
+
+136
+00:10:48,856 --> 00:10:53,202
+Two. Throttle typing events and hide the
+dots with a timer. For presence, use
+
+137
+00:10:53,202 --> 00:10:57,549
+heartbeats and a Redis sorted set of
+last-seen times.
+
+138
+00:10:58,274 --> 00:11:02,772
+Three. Push notifications use a service
+worker and only fire when the user is
+
+139
+00:11:02,772 --> 00:11:07,270
+offline. Wrap socket code in a useSocket
+hook.
+
+140
+00:11:08,620 --> 00:11:11,945
+Your task. Add saved history, typing dots
+and online dots to your chat, with Redis
+
+141
+00:11:11,945 --> 00:11:15,270
+for presence.
+
+142
+00:11:15,870 --> 00:11:21,093
+Then add in-app unread badges, and a
+useSocket hook that every component uses.
+
+143
+00:11:22,693 --> 00:11:26,670
+Next episode: WebRTC: peer-to-peer video
+calls.
+
+144
+00:11:27,270 --> 00:11:28,111
+See you soon.
