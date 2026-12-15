@@ -20,7 +20,7 @@ Frontend state and speed first, then the database layer, then real-time communic
 | 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | 11:42 | [Watch](ep10-data-modelling-and-indexing-in-mongodb.mp4) | [srt](subtitles/ep10-data-modelling-and-indexing-in-mongodb.srt) |
 | 11 | Node.js streams, worker threads and the cluster module | 11:24 | [Watch](ep11-node-js-streams-worker-threads.mp4) | [srt](subtitles/ep11-node-js-streams-worker-threads.srt) |
 | 12 | WebSockets and Socket.IO: rooms, namespaces, broadcasting and auth | 11:19 | [Watch](ep12-websockets-and-socket-io.mp4) | [srt](subtitles/ep12-websockets-and-socket-io.srt) |
-| 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | ~12 min | coming soon |  |
+| 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | 11:12 | [Watch](ep13-server-sent-events.mp4) | [srt](subtitles/ep13-server-sent-events.srt) |
 | 14 | Building real-time features: chat, typing, presence and notifications | ~15 min | coming soon |  |
 | 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | ~15 min | coming soon |  |
 | 16 | Database schema design: ER diagrams, keys, normalisation and query speed | ~15 min | coming soon |  |

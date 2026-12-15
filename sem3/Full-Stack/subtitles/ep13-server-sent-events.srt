@@ -1,0 +1,652 @@
+1
+00:00:00,600 --> 00:00:03,968
+When you ask ChatGPT something, the answer
+appears word by word, as if someone is
+
+2
+00:00:03,968 --> 00:00:07,336
+typing it live.
+
+3
+00:00:07,936 --> 00:00:11,506
+You might guess that needs WebSockets,
+like last episode. It doesn't. It uses
+
+4
+00:00:11,506 --> 00:00:15,076
+something simpler, built right into every
+browser, that most people have never heard
+
+5
+00:00:15,076 --> 00:00:18,646
+of.
+
+6
+00:00:19,371 --> 00:00:24,880
+It's called Server-Sent Events. Today
+you'll learn it, and then we'll answer the
+
+7
+00:00:24,880 --> 00:00:30,390
+big question: SSE, WebSockets, WebRTC or
+polling, which one should you pick?
+
+8
+00:00:32,140 --> 00:00:37,954
+Last time, in episode 12, you used
+Socket.IO's emit, on, broadcasting, rooms,
+
+9
+00:00:37,954 --> 00:00:43,768
+namespaces and volatile events, with JWT
+auth and reconnection.
+
+10
+00:00:44,368 --> 00:00:48,393
+Today, we stream updates one way, and
+learn which protocol to pick.
+
+11
+00:00:49,493 --> 00:00:53,143
+By the end, you'll be able to stream
+events from Express, read them in React
+
+12
+00:00:53,143 --> 00:00:56,793
+with EventSource, use named events and
+retry, and choose the right protocol for
+
+13
+00:00:56,793 --> 00:01:00,443
+any live feature.
+
+14
+00:01:03,993 --> 00:01:07,657
+Normally, an HTTP response is like a
+letter. The server writes it, sends it,
+
+15
+00:01:07,657 --> 00:01:11,321
+and the connection closes.
+
+16
+00:01:11,921 --> 00:01:17,369
+Server-Sent Events, or SSE, is a response
+that never ends. The server keeps the
+
+17
+00:01:17,369 --> 00:01:22,816
+connection open and keeps writing, a
+little at a time, whenever it has news.
+
+18
+00:01:23,541 --> 00:01:27,540
+Think of a tap. The browser turns it on
+once, and drops of data keep falling into
+
+19
+00:01:27,540 --> 00:01:31,539
+the cup, for as long as the tap stays
+open.
+
+20
+00:01:32,264 --> 00:01:36,982
+The secret is one header. Content-Type:
+text slash event-stream. That tells the
+
+21
+00:01:36,982 --> 00:01:41,701
+browser, don't wait for the end, read each
+piece as it arrives.
+
+22
+00:01:42,426 --> 00:01:47,336
+Each message has a very simple format. The
+word data, a colon, your text, and then a
+
+23
+00:01:47,336 --> 00:01:52,246
+blank line. The blank line means, this
+message is complete.
+
+24
+00:01:52,971 --> 00:01:57,382
+That's all it is. Plain text over normal
+HTTP. No special protocol, no upgrade, no
+
+25
+00:01:57,382 --> 00:02:01,794
+extra library on the server.
+
+26
+00:02:02,644 --> 00:02:07,384
+And because it's just HTTP, it passes
+through firewalls and company networks
+
+27
+00:02:07,384 --> 00:02:12,124
+that sometimes block WebSockets. It works
+almost everywhere.
+
+28
+00:02:12,849 --> 00:02:16,551
+Here it is in Express. Set three headers:
+the content type, cache control no-cache,
+
+29
+00:02:16,551 --> 00:02:20,254
+and connection keep-alive.
+
+30
+00:02:20,979 --> 00:02:25,519
+Then call res dot write with data colon,
+your message, and two newline characters.
+
+31
+00:02:25,519 --> 00:02:30,059
+Do it again whenever you like. The
+response stays open.
+
+32
+00:02:30,784 --> 00:02:35,801
+Here we send the time every second with
+setInterval. And when the browser goes
+
+33
+00:02:35,801 --> 00:02:40,818
+away, req dot on close fires, and we stop
+the timer, so we don't leak memory.
+
+34
+00:02:41,668 --> 00:02:46,154
+Open slash events in your browser
+directly, and you'll see the times appear
+
+35
+00:02:46,154 --> 00:02:50,640
+one by one. The page never finishes
+loading. That's the stream.
+
+36
+00:02:51,490 --> 00:02:55,113
+One gotcha. Some proxies and compression
+middleware hold back small writes and send
+
+37
+00:02:55,113 --> 00:02:58,736
+them in one batch. If your events arrive
+all at once, turn off buffering for this
+
+38
+00:02:58,736 --> 00:03:02,359
+route.
+
+39
+00:03:05,409 --> 00:03:08,941
+Now the browser side. It's one line. const
+source equals new EventSource, with the
+
+40
+00:03:08,941 --> 00:03:12,473
+URL of your stream.
+
+41
+00:03:13,073 --> 00:03:17,753
+Then source dot onmessage gives you each
+event as it arrives. event dot data is the
+
+42
+00:03:17,753 --> 00:03:22,433
+text you sent. Put it in state, and React
+shows it.
+
+43
+00:03:23,158 --> 00:03:27,844
+You also get onopen when the stream
+connects, and onerror when something goes
+
+44
+00:03:27,844 --> 00:03:32,530
+wrong. onerror fires on every drop too,
+right before it tries again.
+
+45
+00:03:33,255 --> 00:03:38,424
+In React, open it inside a useEffect, and
+close it in the cleanup with source dot
+
+46
+00:03:38,424 --> 00:03:43,592
+close. Otherwise you'll keep the stream
+open after the user leaves the page.
+
+47
+00:03:44,317 --> 00:03:48,579
+Sending JSON? Turn it into a string on the
+server with JSON dot stringify, and parse
+
+48
+00:03:48,579 --> 00:03:52,841
+it back in the browser with JSON dot
+parse.
+
+49
+00:03:53,566 --> 00:03:57,440
+And here's the best part. If the
+connection drops, EventSource reconnects
+
+50
+00:03:57,440 --> 00:04:01,314
+by itself. You write no reconnect code at
+all.
+
+51
+00:04:02,164 --> 00:04:07,016
+If you want it to stop for good, call
+source dot close. Or have the server
+
+52
+00:04:07,016 --> 00:04:11,869
+answer with status two hundred and four,
+which tells the browser, don't come back.
+
+53
+00:04:12,719 --> 00:04:16,704
+A limit to know. EventSource can only make
+GET requests, and it can't set custom
+
+54
+00:04:16,704 --> 00:04:20,689
+headers. So for login, use a cookie, or a
+short token in the URL that expires
+
+55
+00:04:20,689 --> 00:04:24,674
+quickly.
+
+56
+00:04:25,524 --> 00:04:31,548
+Another limit: browsers allow about six
+open connections per website on old HTTP
+
+57
+00:04:31,548 --> 00:04:37,573
+one point one. Open the app in seven tabs
+and the seventh hangs. HTTP two raises
+
+58
+00:04:37,573 --> 00:04:43,597
+that limit a lot, so serve over HTTP two
+in production.
+
+59
+00:04:44,447 --> 00:04:48,974
+Try it yourself. Make an Express route
+that sends the time every second as an
+
+60
+00:04:48,974 --> 00:04:53,501
+event stream, and show it live in a React
+page with EventSource. Then stop the
+
+61
+00:04:53,501 --> 00:04:58,028
+server and start it again, and watch it
+reconnect.
+
+62
+00:05:01,828 --> 00:05:06,228
+So far every message is the same kind. But
+a live dashboard might send new orders,
+
+63
+00:05:06,228 --> 00:05:10,628
+new users and errors. You can name each
+one.
+
+64
+00:05:11,228 --> 00:05:15,520
+On the server, add a line that says event,
+colon, the name, before the data line. For
+
+65
+00:05:15,520 --> 00:05:19,813
+example, event: order, then data with the
+order.
+
+66
+00:05:20,538 --> 00:05:25,412
+In the browser, instead of onmessage, use
+source dot addEventListener, order, and a
+
+67
+00:05:25,412 --> 00:05:30,286
+function. Now each kind of event has its
+own handler. Tidy.
+
+68
+00:05:31,011 --> 00:05:35,199
+Events with no name still go to onmessage.
+So you can mix both: names for special
+
+69
+00:05:35,199 --> 00:05:39,387
+kinds, and plain data for everything else.
+
+70
+00:05:40,112 --> 00:05:45,811
+Next, retry. The server can send a line
+that says retry, colon, five thousand.
+
+71
+00:05:45,811 --> 00:05:51,510
+That tells the browser: if we get cut off,
+wait five seconds before reconnecting.
+
+72
+00:05:52,235 --> 00:05:58,298
+And the id field. Give each event an id,
+like id colon forty two. When the browser
+
+73
+00:05:58,298 --> 00:06:04,361
+reconnects, it sends a header called
+Last-Event-ID, with the last id it got.
+
+74
+00:06:05,085 --> 00:06:09,206
+So your server can say, ah, you missed
+forty three to forty seven, here they are.
+
+75
+00:06:09,206 --> 00:06:13,326
+No lost events, even across a dropped
+connection.
+
+76
+00:06:14,176 --> 00:06:18,009
+A small extra tip: send a comment line,
+starting with a colon, every fifteen
+
+77
+00:06:18,009 --> 00:06:21,842
+seconds or so. It carries no data, but it
+stops proxies from closing a quiet
+
+78
+00:06:21,842 --> 00:06:25,675
+connection.
+
+79
+00:06:28,725 --> 00:06:33,554
+Now back to the ChatGPT question. How does
+word-by-word streaming work?
+
+80
+00:06:34,154 --> 00:06:39,296
+The AI model produces its answer a few
+words at a time. Your server forwards each
+
+81
+00:06:39,296 --> 00:06:44,437
+piece as an event the moment it arrives,
+instead of waiting for the whole answer.
+
+82
+00:06:45,162 --> 00:06:49,054
+The browser adds each piece to the screen.
+So the user starts reading after half a
+
+83
+00:06:49,054 --> 00:06:52,946
+second, instead of staring at a spinner
+for ten.
+
+84
+00:06:53,671 --> 00:06:57,846
+It also feels faster, even when the total
+time is the same. People are happier
+
+85
+00:06:57,846 --> 00:07:02,021
+watching words appear than watching a
+loading circle.
+
+86
+00:07:02,746 --> 00:07:06,808
+Since the request carries a prompt in its
+body, apps often use fetch with a POST,
+
+87
+00:07:06,808 --> 00:07:10,870
+and read the response stream in chunks,
+rather than EventSource. Same event-stream
+
+88
+00:07:10,870 --> 00:07:14,932
+format, more control.
+
+89
+00:07:15,782 --> 00:07:19,787
+Either way, the idea is the same: one
+request, many small pieces of answer,
+
+90
+00:07:19,787 --> 00:07:23,792
+flowing one way, from server to browser.
+
+91
+00:07:26,842 --> 00:07:31,214
+So now you know four ways to do live
+things: polling, SSE, WebSockets and
+
+92
+00:07:31,214 --> 00:07:35,587
+WebRTC. Let's put them side by side.
+
+93
+00:07:36,187 --> 00:07:40,090
+Polling: the browser asks every few
+seconds. Simplest to build, works
+
+94
+00:07:40,090 --> 00:07:43,994
+everywhere, but wasteful, and always a
+little late.
+
+95
+00:07:44,719 --> 00:07:51,174
+SSE: the server pushes to the browser, one
+way only. Plain HTTP, auto reconnect, very
+
+96
+00:07:51,174 --> 00:07:57,628
+easy. Great for feeds, notifications, live
+scores and AI streaming.
+
+97
+00:07:58,353 --> 00:08:03,280
+WebSockets: both sides talk freely, with
+low delay. Needs a special server like
+
+98
+00:08:03,280 --> 00:08:08,206
+Socket.IO. Great for chat, games, and
+collaborative editing.
+
+99
+00:08:08,931 --> 00:08:13,012
+WebRTC: browser to browser, directly,
+without passing data through your server.
+
+100
+00:08:13,012 --> 00:08:17,092
+Hardest to set up, lowest delay. Great for
+video calls and file sharing between two
+
+101
+00:08:17,092 --> 00:08:21,173
+people.
+
+102
+00:08:22,023 --> 00:08:25,996
+And WebRTC still needs a server at the
+start, so the two browsers can find each
+
+103
+00:08:25,996 --> 00:08:29,969
+other. We'll build that in two episodes.
+
+104
+00:08:30,694 --> 00:08:35,286
+So ask three questions. First, direction.
+Does only the server send? Pick SSE. Do
+
+105
+00:08:35,286 --> 00:08:39,878
+both sides send often? Pick WebSockets.
+
+106
+00:08:40,603 --> 00:08:44,802
+Second, latency. Is a few seconds fine?
+Polling is OK, especially for something
+
+107
+00:08:44,802 --> 00:08:49,001
+like checking an order status once in a
+while.
+
+108
+00:08:49,726 --> 00:08:52,750
+Third, peers. Is the heavy data going
+between two users, like video? That's
+
+109
+00:08:52,750 --> 00:08:55,775
+WebRTC.
+
+110
+00:08:56,500 --> 00:09:02,082
+Let's test it. A cricket score page?
+Server sends, users only watch. SSE.
+
+111
+00:09:02,682 --> 00:09:07,951
+A multiplayer quiz where everyone answers?
+Both directions, fast. WebSockets.
+
+112
+00:09:08,551 --> 00:09:12,806
+A video call between Asha and Ravi? Peers.
+WebRTC.
+
+113
+00:09:13,406 --> 00:09:17,207
+A report that takes a minute to build, and
+you just want to know when it's ready?
+
+114
+00:09:17,207 --> 00:09:21,008
+Polling every five seconds is perfectly
+fine.
+
+115
+00:09:21,858 --> 00:09:26,027
+And a live notification bell? Only the
+server sends, a few times a day. SSE
+
+116
+00:09:26,027 --> 00:09:30,196
+again, or even polling every minute.
+
+117
+00:09:30,921 --> 00:09:35,096
+And a common mistake: reaching for
+WebSockets for everything. They need
+
+118
+00:09:35,096 --> 00:09:39,270
+sticky connections, more servers to scale,
+and more code. If data only flows one way,
+
+119
+00:09:39,270 --> 00:09:43,445
+SSE is less work.
+
+120
+00:09:44,295 --> 00:09:50,028
+There's no shame in mixing. Plenty of real
+apps use SSE for notifications, WebSockets
+
+121
+00:09:50,028 --> 00:09:55,761
+for chat, and WebRTC for calls, all in the
+same product.
+
+122
+00:09:56,611 --> 00:10:01,722
+Try it yourself. List five live features
+from apps you use, like a delivery tracker
+
+123
+00:10:01,722 --> 00:10:06,833
+or a group chat, and pick a protocol for
+each using the three questions.
+
+124
+00:10:10,633 --> 00:10:15,635
+One. Server-Sent Events is a response that
+never ends, with the text slash
+
+125
+00:10:15,635 --> 00:10:20,637
+event-stream type. data, colon, then a
+blank line, for each message.
+
+126
+00:10:21,362 --> 00:10:26,614
+Two. EventSource reads it in the browser
+and reconnects by itself. Use named
+
+127
+00:10:26,614 --> 00:10:31,866
+events, retry, and ids with Last-Event-ID
+so nothing is lost.
+
+128
+00:10:32,591 --> 00:10:38,134
+Three. Pick by direction, latency and
+peers. SSE for one way, WebSockets for
+
+129
+00:10:38,134 --> 00:10:43,676
+both ways, WebRTC for peer to peer,
+polling when late is fine.
+
+130
+00:10:45,026 --> 00:10:49,534
+Your task. Build a live order feed with
+SSE: named events for new orders and
+
+131
+00:10:49,534 --> 00:10:54,041
+cancellations, and ids so nothing is
+missed.
+
+132
+00:10:54,641 --> 00:10:58,042
+Then write a short table for your own
+project, picking a protocol for each live
+
+133
+00:10:58,042 --> 00:11:01,443
+feature, with one reason each.
+
+134
+00:11:03,043 --> 00:11:07,900
+Next episode: building real-time features:
+chat, typing and presence.
+
+135
+00:11:08,500 --> 00:11:09,341
+See you soon.
