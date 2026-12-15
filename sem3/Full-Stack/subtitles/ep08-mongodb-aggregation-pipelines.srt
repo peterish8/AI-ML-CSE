@@ -1,0 +1,684 @@
+1
+00:00:00,600 --> 00:00:04,576
+Your boss asks: top five products by
+revenue this month, per category, with
+
+2
+00:00:04,576 --> 00:00:08,553
+their reviews. You have a hundred thousand
+orders.
+
+3
+00:00:09,152 --> 00:00:12,264
+You could pull every order into Node and
+loop over them. Your laptop fan would
+
+4
+00:00:12,264 --> 00:00:15,377
+sound like a pressure cooker.
+
+5
+00:00:16,102 --> 00:00:19,836
+And it's slow, because all hundred
+thousand documents travel over the network
+
+6
+00:00:19,836 --> 00:00:23,570
+first, just so you can throw most of them
+away.
+
+7
+00:00:24,295 --> 00:00:29,256
+Or you ask MongoDB to do it, with one
+aggregation pipeline. It reads like an
+
+8
+00:00:29,256 --> 00:00:34,216
+assembly line, and by the end of this
+video, you'll write one yourself.
+
+9
+00:00:35,966 --> 00:00:41,079
+Last time, in episode 7, you used hooks,
+virtuals, methods and discriminators, and
+
+10
+00:00:41,079 --> 00:00:46,193
+ran an all-or-nothing transfer with
+transactions and sessions.
+
+11
+00:00:46,793 --> 00:00:51,996
+Today, we analyse data inside MongoDB with
+aggregation pipelines.
+
+12
+00:00:53,096 --> 00:00:57,579
+By the end, you'll filter, group and
+reshape data, join collections with
+
+13
+00:00:57,579 --> 00:01:02,061
+$lookup, unwind arrays, add fields, make
+buckets, run several reports at once with
+
+14
+00:01:02,061 --> 00:01:06,544
+$facet, and build a real dashboard query.
+
+15
+00:01:10,094 --> 00:01:15,215
+Picture a factory conveyor belt. Raw
+documents go in at one end. They pass
+
+16
+00:01:15,215 --> 00:01:20,336
+through machines, one after another, and a
+finished report comes out the other end.
+
+17
+00:01:20,936 --> 00:01:24,718
+Each machine is a stage. A stage takes in
+documents, does one job, and passes its
+
+18
+00:01:24,718 --> 00:01:28,499
+output to the next stage.
+
+19
+00:01:29,224 --> 00:01:34,600
+In code, a pipeline is just an array of
+stages. Order dot aggregate, and inside
+
+20
+00:01:34,600 --> 00:01:39,975
+it, an array. Each stage is an object
+whose key starts with a dollar sign.
+
+21
+00:01:40,700 --> 00:01:44,815
+Why the dollar signs? They tell MongoDB
+this word is an operator, not a field
+
+22
+00:01:44,815 --> 00:01:48,929
+name. And inside a value, a dollar in
+front of a name, like dollar price, means
+
+23
+00:01:48,929 --> 00:01:53,044
+the value of that field.
+
+24
+00:01:53,769 --> 00:01:56,937
+Order matters. Stages run top to bottom,
+and each one only sees what the previous
+
+25
+00:01:56,937 --> 00:02:00,105
+one sent it.
+
+26
+00:02:00,830 --> 00:02:06,389
+Think of making tea. Boil water, add tea,
+add milk, strain. Strain first, and you
+
+27
+00:02:06,389 --> 00:02:11,948
+get a very sad cup of hot water. Same
+steps, wrong order, wrong result.
+
+28
+00:02:12,673 --> 00:02:17,398
+Our data for today: an orders collection.
+Each order has a customer, a product id, a
+
+29
+00:02:17,398 --> 00:02:22,123
+category, a price, a quantity, a status
+and a date.
+
+30
+00:02:22,973 --> 00:02:27,364
+Find can filter and sort, but it can't add
+things up, join collections, or reshape
+
+31
+00:02:27,364 --> 00:02:31,755
+documents. That's the gap aggregation
+fills.
+
+32
+00:02:34,805 --> 00:02:38,523
+First stage: $match. It's a filter,
+exactly like find. $match, status, paid.
+
+33
+00:02:38,523 --> 00:02:42,241
+Only paid orders get through.
+
+34
+00:02:42,841 --> 00:02:46,667
+Rule number one of pipelines: match early.
+If you filter first, every later stage has
+
+35
+00:02:46,667 --> 00:02:50,494
+less work. A hundred thousand orders
+become ten thousand before anything heavy
+
+36
+00:02:50,494 --> 00:02:54,320
+happens.
+
+37
+00:02:55,045 --> 00:02:58,468
+And a $match at the very start can use
+your indexes, just like a normal query.
+
+38
+00:02:58,468 --> 00:03:01,892
+Later in the pipeline, it can't.
+
+39
+00:03:02,617 --> 00:03:06,409
+Think of it like security at the factory
+gate. Stop the wrong boxes at the gate,
+
+40
+00:03:06,409 --> 00:03:10,202
+not after they've gone through every
+machine.
+
+41
+00:03:10,927 --> 00:03:14,998
+Next, $group. This is where the magic
+happens. It puts documents into piles by a
+
+42
+00:03:14,998 --> 00:03:19,069
+key, and calculates something for each
+pile.
+
+43
+00:03:19,669 --> 00:03:23,936
+$group, _id, dollar category. That means
+one pile per category. Then revenue: $sum,
+
+44
+00:03:23,936 --> 00:03:28,202
+of price times quantity.
+
+45
+00:03:28,927 --> 00:03:34,640
+The _id is the pile's label, and you must
+have it. The other fields are
+
+46
+00:03:34,640 --> 00:03:40,352
+accumulators: $sum adds up, $avg averages,
+$max finds the biggest, and $count counts.
+
+47
+00:03:41,202 --> 00:03:45,409
+A quick trick for counting: $sum, one.
+Each document adds one to its pile, so you
+
+48
+00:03:45,409 --> 00:03:49,617
+get how many orders each category had.
+
+49
+00:03:50,342 --> 00:03:54,248
+Out come a few documents, one per
+category. Books, three lakh rupees.
+
+50
+00:03:54,248 --> 00:03:58,153
+Phones, twelve lakh. Clothes, five lakh.
+
+51
+00:03:58,878 --> 00:04:04,101
+Notice what happened. A hundred thousand
+orders went in, and three documents came
+
+52
+00:04:04,101 --> 00:04:09,324
+out. The database did the heavy lifting,
+and only the answer travels to your app.
+
+53
+00:04:10,174 --> 00:04:15,707
+Then $project, to reshape the output. Keep
+only the fields you want, rename them, or
+
+54
+00:04:15,707 --> 00:04:21,241
+compute new ones. Here we hide the _id,
+and call it category instead.
+
+55
+00:04:22,091 --> 00:04:26,138
+Inside $project, a one means keep, and a
+zero means hide. And a dollar name pulls
+
+56
+00:04:26,138 --> 00:04:30,184
+in a value, like we did with category.
+
+57
+00:04:30,909 --> 00:04:34,220
+Add a $sort on revenue, minus one, for
+biggest first, and a $limit of five.
+
+58
+00:04:34,220 --> 00:04:37,530
+That's already a real report.
+
+59
+00:04:38,380 --> 00:04:42,137
+You can also group by more than one thing.
+Make _id an object, with category and
+
+60
+00:04:42,137 --> 00:04:45,893
+month, and you get one pile per category
+per month. That's your monthly sales
+
+61
+00:04:45,893 --> 00:04:49,650
+chart.
+
+62
+00:04:50,500 --> 00:04:55,341
+Try it yourself. In MongoDB Compass, open
+any collection, click the Aggregations
+
+63
+00:04:55,341 --> 00:05:00,183
+tab, and add a $match stage and a $group
+stage. Compass shows the output of each
+
+64
+00:05:00,183 --> 00:05:05,024
+stage live, which is the best way to learn
+this.
+
+65
+00:05:08,824 --> 00:05:13,366
+Now, joins. Our orders only have a product
+id, but the report needs the product name.
+
+66
+00:05:13,366 --> 00:05:17,907
+That name lives in the products
+collection.
+
+67
+00:05:18,507 --> 00:05:22,740
+$lookup brings it in. from, products.
+localField, productId. foreignField, _id.
+
+68
+00:05:22,740 --> 00:05:26,974
+And as, product.
+
+69
+00:05:27,699 --> 00:05:32,052
+Read it as a sentence: from products,
+match my productId with their _id, and put
+
+70
+00:05:32,052 --> 00:05:36,405
+the result in a field called product.
+
+71
+00:05:37,130 --> 00:05:42,150
+For each order, MongoDB finds the matching
+products, and puts them in a new field
+
+72
+00:05:42,150 --> 00:05:47,171
+called product. But it's always an array,
+even when there's only one match.
+
+73
+00:05:47,896 --> 00:05:52,927
+That's where $unwind comes in. $unwind,
+dollar product, takes that array and makes
+
+74
+00:05:52,927 --> 00:05:57,958
+one document per item. One item in the
+array, one document out.
+
+75
+00:05:58,683 --> 00:06:03,266
+Picture a gift box with three items
+inside. Unwind opens the box and lays out
+
+76
+00:06:03,266 --> 00:06:07,849
+each item separately, each with a copy of
+the label.
+
+77
+00:06:08,574 --> 00:06:12,622
+It's also useful the other way. If an
+order has an items array with three
+
+78
+00:06:12,622 --> 00:06:16,669
+products, $unwind turns that one order
+into three documents, one per item. Then
+
+79
+00:06:16,669 --> 00:06:20,717
+you can group by item.
+
+80
+00:06:21,567 --> 00:06:27,036
+One warning: an order with an empty array
+disappears after unwind. If you want to
+
+81
+00:06:27,036 --> 00:06:32,504
+keep it, add preserveNullAndEmptyArrays
+true. Long name, simple job.
+
+82
+00:06:33,354 --> 00:06:37,743
+And $lookup isn't free. For big
+collections, make sure the foreignField
+
+83
+00:06:37,743 --> 00:06:42,132
+has an index, or every single lookup scans
+the whole collection.
+
+84
+00:06:42,982 --> 00:06:46,624
+Also, if you find yourself doing a $lookup
+on every single query, ask whether that
+
+85
+00:06:46,624 --> 00:06:50,266
+data should just live together in one
+document. That's a design question, and
+
+86
+00:06:50,266 --> 00:06:53,908
+we'll get to it.
+
+87
+00:06:56,958 --> 00:07:00,626
+Three more stages, and you'll know most of
+what real apps use. $addFields adds a new
+
+88
+00:07:00,626 --> 00:07:04,293
+field and keeps everything else.
+
+89
+00:07:04,893 --> 00:07:09,028
+$addFields, total: $multiply, price and
+quantity. Every document now also carries
+
+90
+00:07:09,028 --> 00:07:13,163
+its total. $project would drop the other
+fields unless you list them. $addFields
+
+91
+00:07:13,163 --> 00:07:17,298
+keeps them all.
+
+92
+00:07:18,023 --> 00:07:21,225
+You can use $addFields to tidy things too,
+like adding a month field, so later stages
+
+93
+00:07:21,225 --> 00:07:24,427
+can group by it.
+
+94
+00:07:25,152 --> 00:07:29,910
+$bucket puts documents into ranges. Like
+grouping orders by size: under five
+
+95
+00:07:29,910 --> 00:07:34,668
+hundred, five hundred to two thousand, and
+above two thousand.
+
+96
+00:07:35,393 --> 00:07:40,276
+You give it groupBy, the field, and
+boundaries, the edges of the ranges. Out
+
+97
+00:07:40,276 --> 00:07:45,160
+comes a count for each range. Perfect for
+a bar chart in a dashboard.
+
+98
+00:07:45,885 --> 00:07:50,738
+Anything outside your boundaries causes an
+error, unless you add a default bucket,
+
+99
+00:07:50,738 --> 00:07:55,592
+like other. A good habit, because real
+data always has a surprise.
+
+100
+00:07:56,317 --> 00:08:01,560
+And $facet runs several pipelines on the
+same input, at the same time. One facet
+
+101
+00:08:01,560 --> 00:08:06,802
+for top products, one for orders per day,
+and one for the price buckets.
+
+102
+00:08:07,527 --> 00:08:12,649
+You get back one document with all three
+answers inside. One trip to the database
+
+103
+00:08:12,649 --> 00:08:17,771
+instead of three. Your dashboard loads
+faster, and your code stays tidy.
+
+104
+00:08:18,621 --> 00:08:22,265
+Each facet is a full mini pipeline. It can
+have its own $match, $group and $sort, all
+
+105
+00:08:22,265 --> 00:08:25,909
+reading from the same input.
+
+106
+00:08:26,759 --> 00:08:31,491
+Try it yourself. Take your orders, add a
+total with $addFields, then bucket them
+
+107
+00:08:31,491 --> 00:08:36,223
+into small, medium and large. Count how
+many land in each one.
+
+108
+00:08:40,023 --> 00:08:43,618
+Now let's build the boss's query, stage by
+stage. Top five products by revenue this
+
+109
+00:08:43,618 --> 00:08:47,212
+month, per category.
+
+110
+00:08:47,812 --> 00:08:51,370
+Stage one: $match, status paid, and date
+greater than or equal to the first of this
+
+111
+00:08:51,370 --> 00:08:54,928
+month. Small, and early.
+
+112
+00:08:55,653 --> 00:08:59,354
+monthStart is just a date we work out in
+JavaScript before the query: the first day
+
+113
+00:08:59,354 --> 00:09:03,056
+of the current month, at midnight.
+
+114
+00:09:03,781 --> 00:09:07,489
+Stage two: $group by category and product,
+and sum the revenue. Stage three: $sort by
+
+115
+00:09:07,489 --> 00:09:11,198
+revenue, biggest first.
+
+116
+00:09:11,923 --> 00:09:16,964
+Stage four: $group again, this time by
+category only, and $push each product into
+
+117
+00:09:16,964 --> 00:09:22,005
+a list. Because we sorted first, each list
+is already biggest first.
+
+118
+00:09:22,855 --> 00:09:27,469
+$push collects values into an array. And
+double dollar ROOT means the whole current
+
+119
+00:09:27,469 --> 00:09:32,084
+document. So each category gets a list of
+its product rows.
+
+120
+00:09:32,809 --> 00:09:35,852
+Stage five: $project, and $slice each list
+to its first five. That's top five per
+
+121
+00:09:35,852 --> 00:09:38,895
+category.
+
+122
+00:09:39,620 --> 00:09:43,339
+Stage six: $lookup the reviews. Done. Six
+stages, each one simple, together
+
+123
+00:09:43,339 --> 00:09:47,057
+answering a hard question.
+
+124
+00:09:47,907 --> 00:09:53,499
+Read it top to bottom, and it's a story.
+Keep this month's paid orders. Add up per
+
+125
+00:09:53,499 --> 00:09:59,091
+product. Rank them. Gather by category.
+Keep the top five. Attach reviews.
+
+126
+00:09:59,941 --> 00:10:04,938
+And here's how to build these in practice:
+one stage at a time. Add a stage, look at
+
+127
+00:10:04,938 --> 00:10:09,936
+the output, then add the next. Never write
+all six blind and hope.
+
+128
+00:10:10,786 --> 00:10:14,557
+Compass helps here too. You can build the
+pipeline there stage by stage, and then
+
+129
+00:10:14,557 --> 00:10:18,328
+export it as JavaScript for your app.
+
+130
+00:10:19,178 --> 00:10:22,522
+If it's slow, run explain on the aggregate
+call. It tells you whether your first
+
+131
+00:10:22,522 --> 00:10:25,866
+$match used an index.
+
+132
+00:10:26,716 --> 00:10:32,042
+To use this in your Express API, put the
+pipeline in a route, await the aggregate,
+
+133
+00:10:32,042 --> 00:10:37,368
+and send the result as JSON. Your React
+dashboard just draws it.
+
+134
+00:10:40,418 --> 00:10:43,480
+One. A pipeline is an array of stages.
+Documents flow through them in order, so
+
+135
+00:10:43,480 --> 00:10:46,541
+$match early.
+
+136
+00:10:47,266 --> 00:10:51,305
+Two. $group makes piles and sums them,
+$project reshapes, $lookup joins, and
+
+137
+00:10:51,305 --> 00:10:55,344
+$unwind turns arrays into documents.
+
+138
+00:10:56,069 --> 00:10:59,404
+Three. $addFields adds a field, $bucket
+makes ranges, and $facet runs several
+
+139
+00:10:59,404 --> 00:11:02,740
+reports in one go.
+
+140
+00:11:04,090 --> 00:11:07,432
+Your task. Make an orders collection with
+twenty fake orders, and find the revenue
+
+141
+00:11:07,432 --> 00:11:10,775
+per category for this month.
+
+142
+00:11:11,375 --> 00:11:16,374
+Then add a $lookup for product names, and
+a $facet that also returns orders per day.
+
+143
+00:11:17,974 --> 00:11:21,051
+Next episode: data validation at every
+layer.
+
+144
+00:11:21,651 --> 00:11:22,492
+See you soon.
