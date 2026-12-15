@@ -21,7 +21,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 11 | Bagging and random forests: the wisdom of crowds | 12:18 | [Watch](ep11-bagging-and-random-forests.mp4) | [srt](subtitles/ep11-bagging-and-random-forests.srt) |
 | 12 | Boosting: AdaBoost and gradient boosting | 12:20 | [Watch](ep12-boosting.mp4) | [srt](subtitles/ep12-boosting.srt) |
 | 13 | XGBoost and LightGBM: boosting for real-world data | 12:41 | [Watch](ep13-xgboost-and-lightgbm.mp4) | [srt](subtitles/ep13-xgboost-and-lightgbm.srt) |
-| 14 | Voting, stacking and blending: combining different models | ~12 min | coming soon |  |
+| 14 | Voting, stacking and blending: combining different models | 12:07 | [Watch](ep14-voting-stacking-and-blending.mp4) | [srt](subtitles/ep14-voting-stacking-and-blending.srt) |
 | 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
 | 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | ~15 min | coming soon |  |
 | 17 | Hierarchical clustering and DBSCAN | ~14 min | coming soon |  |
