@@ -14,7 +14,7 @@ Frontend state and speed first, then the database layer, then real-time communic
 | 4 | Async Redux: createAsyncThunk and RTK Query | 11:51 | [Watch](ep04-async-redux.mp4) | [srt](subtitles/ep04-async-redux.srt) |
 | 5 | Advanced React hooks: useCallback, useMemo, useReducer, useTransition, useDeferredValue and useId | 11:30 | [Watch](ep05-advanced-react-hooks.mp4) | [srt](subtitles/ep05-advanced-react-hooks.srt) |
 | 6 | Code splitting and bundle size: React.lazy, Suspense, import(), tree shaking and Vite | 11:52 | [Watch](ep06-code-splitting-and-bundle-size.mp4) | [srt](subtitles/ep06-code-splitting-and-bundle-size.srt) |
-| 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | ~15 min | coming soon |  |
+| 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | 12:01 | [Watch](ep07-advanced-mongoose.mp4) | [srt](subtitles/ep07-advanced-mongoose.srt) |
 | 8 | MongoDB aggregation pipelines: $match to $facet | ~15 min | coming soon |  |
 | 9 | Data validation: JSON Schema, Mongoose validators and Zod | ~12 min | coming soon |  |
 | 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | ~15 min | coming soon |  |

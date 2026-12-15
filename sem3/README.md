@@ -17,7 +17,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 9 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 6 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 7 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -71,7 +71,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 | 4 | Async Redux: createAsyncThunk and RTK Query | 11:51 | [Watch](Full-Stack/ep04-async-redux.mp4) | [srt](Full-Stack/subtitles/ep04-async-redux.srt) |
 | 5 | Advanced React hooks: useCallback, useMemo, useReducer, useTransition, useDeferredValue and useId | 11:30 | [Watch](Full-Stack/ep05-advanced-react-hooks.mp4) | [srt](Full-Stack/subtitles/ep05-advanced-react-hooks.srt) |
 | 6 | Code splitting and bundle size: React.lazy, Suspense, import(), tree shaking and Vite | 11:52 | [Watch](Full-Stack/ep06-code-splitting-and-bundle-size.mp4) | [srt](Full-Stack/subtitles/ep06-code-splitting-and-bundle-size.srt) |
-| 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | ~15 min | coming soon |  |
+| 7 | Advanced Mongoose: hooks, virtuals, methods, discriminators and transactions | 12:01 | [Watch](Full-Stack/ep07-advanced-mongoose.mp4) | [srt](Full-Stack/subtitles/ep07-advanced-mongoose.srt) |
 | 8 | MongoDB aggregation pipelines: $match to $facet | ~15 min | coming soon |  |
 | 9 | Data validation: JSON Schema, Mongoose validators and Zod | ~12 min | coming soon |  |
 | 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | ~15 min | coming soon |  |

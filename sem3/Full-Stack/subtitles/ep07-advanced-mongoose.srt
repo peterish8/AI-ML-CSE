@@ -1,0 +1,724 @@
+1
+00:00:00,600 --> 00:00:06,369
+Two jobs for today. Every time a user is
+saved, hash their password. And when Meera
+
+2
+00:00:06,369 --> 00:00:12,139
+buys something, take money from her wallet
+and create her order. Both, or neither.
+
+3
+00:00:12,864 --> 00:00:16,765
+Do it by hand and someday you'll forget
+one. A plain text password sits in your
+
+4
+00:00:16,765 --> 00:00:20,666
+database, or the money leaves her wallet
+and no order appears. Meera will have
+
+5
+00:00:20,666 --> 00:00:24,567
+opinions about that.
+
+6
+00:00:25,292 --> 00:00:29,774
+Mongoose has a feature for each of these,
+and honestly, they're easy once you see
+
+7
+00:00:29,774 --> 00:00:34,257
+them. No magic, just a few small
+functions. Let's go.
+
+8
+00:00:36,007 --> 00:00:41,269
+Last time, in episode 6, you split code
+with React.lazy, Suspense and import(),
+
+9
+00:00:41,269 --> 00:00:46,532
+set manual chunks, used tree shaking, and
+read a bundle analysis.
+
+10
+00:00:47,132 --> 00:00:50,610
+Today, we learn the Mongoose features real
+apps rely on.
+
+11
+00:00:51,710 --> 00:00:56,354
+By the end, you'll run code automatically
+before a save, add fields that are
+
+12
+00:00:56,354 --> 00:01:00,997
+computed instead of stored, give your
+models their own methods, keep related
+
+13
+00:01:00,997 --> 00:01:05,641
+types in one collection, and move money
+safely with transactions.
+
+14
+00:01:09,191 --> 00:01:13,996
+Quick reminder from episode two. A schema
+describes what a document looks like, and
+
+15
+00:01:13,996 --> 00:01:18,800
+a model is what you use to create, find,
+update and delete.
+
+16
+00:01:19,400 --> 00:01:23,421
+A hook, also called middleware, is a
+function Mongoose runs automatically
+
+17
+00:01:23,421 --> 00:01:27,441
+around an action. Before a save, or after
+a save. You write it once, and it runs
+
+18
+00:01:27,441 --> 00:01:31,462
+every single time.
+
+19
+00:01:32,187 --> 00:01:36,626
+Here's a pre save hook. userSchema dot
+pre, save, async function. Inside it, this
+
+20
+00:01:36,626 --> 00:01:41,065
+is the document that's about to be saved.
+
+21
+00:01:41,790 --> 00:01:45,390
+We hash the password with bcrypt, and put
+the hash back on the document. Then
+
+22
+00:01:45,390 --> 00:01:48,990
+Mongoose carries on and saves it. Nobody
+has to remember to hash anything ever
+
+23
+00:01:48,990 --> 00:01:52,590
+again.
+
+24
+00:01:53,315 --> 00:01:58,154
+But careful. This runs on every save, even
+when Asha only changes her name. Then we'd
+
+25
+00:01:58,154 --> 00:02:02,993
+hash the hash, and her real password stops
+working. So the first line is: if the
+
+26
+00:02:02,993 --> 00:02:07,832
+password wasn't modified, return early.
+
+27
+00:02:08,682 --> 00:02:13,706
+this dot isModified password. It's true
+only when the password field actually
+
+28
+00:02:13,706 --> 00:02:18,729
+changed. A tiny line that saves you a very
+confusing afternoon.
+
+29
+00:02:19,454 --> 00:02:25,142
+Post hooks run after. userSchema dot post,
+save, and you get the saved document. A
+
+30
+00:02:25,142 --> 00:02:30,829
+good place for side jobs, like logging, or
+sending a welcome email.
+
+31
+00:02:31,554 --> 00:02:36,074
+You can also have many hooks on the same
+action. They run one after another, in the
+
+32
+00:02:36,074 --> 00:02:40,594
+order you wrote them, like the middleware
+chain from episode two.
+
+33
+00:02:41,319 --> 00:02:46,188
+One trap. Don't use an arrow function for
+hooks. Arrow functions don't get their own
+
+34
+00:02:46,188 --> 00:02:51,056
+this, so this won't be the document. Use
+the normal function keyword.
+
+35
+00:02:51,906 --> 00:02:57,865
+Also, hooks belong to specific actions. A
+save hook runs on save and create, but not
+
+36
+00:02:57,865 --> 00:03:03,823
+on updateOne or findByIdAndUpdate. Those
+have their own query hooks.
+
+37
+00:03:04,673 --> 00:03:09,272
+For example, a pre find hook can hide
+deleted users from every query. userSchema
+
+38
+00:03:09,272 --> 00:03:13,870
+dot pre, find, and add a filter: deleted
+is not true. Every find now skips them,
+
+39
+00:03:13,870 --> 00:03:18,469
+and nobody can forget.
+
+40
+00:03:21,519 --> 00:03:24,881
+Next, virtuals. Say each user has a
+firstName and a lastName. Very often, you
+
+41
+00:03:24,881 --> 00:03:28,243
+want the full name.
+
+42
+00:03:28,843 --> 00:03:32,506
+You could store fullName too, but then you
+have the same information twice, and one
+
+43
+00:03:32,506 --> 00:03:36,169
+day they disagree. Asha changes her last
+name, and her full name still says the old
+
+44
+00:03:36,169 --> 00:03:39,832
+one.
+
+45
+00:03:40,557 --> 00:03:44,405
+A virtual is a field that's computed when
+you read it, and never stored. userSchema
+
+46
+00:03:44,405 --> 00:03:48,252
+dot virtual, fullName, dot get, and return
+the first name, a space, and the last
+
+47
+00:03:48,252 --> 00:03:52,100
+name.
+
+48
+00:03:52,825 --> 00:03:55,976
+Notice the word get. A virtual's getter is
+the function that runs whenever someone
+
+49
+00:03:55,976 --> 00:03:59,126
+reads that field.
+
+50
+00:03:59,726 --> 00:04:04,656
+Now user dot fullName just works, like a
+normal field. But open the database, and
+
+51
+00:04:04,656 --> 00:04:09,587
+there's no fullName in there. It's
+calculated fresh every time.
+
+52
+00:04:10,312 --> 00:04:13,862
+Think of it like your age. You don't print
+your age on your ID card, because it would
+
+53
+00:04:13,862 --> 00:04:17,413
+be wrong next year. You print your birth
+date, and anyone can work out your age.
+
+54
+00:04:17,413 --> 00:04:20,963
+That's a virtual.
+
+55
+00:04:21,688 --> 00:04:27,228
+One catch. When you send a document as
+JSON, virtuals are left out by default.
+
+56
+00:04:27,228 --> 00:04:32,768
+Add toJSON, virtuals true, to the schema
+options, and they come along.
+
+57
+00:04:33,618 --> 00:04:38,743
+Another nice one: a cart with items, and a
+virtual called total that adds up price
+
+58
+00:04:38,743 --> 00:04:43,868
+times quantity. That total can never be
+out of date, because it's never saved.
+
+59
+00:04:44,718 --> 00:04:49,143
+One limit. A virtual isn't in the
+database, so you can't search or sort by
+
+60
+00:04:49,143 --> 00:04:53,568
+it in a query. If you need to query by it,
+store it for real.
+
+61
+00:04:56,618 --> 00:04:59,544
+Now, methods. Some code belongs to the
+model itself. For example, checking a
+
+62
+00:04:59,544 --> 00:05:02,471
+password.
+
+63
+00:05:03,071 --> 00:05:07,924
+An instance method works on one document.
+userSchema dot methods dot checkPassword,
+
+64
+00:05:07,924 --> 00:05:12,776
+which compares a typed password with this
+document's hash.
+
+65
+00:05:13,501 --> 00:05:17,598
+Then in your login route, you write: await
+user dot checkPassword, password. It reads
+
+66
+00:05:17,598 --> 00:05:21,695
+like English. User, check password.
+
+67
+00:05:22,420 --> 00:05:27,300
+Compare that to bcrypt dot compare,
+password, user dot password, copied into
+
+68
+00:05:27,300 --> 00:05:32,180
+five routes. The method hides the details
+behind a clear name.
+
+69
+00:05:32,905 --> 00:05:37,090
+A static method works on the whole model,
+not one document. userSchema dot statics
+
+70
+00:05:37,090 --> 00:05:41,274
+dot findByEmail. You call it on the model
+itself: User dot findByEmail, with an
+
+71
+00:05:41,274 --> 00:05:45,459
+email.
+
+72
+00:05:46,184 --> 00:05:49,210
+Inside a static, this is the model, not a
+document. That's why we can write this dot
+
+73
+00:05:49,210 --> 00:05:52,236
+findOne.
+
+74
+00:05:52,961 --> 00:05:57,469
+An easy way to remember: instance methods
+are about one user, like Asha. Statics are
+
+75
+00:05:57,469 --> 00:06:01,977
+about all users, like the whole register
+book.
+
+76
+00:06:02,827 --> 00:06:07,062
+Why bother? Because now the rules live in
+one place. If you change how passwords are
+
+77
+00:06:07,062 --> 00:06:11,296
+checked, you change one function, not ten
+routes.
+
+78
+00:06:12,146 --> 00:06:15,208
+It also makes testing easier. You can test
+checkPassword on its own, without starting
+
+79
+00:06:15,208 --> 00:06:18,269
+a whole server.
+
+80
+00:06:21,319 --> 00:06:25,884
+Next, discriminators. Big word, simple
+idea. Imagine a payments collection. Some
+
+81
+00:06:25,884 --> 00:06:30,450
+payments are by card, some by UPI.
+
+82
+00:06:31,050 --> 00:06:36,011
+They share most fields: amount, user and
+date. But a card payment has the last four
+
+83
+00:06:36,011 --> 00:06:40,972
+digits, and a UPI payment has a UPI id.
+
+84
+00:06:41,697 --> 00:06:45,385
+You could make two separate collections,
+but then listing all of Meera's payments
+
+85
+00:06:45,385 --> 00:06:49,072
+means two queries and a merge. Or one
+schema with every field optional, which
+
+86
+00:06:49,072 --> 00:06:52,760
+gets messy fast.
+
+87
+00:06:53,485 --> 00:06:58,365
+A discriminator gives you the best of
+both. Make a base Payment model with the
+
+88
+00:06:58,365 --> 00:07:03,245
+shared fields. Then Payment dot
+discriminator, Card, with a schema for
+
+89
+00:07:03,245 --> 00:07:08,125
+just last4. And another one for UPI, with
+upiId.
+
+90
+00:07:08,975 --> 00:07:12,609
+All the documents live in one collection.
+Mongoose adds a hidden field, kind, which
+
+91
+00:07:12,609 --> 00:07:16,243
+says Card or UPI.
+
+92
+00:07:16,968 --> 00:07:20,365
+The kind field is filled in for you when
+you create a Card or a UPI payment. You
+
+93
+00:07:20,365 --> 00:07:23,762
+never type it yourself.
+
+94
+00:07:24,487 --> 00:07:28,898
+Now Card dot find gives only card
+payments. Payment dot find gives all of
+
+95
+00:07:28,898 --> 00:07:33,310
+them, mixed. And each type still checks
+its own fields.
+
+96
+00:07:34,160 --> 00:07:39,593
+Where would you use this? Notifications
+that can be email, SMS or push. Products
+
+97
+00:07:39,593 --> 00:07:45,026
+that are books, clothes or phones. Same
+base, a few different fields each.
+
+98
+00:07:48,076 --> 00:07:52,127
+Now the big one. Meera has five hundred
+rupees in her wallet. She buys a book for
+
+99
+00:07:52,127 --> 00:07:56,179
+three hundred. Two things must happen: her
+wallet goes down by three hundred, and an
+
+100
+00:07:56,179 --> 00:08:00,230
+order is created.
+
+101
+00:08:00,830 --> 00:08:04,524
+What if the server crashes right in
+between? Money gone, no order. That's the
+
+102
+00:08:04,524 --> 00:08:08,218
+nightmare. We need both to happen, or
+neither.
+
+103
+00:08:08,943 --> 00:08:13,208
+And it's not just crashes. Maybe the order
+fails because the book went out of stock a
+
+104
+00:08:13,208 --> 00:08:17,472
+second ago. Same problem. The money
+already left.
+
+105
+00:08:18,197 --> 00:08:21,992
+That's a transaction. Databases describe a
+good one with four letters, ACID. Let's
+
+106
+00:08:21,992 --> 00:08:25,788
+say each one in plain words.
+
+107
+00:08:26,388 --> 00:08:31,198
+A, atomic. All or nothing. Either every
+step happens, or none of them do.
+
+108
+00:08:31,923 --> 00:08:36,204
+C, consistent. The data follows its rules
+before and after. No wallet goes below
+
+109
+00:08:36,204 --> 00:08:40,485
+zero, and no order points to nothing.
+
+110
+00:08:41,210 --> 00:08:46,612
+I, isolated. Two transactions running at
+the same time don't see each other's half
+
+111
+00:08:46,612 --> 00:08:52,015
+finished work. Ravi can't read Meera's
+wallet in the middle of her purchase.
+
+112
+00:08:52,740 --> 00:08:55,844
+D, durable. Once it says done, it stays
+done, even if the power goes off one
+
+113
+00:08:55,844 --> 00:08:58,947
+second later.
+
+114
+00:08:59,797 --> 00:09:03,511
+A memory trick: atomic is the one you'll
+feel most. Most bugs here come from steps
+
+115
+00:09:03,511 --> 00:09:07,224
+that should have been together, but
+weren't.
+
+116
+00:09:10,274 --> 00:09:15,199
+In MongoDB, a transaction runs inside a
+session. A session is like a folder that
+
+117
+00:09:15,199 --> 00:09:20,124
+groups operations together. One note:
+transactions need a replica set, which
+
+118
+00:09:20,124 --> 00:09:25,049
+MongoDB Atlas gives you by default.
+
+119
+00:09:25,649 --> 00:09:30,150
+First, start a session with mongoose dot
+startSession. Then call session dot
+
+120
+00:09:30,150 --> 00:09:34,652
+withTransaction, and pass it an async
+function with the steps.
+
+121
+00:09:35,377 --> 00:09:39,956
+Step one: update Meera's wallet, minus
+three hundred, and pass the session in the
+
+122
+00:09:39,956 --> 00:09:44,536
+options. Step two: create the order, also
+with the session.
+
+123
+00:09:45,261 --> 00:09:49,173
+That session option is the key. It tells
+MongoDB these writes belong to this
+
+124
+00:09:49,173 --> 00:09:53,084
+transaction. Forget it on one step, and
+that step runs on its own, outside the
+
+125
+00:09:53,084 --> 00:09:56,996
+safety net.
+
+126
+00:09:57,846 --> 00:10:02,560
+Also notice that Order dot create takes an
+array when you pass options. It's a small
+
+127
+00:10:02,560 --> 00:10:07,273
+quirk. With a session, wrap the document
+in square brackets.
+
+128
+00:10:07,998 --> 00:10:12,929
+If anything throws, withTransaction
+aborts, and MongoDB rolls back every write
+
+129
+00:10:12,929 --> 00:10:17,860
+in it. The wallet goes back to five
+hundred, as if nothing happened.
+
+130
+00:10:18,585 --> 00:10:22,282
+If everything works, it commits, and both
+changes appear together. Finally, close it
+
+131
+00:10:22,282 --> 00:10:25,979
+with session dot endSession.
+
+132
+00:10:26,704 --> 00:10:31,025
+Also add a check: if her balance is less
+than the price, throw an error. Then the
+
+133
+00:10:31,025 --> 00:10:35,346
+transaction aborts, and nobody's wallet
+goes negative.
+
+134
+00:10:36,196 --> 00:10:40,908
+And keep transactions short. While one
+runs, MongoDB holds locks on the documents
+
+135
+00:10:40,908 --> 00:10:45,619
+it touches, so a slow transaction makes
+other requests wait. Do slow things, like
+
+136
+00:10:45,619 --> 00:10:50,331
+sending emails, after the commit.
+
+137
+00:10:51,181 --> 00:10:55,391
+Try it yourself. Make a wallet model and
+an order model, write a buy function with
+
+138
+00:10:55,391 --> 00:10:59,602
+a transaction, and throw an error on
+purpose between the two steps. Then check
+
+139
+00:10:59,602 --> 00:11:03,812
+the wallet. It shouldn't have changed.
+
+140
+00:11:07,612 --> 00:11:11,320
+One. Hooks run code before or after an
+action. A pre save hook with isModified
+
+141
+00:11:11,320 --> 00:11:15,028
+hashes passwords safely.
+
+142
+00:11:15,753 --> 00:11:19,590
+Two. Virtuals are computed fields that are
+never stored. Methods work on one
+
+143
+00:11:19,590 --> 00:11:23,426
+document, statics on the whole model, and
+discriminators keep related types in one
+
+144
+00:11:23,426 --> 00:11:27,263
+collection.
+
+145
+00:11:27,988 --> 00:11:32,059
+Three. A transaction is all or nothing.
+Start a session, put every step in
+
+146
+00:11:32,059 --> 00:11:36,130
+withTransaction, and pass the session to
+each one.
+
+147
+00:11:37,480 --> 00:11:41,096
+Your task. Build a user model with a
+password hashing hook, a fullName virtual,
+
+148
+00:11:41,096 --> 00:11:44,713
+and a checkPassword method.
+
+149
+00:11:45,313 --> 00:11:48,036
+Then write a wallet purchase as a
+transaction, and prove it rolls back when
+
+150
+00:11:48,036 --> 00:11:50,758
+something fails.
+
+151
+00:11:52,358 --> 00:11:56,167
+Next episode: MongoDB aggregation
+pipelines.
+
+152
+00:11:56,767 --> 00:11:57,608
+See you soon.
