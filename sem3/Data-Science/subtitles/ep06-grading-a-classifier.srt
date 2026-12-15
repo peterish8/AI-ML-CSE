@@ -1,0 +1,834 @@
+1
+00:00:00,600 --> 00:00:03,902
+Doctor Nisha runs a small clinic. A new
+virus is going round, and she has to pick
+
+2
+00:00:03,902 --> 00:00:07,204
+a rapid test.
+
+3
+00:00:07,679 --> 00:00:11,508
+Out of every hundred people who walk in,
+about two actually have it.
+
+4
+00:00:12,108 --> 00:00:15,110
+The first test on her desk has a trick. It
+says negative to everybody. Every single
+
+5
+00:00:15,110 --> 00:00:18,112
+person.
+
+6
+00:00:18,712 --> 00:00:21,400
+And it's ninety eight percent accurate.
+Because ninety eight percent of people
+
+7
+00:00:21,400 --> 00:00:24,087
+really are fine.
+
+8
+00:00:24,687 --> 00:00:28,321
+It has never found a sick person in its
+life. It's not a test. It's a sticker that
+
+9
+00:00:28,321 --> 00:00:31,954
+says, you're fine, have a nice day.
+
+10
+00:00:32,679 --> 00:00:35,642
+Nisha doesn't need a test that's right
+most of the time. She needs one that finds
+
+11
+00:00:35,642 --> 00:00:38,606
+the sick people.
+
+12
+00:00:39,206 --> 00:00:41,787
+Today we learn the numbers that catch a
+test like this, and grade any classifier
+
+13
+00:00:41,787 --> 00:00:44,367
+properly.
+
+14
+00:00:45,867 --> 00:00:50,258
+Last time, in episode 5, you used the
+sigmoid for yes-or-no predictions, drew
+
+15
+00:00:50,258 --> 00:00:54,650
+the decision boundary, and fixed imbalance
+with SMOTE.
+
+16
+00:00:55,250 --> 00:00:58,124
+Today, we learn the numbers that grade a
+classifier.
+
+17
+00:00:59,224 --> 00:01:03,633
+By the end, you'll read a confusion
+matrix, and know why accuracy can lie.
+
+18
+00:01:04,108 --> 00:01:07,712
+You'll pick between precision and recall,
+combine them with F1, and grade scores
+
+19
+00:01:07,712 --> 00:01:11,317
+with ROC and AUC.
+
+20
+00:01:14,867 --> 00:01:18,262
+The second test on her desk actually
+tries. She runs it on a thousand people.
+
+21
+00:01:18,262 --> 00:01:21,656
+Twenty of them are really sick.
+
+22
+00:01:22,256 --> 00:01:26,099
+To grade it, we sort every result into a
+two by two grid. Rows are the truth:
+
+23
+00:01:26,099 --> 00:01:29,941
+really sick, or really healthy. Columns
+are what the test said: positive or
+
+24
+00:01:29,941 --> 00:01:33,784
+negative.
+
+25
+00:01:34,384 --> 00:01:36,969
+Every person lands in exactly one box.
+
+26
+00:01:37,444 --> 00:01:40,510
+Top left: sick, and the test said
+positive. A true positive. Sixteen people.
+
+27
+00:01:40,510 --> 00:01:43,575
+Caught, good.
+
+28
+00:01:44,175 --> 00:01:48,947
+Top right: sick, but the test said
+negative. A false negative. Four people.
+
+29
+00:01:49,422 --> 00:01:52,370
+This is the scary box. These four go home
+thinking they're fine, and keep spreading
+
+30
+00:01:52,370 --> 00:01:55,319
+the virus.
+
+31
+00:01:55,919 --> 00:01:59,814
+Bottom left: healthy, but the test said
+positive. A false positive. Thirty people
+
+32
+00:01:59,814 --> 00:02:03,708
+get a fright, and an extra test.
+
+33
+00:02:04,308 --> 00:02:07,263
+Bottom right: healthy, and the test said
+negative. A true negative. Nine hundred
+
+34
+00:02:07,263 --> 00:02:10,217
+and fifty.
+
+35
+00:02:10,817 --> 00:02:14,900
+Here's a trick for the names. The second
+word is what the test said, positive or
+
+36
+00:02:14,900 --> 00:02:18,982
+negative. The first word is whether it was
+right.
+
+37
+00:02:19,582 --> 00:02:22,834
+False negative: it said negative, and it
+was wrong.
+
+38
+00:02:23,434 --> 00:02:26,424
+This grid is called the confusion matrix.
+Mostly because it confuses everyone the
+
+39
+00:02:26,424 --> 00:02:29,413
+first time.
+
+40
+00:02:30,013 --> 00:02:33,062
+The four boxes add up to a thousand, and
+every grading number today is built from
+
+41
+00:02:33,062 --> 00:02:36,111
+just these four.
+
+42
+00:02:36,711 --> 00:02:40,323
+Get comfortable with this grid. You'll see
+it in every classification project, from
+
+43
+00:02:40,323 --> 00:02:43,935
+spam filters to cancer scans.
+
+44
+00:02:47,235 --> 00:02:52,775
+Start with the obvious one. Accuracy.
+Right answers, divided by all answers.
+
+45
+00:02:53,250 --> 00:02:57,799
+The right answers are the two green boxes.
+Sixteen plus nine hundred and fifty. Out
+
+46
+00:02:57,799 --> 00:03:02,348
+of a thousand, that's ninety six point six
+percent.
+
+47
+00:03:02,948 --> 00:03:06,802
+Ninety six point six percent sounds great
+on a report card.
+
+48
+00:03:07,402 --> 00:03:11,491
+Now the lazy test. It says negative to
+everyone, so its grid has zero true
+
+49
+00:03:11,491 --> 00:03:15,580
+positives, twenty false negatives, zero
+false positives, and nine hundred and
+
+50
+00:03:15,580 --> 00:03:19,669
+eighty true negatives.
+
+51
+00:03:20,269 --> 00:03:23,710
+Accuracy: ninety eight percent. The lazy
+test wins.
+
+52
+00:03:24,310 --> 00:03:28,563
+When sick people are rare, the huge pile
+of healthy people drowns out everything
+
+53
+00:03:28,563 --> 00:03:32,816
+else. Same trap as the fraud model last
+episode.
+
+54
+00:03:33,416 --> 00:03:37,984
+It's like an earthquake predictor that
+just says, no earthquake today. Right on
+
+55
+00:03:37,984 --> 00:03:42,551
+almost every day of the year, and useless
+on the one day that matters.
+
+56
+00:03:43,151 --> 00:03:47,010
+Accuracy is fine when the classes are
+roughly even. When one is rare, we need
+
+57
+00:03:47,010 --> 00:03:50,869
+numbers that look straight at that rare
+class.
+
+58
+00:03:54,169 --> 00:03:58,915
+First, recall. Out of everyone who is
+really sick, how many did the test catch?
+
+59
+00:03:59,390 --> 00:04:02,578
+In medicine, recall is also called
+sensitivity.
+
+60
+00:04:03,053 --> 00:04:06,812
+That's true positives, divided by true
+positives plus false negatives. Sixteen
+
+61
+00:04:06,812 --> 00:04:10,570
+out of twenty. Eighty percent.
+
+62
+00:04:11,170 --> 00:04:15,780
+The lazy test? Zero out of twenty. Zero
+percent. Caught, finally.
+
+63
+00:04:16,380 --> 00:04:19,075
+Second, precision. Out of everyone the
+test called positive, how many are really
+
+64
+00:04:19,075 --> 00:04:21,770
+sick?
+
+65
+00:04:22,245 --> 00:04:26,267
+Precision is about trust. When the test
+says yes, can you believe it?
+
+66
+00:04:26,742 --> 00:04:31,055
+That's true positives, divided by true
+positives plus false positives. Sixteen
+
+67
+00:04:31,055 --> 00:04:35,368
+out of forty six. Only thirty five
+percent.
+
+68
+00:04:35,968 --> 00:04:39,479
+So most positive results from this test
+are false alarms.
+
+69
+00:04:40,079 --> 00:04:43,095
+Imagine getting that positive result. It's
+scary, but two out of three times, you're
+
+70
+00:04:43,095 --> 00:04:46,110
+actually fine.
+
+71
+00:04:46,710 --> 00:04:49,620
+Here's a picture that helps. You're
+fishing in a lake.
+
+72
+00:04:50,095 --> 00:04:54,331
+Recall asks: of all the fish in the lake,
+how many ended up in your net?
+
+73
+00:04:54,806 --> 00:04:57,536
+Precision asks: of everything in your net,
+how much is fish, and how much is old
+
+74
+00:04:57,536 --> 00:05:00,266
+boots?
+
+75
+00:05:00,866 --> 00:05:05,298
+And they pull against each other. Call
+everyone positive, and recall is a perfect
+
+76
+00:05:05,298 --> 00:05:09,729
+one hundred percent. But precision falls
+to two percent.
+
+77
+00:05:10,329 --> 00:05:14,834
+So you can't just max out one number. A
+model can always cheat on one of them.
+
+78
+00:05:15,435 --> 00:05:19,172
+Call only the one surest case positive,
+and precision is a hundred percent. But
+
+79
+00:05:19,172 --> 00:05:22,910
+you caught one person out of twenty.
+
+80
+00:05:23,510 --> 00:05:27,034
+So which one matters? It depends on which
+mistake costs more.
+
+81
+00:05:27,509 --> 00:05:32,451
+For a virus, missing a sick person is
+worse, so you chase recall. For a spam
+
+82
+00:05:32,451 --> 00:05:37,393
+filter, binning a customer's real email is
+worse, so you chase precision.
+
+83
+00:05:37,993 --> 00:05:41,541
+Courts even have a precision rule.
+Innocent until proven guilty means: when
+
+84
+00:05:41,541 --> 00:05:45,089
+you say guilty, you'd better be right.
+
+85
+00:05:45,814 --> 00:05:49,360
+Quick check. A smoke alarm that goes off
+every time you make toast. Is it bad at
+
+86
+00:05:49,360 --> 00:05:52,905
+precision, or bad at recall?
+
+87
+00:05:53,755 --> 00:05:57,328
+Bad at precision. It never misses a real
+fire, so its recall is great. But most of
+
+88
+00:05:57,328 --> 00:06:00,902
+its alarms are toast.
+
+89
+00:06:01,627 --> 00:06:06,069
+Now a third test. It catches twelve of the
+twenty, with only four false alarms.
+
+90
+00:06:06,069 --> 00:06:10,511
+Precision seventy five percent. Recall
+sixty.
+
+91
+00:06:11,111 --> 00:06:14,884
+So which is better, test two or test
+three? One number would help.
+
+92
+00:06:18,184 --> 00:06:21,580
+That number is F1. Two, times precision
+times recall, divided by precision plus
+
+93
+00:06:21,580 --> 00:06:24,977
+recall.
+
+94
+00:06:25,577 --> 00:06:29,467
+It looks scary, but it's just a special
+kind of average. It's called the harmonic
+
+95
+00:06:29,467 --> 00:06:33,357
+mean, and it always leans toward the
+smaller number.
+
+96
+00:06:33,957 --> 00:06:36,356
+Here's an everyday version. Drive
+somewhere at sixty, and drive back at
+
+97
+00:06:36,356 --> 00:06:38,754
+twenty.
+
+98
+00:06:39,229 --> 00:06:42,890
+Your average speed isn't forty. It's
+thirty, because you spend much longer on
+
+99
+00:06:42,890 --> 00:06:46,551
+the slow half. That's a harmonic mean.
+
+100
+00:06:47,276 --> 00:06:50,608
+Why not a normal average? Take that surest
+case test. Precision one hundred, recall
+
+101
+00:06:50,608 --> 00:06:53,939
+five percent.
+
+102
+00:06:54,414 --> 00:06:57,847
+A normal average says fifty two percent.
+Sounds okay. F1 says nine percent. Much
+
+103
+00:06:57,847 --> 00:07:01,281
+more honest.
+
+104
+00:07:01,881 --> 00:07:05,202
+F1 is only high when both precision and
+recall are high. You can't hide a bad one
+
+105
+00:07:05,202 --> 00:07:08,523
+behind a good one.
+
+106
+00:07:09,123 --> 00:07:13,518
+Test two gets an F1 of zero point four
+nine. Test three gets zero point six
+
+107
+00:07:13,518 --> 00:07:17,912
+seven. So by F1, test three wins.
+
+108
+00:07:18,512 --> 00:07:22,932
+Still, F1 is a guide, not a judge. If
+missing a sick person is far worse, Nisha
+
+109
+00:07:22,932 --> 00:07:27,353
+might still pick test two, for its higher
+recall.
+
+110
+00:07:27,953 --> 00:07:32,634
+Remember the fraud model from last
+episode, after SMOTE? Precision zero point
+
+111
+00:07:32,634 --> 00:07:37,316
+four, recall one. Its F1 is zero point
+five seven.
+
+112
+00:07:37,916 --> 00:07:42,600
+And notice F1 never uses the true
+negatives. The giant healthy pile can't
+
+113
+00:07:42,600 --> 00:07:47,283
+inflate it. That's exactly why it works on
+rare classes.
+
+114
+00:07:47,883 --> 00:07:51,764
+One small warning. F1 only looks at the
+positive class. So always make the rare
+
+115
+00:07:51,764 --> 00:07:55,644
+thing you care about the positive one.
+
+116
+00:07:58,944 --> 00:08:03,242
+One last idea. Most classifiers don't
+really say yes or no. They give a score,
+
+117
+00:08:03,242 --> 00:08:07,540
+like the probabilities from logistic
+regression.
+
+118
+00:08:08,015 --> 00:08:11,772
+A threshold turns that score into a yes or
+a no. Change the threshold, and the whole
+
+119
+00:08:11,772 --> 00:08:15,529
+confusion matrix changes.
+
+120
+00:08:16,129 --> 00:08:19,314
+Here are ten people, placed by their
+score. Four are really sick, in red. Six
+
+121
+00:08:19,314 --> 00:08:22,498
+are healthy, in blue.
+
+122
+00:08:23,098 --> 00:08:27,571
+Here's the threshold. Everyone to the
+right of it, the test calls positive.
+
+123
+00:08:28,171 --> 00:08:31,869
+Now we track two numbers. The true
+positive rate is just recall: the share of
+
+124
+00:08:31,869 --> 00:08:35,566
+sick people on the positive side.
+
+125
+00:08:36,041 --> 00:08:40,686
+The false positive rate is the share of
+healthy people on the positive side.
+
+126
+00:08:41,286 --> 00:08:44,782
+Start with the threshold all the way at
+the top. Nobody is positive. Both rates
+
+127
+00:08:44,782 --> 00:08:48,279
+are zero. That's this corner.
+
+128
+00:08:48,879 --> 00:08:53,320
+Now slide it down. Every time it passes a
+sick person, the point steps up. Every
+
+129
+00:08:53,320 --> 00:08:57,762
+time it passes a healthy person, it steps
+right.
+
+130
+00:08:58,487 --> 00:09:01,673
+Red dot, up. Blue dot, right. That's the
+whole rule.
+
+131
+00:09:02,273 --> 00:09:05,984
+At a threshold of zero point five, it has
+caught three of the four sick people, and
+
+132
+00:09:05,984 --> 00:09:09,694
+flagged two of the six healthy ones.
+
+133
+00:09:10,294 --> 00:09:13,424
+Keep going to the very bottom. Everyone is
+positive. Both rates hit one. The top
+
+134
+00:09:13,424 --> 00:09:16,555
+right corner.
+
+135
+00:09:17,155 --> 00:09:20,777
+Join the dots, and that's the ROC curve. A
+perfect test would shoot straight up the
+
+136
+00:09:20,777 --> 00:09:24,400
+left side, and hug the top.
+
+137
+00:09:24,875 --> 00:09:28,160
+A test that just flips a coin would sit on
+this diagonal.
+
+138
+00:09:28,760 --> 00:09:33,084
+So a curve that bulges toward the top left
+corner means a good model.
+
+139
+00:09:33,684 --> 00:09:38,450
+The area under the curve is called AUC.
+Here it's zero point eight seven five. One
+
+140
+00:09:38,450 --> 00:09:43,217
+is perfect. Zero point five is a coin
+flip.
+
+141
+00:09:43,817 --> 00:09:47,346
+And AUC has a lovely plain meaning. Pick
+one random sick person, and one random
+
+142
+00:09:47,346 --> 00:09:50,876
+healthy person.
+
+143
+00:09:51,351 --> 00:09:54,648
+AUC is the chance the sick one gets the
+higher score.
+
+144
+00:09:55,123 --> 00:09:57,683
+No threshold needed. Just pairs.
+
+145
+00:09:58,158 --> 00:10:01,738
+There are four times six, so twenty four
+pairs. In twenty one of them, the sick
+
+146
+00:10:01,738 --> 00:10:05,318
+person scored higher. Twenty one over
+twenty four is zero point eight seven
+
+147
+00:10:05,318 --> 00:10:08,898
+five.
+
+148
+00:10:09,498 --> 00:10:14,060
+So AUC grades the scores themselves,
+before you've even picked a threshold.
+
+149
+00:10:14,660 --> 00:10:18,404
+To compare two models, compare their AUC.
+The higher one ranks people better,
+
+150
+00:10:18,404 --> 00:10:22,149
+whatever threshold you end up choosing.
+
+151
+00:10:24,049 --> 00:10:27,337
+Let's check all of this in Python, with
+the same ten people.
+
+152
+00:10:27,812 --> 00:10:32,500
+Sick is the truth. Score is what the model
+gave each person. Then we call everyone
+
+153
+00:10:32,500 --> 00:10:37,189
+with a score of zero point five or more
+positive.
+
+154
+00:10:37,789 --> 00:10:40,653
+Confusion matrix first. And here's a
+gotcha. S K learn puts the healthy class
+
+155
+00:10:40,653 --> 00:10:43,517
+first.
+
+156
+00:10:43,992 --> 00:10:46,989
+So the top left is the true negatives,
+four. And the bottom right is the true
+
+157
+00:10:46,989 --> 00:10:49,986
+positives, three.
+
+158
+00:10:50,711 --> 00:10:57,379
+Precision zero point six. Recall zero
+point seven five. F1 zero point six seven.
+
+159
+00:10:57,979 --> 00:11:01,970
+And roc auc score takes the raw scores,
+not the yes or no guesses. Zero point
+
+160
+00:11:01,970 --> 00:11:05,961
+eight seven five, same as by hand.
+
+161
+00:11:06,686 --> 00:11:10,708
+And if you want everything at once,
+classification report prints precision,
+
+162
+00:11:10,708 --> 00:11:14,730
+recall and F1 for each class, in one
+table.
+
+163
+00:11:15,455 --> 00:11:19,003
+Your turn. Move the threshold up to zero
+point seven five. Watch precision go up,
+
+164
+00:11:19,003 --> 00:11:22,551
+and recall go down.
+
+165
+00:11:23,151 --> 00:11:26,076
+Then try zero point three. Recall hits
+one, and precision drops to zero point
+
+166
+00:11:26,076 --> 00:11:29,001
+five.
+
+167
+00:11:32,551 --> 00:11:33,441
+Quick recap.
+
+168
+00:11:33,916 --> 00:11:38,337
+One. The confusion matrix sorts results
+into true and false positives and
+
+169
+00:11:38,337 --> 00:11:42,758
+negatives. Accuracy lies when one class is
+rare.
+
+170
+00:11:43,233 --> 00:11:47,486
+Two. Recall is the share of real cases you
+caught. Precision is the share of your
+
+171
+00:11:47,486 --> 00:11:51,739
+alarms that were real. F1 balances them.
+
+172
+00:11:52,214 --> 00:11:55,681
+Three. ROC sweeps the threshold. AUC is
+the chance a real case scores higher than
+
+173
+00:11:55,681 --> 00:11:59,148
+a non case.
+
+174
+00:12:00,498 --> 00:12:03,472
+Your task. Pick a yes or no test from your
+own life, like a smoke alarm or a spam
+
+175
+00:12:03,472 --> 00:12:06,445
+filter.
+
+176
+00:12:06,920 --> 00:12:11,609
+Decide which mistake is worse, and whether
+it should chase precision or recall.
+
+177
+00:12:12,959 --> 00:12:17,082
+Next episode: distance, and the K-nearest
+neighbours algorithm.
+
+178
+00:12:17,682 --> 00:12:18,521
+See you soon.
