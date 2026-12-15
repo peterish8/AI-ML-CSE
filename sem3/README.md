@@ -16,7 +16,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 9 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 10 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 7 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
@@ -41,7 +41,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | 12:04 | [Watch](Data-Science/ep07-distance-and-k-nearest-neighbours.mp4) | [srt](Data-Science/subtitles/ep07-distance-and-k-nearest-neighbours.srt) |
 | 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | 12:09 | [Watch](Data-Science/ep08-decision-trees-and-regression-trees.mp4) | [srt](Data-Science/subtitles/ep08-decision-trees-and-regression-trees.srt) |
 | 9 | Support vector machines: margins and the kernel trick | 12:18 | [Watch](Data-Science/ep09-support-vector-machines.mp4) | [srt](Data-Science/subtitles/ep09-support-vector-machines.srt) |
-| 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | ~12 min | coming soon |  |
+| 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | 12:49 | [Watch](Data-Science/ep10-naive-bayes.mp4) | [srt](Data-Science/subtitles/ep10-naive-bayes.srt) |
 | 11 | Bagging and random forests: the wisdom of crowds | ~13 min | coming soon |  |
 | 12 | Boosting: AdaBoost and gradient boosting | ~15 min | coming soon |  |
 | 13 | XGBoost and LightGBM: boosting for real-world data | ~12 min | coming soon |  |

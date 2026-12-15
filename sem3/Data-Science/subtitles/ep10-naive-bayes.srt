@@ -1,0 +1,826 @@
+1
+00:00:00,600 --> 00:00:05,178
+Open any inbox, and you'll find two kinds
+of email. Lunch at noon, from a friend.
+
+2
+00:00:05,178 --> 00:00:09,755
+And, you have won a free prize, from
+someone you've never met.
+
+3
+00:00:10,355 --> 00:00:14,163
+You can spot the spam in half a second.
+But how would a computer do it?
+
+4
+00:00:14,763 --> 00:00:19,660
+Back in two thousand and two, a programmer
+named Paul Graham wrote an essay called A
+
+5
+00:00:19,660 --> 00:00:24,558
+Plan for Spam. His filter caught nearly
+all of his junk mail.
+
+6
+00:00:25,158 --> 00:00:30,385
+Not a big company. Just one programmer,
+annoyed at his inbox, with a bit of maths.
+
+7
+00:00:30,985 --> 00:00:35,620
+The maths behind it is older than the
+light bulb. It comes from a theorem by
+
+8
+00:00:35,620 --> 00:00:40,255
+Thomas Bayes, an English minister,
+published in seventeen sixty three.
+
+9
+00:00:40,855 --> 00:00:43,845
+Two hundred and forty years later, it was
+cleaning up people's inboxes. Talk about a
+
+10
+00:00:43,845 --> 00:00:46,835
+late start.
+
+11
+00:00:47,435 --> 00:00:51,174
+And it works with one assumption that is
+plainly wrong. That's why it's called
+
+12
+00:00:51,174 --> 00:00:54,913
+Naive Bayes. Let's see how wrong can still
+work.
+
+13
+00:00:56,413 --> 00:01:01,324
+Last time, in episode 9, you found the
+maximum margin, met the support vectors,
+
+14
+00:01:01,324 --> 00:01:06,236
+and separated curved data with polynomial
+and RBF kernels.
+
+15
+00:01:06,836 --> 00:01:09,647
+Today, we build a spam filter with Bayes'
+theorem.
+
+16
+00:01:10,747 --> 00:01:14,695
+By the end, you'll understand Bayes'
+theorem without the scary formula, and why
+
+17
+00:01:14,695 --> 00:01:18,643
+Naive Bayes just multiplies word
+probabilities.
+
+18
+00:01:19,118 --> 00:01:22,574
+Then you'll build a spam filter by hand,
+and learn when to use the Multinomial,
+
+19
+00:01:22,574 --> 00:01:26,029
+Bernoulli and Gaussian versions.
+
+20
+00:01:29,579 --> 00:01:33,126
+Meet Zoya. She has a hundred old emails,
+and she's already sorted them. Thirty are
+
+21
+00:01:33,126 --> 00:01:36,673
+spam. Seventy are normal.
+
+22
+00:01:37,148 --> 00:01:42,056
+So before reading a single word, the
+chance a new email is spam is thirty out
+
+23
+00:01:42,056 --> 00:01:46,963
+of a hundred. That's called the prior.
+Your belief before any evidence.
+
+24
+00:01:47,563 --> 00:01:51,294
+Think of it as your gut feeling. If
+someone asks whether an email is spam, and
+
+25
+00:01:51,294 --> 00:01:55,024
+you can't see it, you'd say probably not.
+
+26
+00:01:55,624 --> 00:02:00,192
+Now some evidence. A new email arrives,
+and it has the word free in it.
+
+27
+00:02:00,667 --> 00:02:04,784
+Zoya checks her old emails. Free shows up
+in twenty of the thirty spam emails. And
+
+28
+00:02:04,784 --> 00:02:08,900
+in seven of the seventy normal ones.
+
+29
+00:02:09,500 --> 00:02:12,902
+The normal ones are mostly free lunch
+offers from colleagues. Which, to be fair,
+
+30
+00:02:12,902 --> 00:02:16,303
+is the best kind of email.
+
+31
+00:02:16,903 --> 00:02:21,671
+So look only at emails that say free.
+There are twenty seven of them, and twenty
+
+32
+00:02:21,671 --> 00:02:26,439
+are spam. Twenty out of twenty seven.
+About seventy four percent.
+
+33
+00:02:27,039 --> 00:02:31,394
+One word moved our guess from thirty
+percent to seventy four. That's all Bayes'
+
+34
+00:02:31,394 --> 00:02:35,749
+theorem is. Updating a belief when new
+evidence arrives.
+
+35
+00:02:36,349 --> 00:02:40,256
+Doctors do this. Detectives do this. You
+do it at two in the morning, when you hear
+
+36
+00:02:40,256 --> 00:02:44,164
+a noise and decide it's probably the cat.
+
+37
+00:02:44,764 --> 00:02:50,097
+Written as a formula, it looks like this.
+The chance of spam given the word, equals
+
+38
+00:02:50,322 --> 00:02:53,272
+the chance of the word given spam, times
+the chance of spam, divided by the chance
+
+39
+00:02:53,272 --> 00:02:56,223
+of the word.
+
+40
+00:02:56,823 --> 00:03:01,988
+Don't panic at the symbols. The top part
+is just spam emails that say free. The
+
+41
+00:03:01,988 --> 00:03:07,154
+bottom is all emails that say free. Same
+twenty out of twenty seven.
+
+42
+00:03:07,754 --> 00:03:11,625
+The straight bar is read as given. So P of
+spam given free means: we know it says
+
+43
+00:03:11,625 --> 00:03:15,496
+free, so now how likely is spam?
+
+44
+00:03:16,096 --> 00:03:19,986
+The pieces have names. P of spam is the
+prior. P of free given spam is the
+
+45
+00:03:19,986 --> 00:03:23,875
+likelihood. And the answer on the left is
+the posterior. Your belief after the
+
+46
+00:03:23,875 --> 00:03:27,765
+evidence.
+
+47
+00:03:31,065 --> 00:03:34,264
+One word is easy. But real emails have
+lots of words. Say the new email says:
+
+48
+00:03:34,264 --> 00:03:37,462
+free money now.
+
+49
+00:03:37,937 --> 00:03:40,929
+To use Bayes properly, we'd need old
+emails that contain free, money and now,
+
+50
+00:03:40,929 --> 00:03:43,921
+all together.
+
+51
+00:03:44,521 --> 00:03:48,265
+Zoya has maybe two of those. With ten
+words, she'd need millions of emails to
+
+52
+00:03:48,265 --> 00:03:52,009
+see every combination even once.
+
+53
+00:03:52,609 --> 00:03:56,729
+So Naive Bayes takes a shortcut. It
+assumes each word shows up on its own,
+
+54
+00:03:56,729 --> 00:04:00,849
+once you know whether the email is spam or
+not.
+
+55
+00:04:01,449 --> 00:04:04,882
+Naive here doesn't mean stupid. It means
+simple. Like believing every word walks
+
+56
+00:04:04,882 --> 00:04:08,316
+into the email on its own.
+
+57
+00:04:08,916 --> 00:04:13,916
+Then the hard question breaks into easy
+pieces. Chance of free given spam, times
+
+58
+00:04:13,916 --> 00:04:18,916
+chance of money given spam, times chance
+of now given spam.
+
+59
+00:04:19,516 --> 00:04:23,617
+Is that assumption true? Not at all. If an
+email says free, it's much more likely to
+
+60
+00:04:23,617 --> 00:04:27,718
+also say money. Words come in gangs.
+
+61
+00:04:28,318 --> 00:04:32,124
+It's like assuming someone who orders a
+pizza is no more likely to order a cola.
+
+62
+00:04:32,124 --> 00:04:35,931
+Wrong. But a useful kind of wrong.
+
+63
+00:04:36,531 --> 00:04:39,768
+Here's why it still works. We don't need
+the exact probability. We only need to
+
+64
+00:04:39,768 --> 00:04:43,006
+know which class scores higher.
+
+65
+00:04:43,606 --> 00:04:47,751
+And the bottom of the formula, the chance
+of the words, is the same for spam and for
+
+66
+00:04:47,751 --> 00:04:51,896
+normal. So we can drop it, and just
+compare the tops.
+
+67
+00:04:52,496 --> 00:04:57,112
+Score for spam: the prior for spam, times
+each word's chance in spam. Score for
+
+68
+00:04:57,112 --> 00:05:01,729
+normal: the same, with normal. The bigger
+score wins.
+
+69
+00:05:02,329 --> 00:05:06,210
+A weather app that says seventy percent
+rain, when it's really sixty, is still
+
+70
+00:05:06,210 --> 00:05:10,092
+right about the umbrella. Same idea here.
+
+71
+00:05:13,392 --> 00:05:17,910
+Let's build one by hand. Zoya's training
+set is four tiny emails.
+
+72
+00:05:18,385 --> 00:05:21,508
+Spam: free money. And: free free prize.
+Normal: lunch meeting today. And: free
+
+73
+00:05:21,508 --> 00:05:24,630
+lunch today.
+
+74
+00:05:25,230 --> 00:05:29,439
+Yes, real spam is longer. And has far more
+exclamation marks.
+
+75
+00:05:30,039 --> 00:05:34,730
+Multinomial Naive Bayes counts words. In
+the spam emails, free appears three times,
+
+76
+00:05:34,730 --> 00:05:39,420
+money once, prize once. Five words in
+total.
+
+77
+00:05:40,020 --> 00:05:45,653
+In the normal emails: lunch twice, today
+twice, meeting once, free once. Six words.
+
+78
+00:05:46,253 --> 00:05:49,044
+So the chance of free, given spam, is
+three out of five. Given normal, one out
+
+79
+00:05:49,044 --> 00:05:51,836
+of six.
+
+80
+00:05:52,436 --> 00:05:57,179
+Notice we divide by the total number of
+words in each class, not the number of
+
+81
+00:05:57,179 --> 00:06:01,923
+emails. That's what makes it multinomial.
+It's all about word counts.
+
+82
+00:06:02,523 --> 00:06:07,786
+But wait. What's the chance of prize in a
+normal email? Zero out of six. Zero.
+
+83
+00:06:08,386 --> 00:06:13,858
+And one zero ruins everything. Multiply
+anything by zero, and you get zero. One
+
+84
+00:06:13,858 --> 00:06:19,329
+unseen word, and the email can never be
+normal, whatever else it says.
+
+85
+00:06:19,929 --> 00:06:22,842
+The fix is called Laplace smoothing. Add
+one to every word count, so nothing is
+
+86
+00:06:22,842 --> 00:06:25,755
+ever zero.
+
+87
+00:06:26,355 --> 00:06:29,522
+It's like giving every word a free
+participation point.
+
+88
+00:06:30,122 --> 00:06:34,978
+There are six different words, so each
+total grows by six. Free given spam
+
+89
+00:06:34,978 --> 00:06:39,833
+becomes four out of eleven. Free given
+normal becomes two out of twelve.
+
+90
+00:06:40,433 --> 00:06:44,448
+Lunch given normal goes from two out of
+six, to three out of twelve. Every number
+
+91
+00:06:44,448 --> 00:06:48,462
+shifts a little, but nothing is zero any
+more.
+
+92
+00:06:49,062 --> 00:06:52,382
+Now a new email arrives: free lunch. Both
+classes had two emails, so both priors are
+
+93
+00:06:52,382 --> 00:06:55,703
+one half.
+
+94
+00:06:56,178 --> 00:07:00,360
+Spam score: one half, times four elevenths
+for free, times one eleventh for lunch.
+
+95
+00:07:00,360 --> 00:07:04,542
+About zero point zero one seven.
+
+96
+00:07:05,142 --> 00:07:09,184
+Normal score: one half, times two twelfths
+for free, times three twelfths for lunch.
+
+97
+00:07:09,184 --> 00:07:13,227
+About zero point zero two one.
+
+98
+00:07:13,827 --> 00:07:17,462
+Normal wins. Free looked spammy, but lunch
+pulled it back. Which is good news for
+
+99
+00:07:17,462 --> 00:07:21,098
+whoever's bringing the samosas.
+
+100
+00:07:21,698 --> 00:07:26,675
+Try one more: free money. Spam scores zero
+point zero three three. Normal, zero point
+
+101
+00:07:26,675 --> 00:07:31,652
+zero zero seven. Spam wins, by a mile.
+
+102
+00:07:32,252 --> 00:07:36,555
+One practical note. Multiply hundreds of
+tiny numbers, and a computer rounds them
+
+103
+00:07:36,555 --> 00:07:40,859
+down to zero. So real code adds up
+logarithms instead. Same winner, no
+
+104
+00:07:40,859 --> 00:07:45,162
+vanishing numbers.
+
+105
+00:07:48,462 --> 00:07:51,528
+Multinomial cares about how many times a
+word appears. Free free free counts as
+
+106
+00:07:51,528 --> 00:07:54,594
+three frees.
+
+107
+00:07:55,069 --> 00:07:59,092
+Bernoulli Naive Bayes only asks yes or no.
+Is the word in the email, or not? Three
+
+108
+00:07:59,092 --> 00:08:03,115
+frees count the same as one.
+
+109
+00:08:03,715 --> 00:08:06,552
+Every word in the vocabulary becomes a
+switch. On if it's in the email, off if it
+
+110
+00:08:06,552 --> 00:08:09,390
+isn't.
+
+111
+00:08:09,990 --> 00:08:12,800
+So every email becomes a row of six
+switches, one for each word Zoya has ever
+
+112
+00:08:12,800 --> 00:08:15,611
+seen.
+
+113
+00:08:16,211 --> 00:08:18,589
+And here's the interesting part. Bernoulli
+also learns from the words that are
+
+114
+00:08:18,589 --> 00:08:20,967
+missing.
+
+115
+00:08:21,567 --> 00:08:24,228
+Take free lunch again. Money and prize are
+missing, and that looks a bit less like
+
+116
+00:08:24,228 --> 00:08:26,890
+spam.
+
+117
+00:08:27,490 --> 00:08:31,756
+But meeting and today are missing too, and
+that looks a bit less like normal.
+
+118
+00:08:32,356 --> 00:08:36,024
+On Zoya's tiny data, those pushes cancel
+out exactly. Bernoulli calls it fifty
+
+119
+00:08:36,024 --> 00:08:39,691
+fifty. A perfect tie.
+
+120
+00:08:40,291 --> 00:08:44,640
+Even the maths can't decide whether a free
+lunch is a trap. Relatable.
+
+121
+00:08:45,240 --> 00:08:49,780
+Use Bernoulli when presence matters more
+than count. Short texts, like tweets and
+
+122
+00:08:49,780 --> 00:08:54,319
+text messages. Or features that are
+already yes or no.
+
+123
+00:08:57,619 --> 00:09:01,070
+Words are counts. But what if your
+features are measurements, like heights,
+
+124
+00:09:01,070 --> 00:09:04,520
+prices, or the number of links in an
+email?
+
+125
+00:09:04,995 --> 00:09:10,190
+Gaussian Naive Bayes assumes each feature,
+within each class, follows a bell curve.
+
+126
+00:09:10,790 --> 00:09:15,152
+Zoya counts links per email. Normal emails
+have about one link, give or take one.
+
+127
+00:09:15,152 --> 00:09:19,513
+Spam has about six, give or take two.
+
+128
+00:09:20,113 --> 00:09:25,191
+Not many work emails need six links.
+Unless it's from HR, and then it's twelve.
+
+129
+00:09:25,791 --> 00:09:29,644
+So each class gets its own bell. Normal is
+a tall, narrow bell around one. Spam is a
+
+130
+00:09:29,644 --> 00:09:33,497
+wider bell around six.
+
+131
+00:09:34,097 --> 00:09:38,378
+A new email has four links. Look at how
+high each bell is, at four.
+
+132
+00:09:38,853 --> 00:09:42,490
+The spam bell is up at about zero point
+one two. The normal bell is down near zero
+
+133
+00:09:42,490 --> 00:09:46,128
+point zero zero four.
+
+134
+00:09:46,728 --> 00:09:51,598
+That height plays the same role the word
+probability did. Multiply it by the prior
+
+135
+00:09:51,598 --> 00:09:56,469
+and the other features, and the bigger
+score wins. Here, spam.
+
+136
+00:09:57,069 --> 00:09:59,740
+Four links in a work email? Possible. But
+your colleague had better have a good
+
+137
+00:09:59,740 --> 00:10:02,411
+reason.
+
+138
+00:10:03,011 --> 00:10:06,464
+So how do you pick? Word counts:
+Multinomial. Yes or no features:
+
+139
+00:10:06,464 --> 00:10:09,916
+Bernoulli. Real numbers: Gaussian.
+
+140
+00:10:10,516 --> 00:10:15,251
+In S K learn, they're called Multinomial N
+B, Bernoulli N B and Gaussian N B. Same
+
+141
+00:10:15,251 --> 00:10:19,986
+idea, three different ways to measure the
+likelihood.
+
+142
+00:10:20,586 --> 00:10:24,746
+All three are blazing fast, and they work
+even with very little data. That makes
+
+143
+00:10:24,746 --> 00:10:28,907
+them a great first model, especially for
+text.
+
+144
+00:10:29,507 --> 00:10:33,364
+Paul Graham's filter from the start of
+this video was a close cousin of this
+
+145
+00:10:33,364 --> 00:10:37,221
+idea, built on word counts from his own
+inbox.
+
+146
+00:10:37,821 --> 00:10:42,821
+The catch: because of the naive
+assumption, the probabilities they give
+
+147
+00:10:42,821 --> 00:10:47,821
+are often too confident. Trust which class
+wins, more than the exact percentage.
+
+148
+00:10:49,721 --> 00:10:53,462
+Let's try it. These are Zoya's four
+emails, with their labels.
+
+149
+00:10:53,937 --> 00:10:56,932
+Count vectorizer turns each email into
+word counts. Then Multinomial N B learns
+
+150
+00:10:56,932 --> 00:10:59,927
+from them.
+
+151
+00:11:00,527 --> 00:11:03,728
+Fit is where it counts the words and adds
+the plus ones. That's the whole training.
+
+152
+00:11:03,728 --> 00:11:06,928
+No loops, no waiting.
+
+153
+00:11:07,528 --> 00:11:10,977
+Now ask about two new emails: free lunch,
+and free money.
+
+154
+00:11:11,452 --> 00:11:15,164
+Transform, not fit transform. We reuse the
+same vocabulary, so the columns line up
+
+155
+00:11:15,164 --> 00:11:18,875
+with the training data.
+
+156
+00:11:19,475 --> 00:11:22,225
+Predict says normal for the first, spam
+for the second. Same as our hand
+
+157
+00:11:22,225 --> 00:11:24,975
+calculation.
+
+158
+00:11:25,575 --> 00:11:28,447
+And a word it has never seen, like pizza,
+is simply ignored. It can't count what it
+
+159
+00:11:28,447 --> 00:11:31,319
+doesn't know.
+
+160
+00:11:31,919 --> 00:11:36,250
+Predict proba turns the scores into
+percentages. Free lunch: fifty six percent
+
+161
+00:11:36,250 --> 00:11:40,580
+normal. Free money: eighty three percent
+spam.
+
+162
+00:11:41,180 --> 00:11:46,244
+Those are exactly our hand scores, just
+rescaled so each pair adds up to one.
+
+163
+00:11:46,844 --> 00:11:51,272
+Your turn. Swap in Bernoulli N B, and
+check that free lunch becomes a tie. Then
+
+164
+00:11:51,272 --> 00:11:55,699
+add a few emails of your own, and see what
+flips.
+
+165
+00:11:59,249 --> 00:12:00,139
+Quick recap.
+
+166
+00:12:00,614 --> 00:12:04,160
+One. Bayes' theorem updates a belief with
+evidence. The prior, times the likelihood,
+
+167
+00:12:04,160 --> 00:12:07,705
+gives you the posterior.
+
+168
+00:12:08,180 --> 00:12:13,817
+Two. Naive Bayes assumes words are
+independent given the class, so it just
+
+169
+00:12:13,817 --> 00:12:19,454
+multiplies each word's probability. Add
+one to every count, so no zero ruins it.
+
+170
+00:12:19,929 --> 00:12:25,263
+Three. Multinomial for counts, Bernoulli
+for yes or no, Gaussian for numbers.
+
+171
+00:12:26,613 --> 00:12:32,040
+Your task. Take five spam and five normal
+subject lines from your own inbox.
+
+172
+00:12:32,515 --> 00:12:35,648
+Count the words by hand, and score one new
+subject line. Then check your answer with
+
+173
+00:12:35,648 --> 00:12:38,780
+S K learn.
+
+174
+00:12:40,130 --> 00:12:44,751
+Next episode: bagging and random forests:
+many trees voting together.
+
+175
+00:12:45,351 --> 00:12:46,189
+See you soon.
