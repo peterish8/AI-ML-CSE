@@ -1,0 +1,825 @@
+1
+00:00:00,600 --> 00:00:03,347
+Here's how most of us revise for an exam.
+First, you go through the whole question
+
+2
+00:00:03,347 --> 00:00:06,093
+bank.
+
+3
+00:00:06,568 --> 00:00:09,404
+Second time round, you skip the ones you
+already know, and only practise the ones
+
+4
+00:00:09,404 --> 00:00:12,239
+you got wrong.
+
+5
+00:00:12,839 --> 00:00:17,638
+It's not glamorous, but it works. You stop
+wasting time on what you already know.
+
+6
+00:00:18,238 --> 00:00:21,342
+Third time, only the ones you still get
+wrong. By the end, all your effort is on
+
+7
+00:00:21,342 --> 00:00:24,447
+the hard questions.
+
+8
+00:00:25,047 --> 00:00:29,135
+And somehow it's always the same three
+questions about integration.
+
+9
+00:00:29,735 --> 00:00:33,760
+Last time, random forests were a crowd,
+all guessing at once. Today's idea is more
+
+10
+00:00:33,760 --> 00:00:37,785
+like that revision plan. A relay. Each
+model focuses on what the last one got
+
+11
+00:00:37,785 --> 00:00:41,810
+wrong.
+
+12
+00:00:42,410 --> 00:00:45,684
+It's called boosting. And it's behind some
+of the most accurate models people use on
+
+13
+00:00:45,684 --> 00:00:48,958
+tables of data today.
+
+14
+00:00:50,458 --> 00:00:55,010
+Last time, in episode 11, you built
+bootstrap samples, bagged trees, and grew
+
+15
+00:00:55,010 --> 00:00:59,562
+a random forest with OOB error and feature
+importance.
+
+16
+00:01:00,162 --> 00:01:04,173
+Today, we chain models so each fixes the
+last one's mistakes.
+
+17
+00:01:05,273 --> 00:01:08,904
+By the end, you'll run AdaBoost by hand on
+ten points, and see how three weak models
+
+18
+00:01:08,904 --> 00:01:12,534
+vote their way to a perfect score.
+
+19
+00:01:13,009 --> 00:01:16,092
+Then you'll see gradient boosting fix its
+own leftovers, and learn the three
+
+20
+00:01:16,092 --> 00:01:19,176
+settings that matter most.
+
+21
+00:01:22,726 --> 00:01:25,142
+Boosting starts with weak learners. Models
+that are only a little better than
+
+22
+00:01:25,142 --> 00:01:27,557
+guessing.
+
+23
+00:01:28,032 --> 00:01:30,804
+The classic weak learner is a decision
+stump. A decision tree with exactly one
+
+24
+00:01:30,804 --> 00:01:33,575
+question.
+
+25
+00:01:34,175 --> 00:01:36,863
+It's called a stump because it's what's
+left of a tree when you chop off
+
+26
+00:01:36,863 --> 00:01:39,551
+everything but the bottom.
+
+27
+00:01:40,151 --> 00:01:45,505
+Is the hours of study more than four? Yes,
+pass. No, fail. That's the whole model.
+
+28
+00:01:46,105 --> 00:01:50,962
+It's the friend who answers every question
+with: well, it depends on one thing.
+
+29
+00:01:51,562 --> 00:01:54,546
+On our two moons dataset from earlier
+episodes, one stump gets about seventy
+
+30
+00:01:54,546 --> 00:01:57,530
+five percent right.
+
+31
+00:01:58,130 --> 00:02:02,944
+A coin flip gets fifty. So the stump is
+better than nothing, but not by much.
+
+32
+00:02:03,544 --> 00:02:07,236
+Here's why one question isn't enough. The
+two moons curve around each other, and a
+
+33
+00:02:07,236 --> 00:02:10,928
+stump can only draw one straight line.
+
+34
+00:02:11,528 --> 00:02:14,923
+The surprising thing about boosting is
+this. Chain enough weak learners the right
+
+35
+00:02:14,923 --> 00:02:18,317
+way, and you get a strong one. The same
+stumps, boosted, get about eighty eight
+
+36
+00:02:18,317 --> 00:02:21,712
+percent.
+
+37
+00:02:22,312 --> 00:02:27,613
+Same stumps. No new magic ingredient. Just
+a smarter way of putting them together.
+
+38
+00:02:28,213 --> 00:02:31,743
+The question is: what's the right way to
+chain them? There are two famous answers.
+
+39
+00:02:31,743 --> 00:02:35,274
+AdaBoost, and gradient boosting.
+
+40
+00:02:38,574 --> 00:02:43,362
+Let's do AdaBoost by hand. Here are ten
+points on a line, numbered one to ten.
+
+41
+00:02:43,837 --> 00:02:48,726
+Green points are plus. Red points are
+minus. Plus, plus, plus. Minus, minus,
+
+42
+00:02:48,726 --> 00:02:53,615
+minus. Plus, plus, plus. And one minus at
+the end.
+
+43
+00:02:54,215 --> 00:02:57,570
+No single cut can separate these. But a
+stump can only make one cut. Let's see
+
+44
+00:02:57,570 --> 00:03:00,926
+what three of them can do.
+
+45
+00:03:01,526 --> 00:03:05,392
+Why not just use a deeper tree? You could.
+But today we want to see how far small,
+
+46
+00:03:05,392 --> 00:03:09,258
+simple models get when they work as a
+team.
+
+47
+00:03:09,858 --> 00:03:13,194
+To start, every point gets the same
+weight. One out of ten. Think of the
+
+48
+00:03:13,194 --> 00:03:16,531
+weight as how much the point shouts.
+
+49
+00:03:17,131 --> 00:03:22,791
+Round one. The best stump cuts after point
+three. Left side, plus. Right side, minus.
+
+50
+00:03:23,391 --> 00:03:26,924
+It gets seven right. It gets points seven,
+eight and nine wrong. That's an error of
+
+51
+00:03:26,924 --> 00:03:30,457
+three out of ten. Point three.
+
+52
+00:03:31,057 --> 00:03:34,802
+Now the key step. AdaBoost makes the
+mistakes louder. Points seven, eight and
+
+53
+00:03:34,802 --> 00:03:38,547
+nine grow. Everything else shrinks.
+
+54
+00:03:39,147 --> 00:03:43,502
+The new weights: about point one seven for
+each mistake, and point zero seven for the
+
+55
+00:03:43,502 --> 00:03:47,858
+rest. The mistakes now carry half of all
+the weight.
+
+56
+00:03:48,458 --> 00:03:50,680
+The three of them went from sitting
+quietly at the back, to holding the
+
+57
+00:03:50,680 --> 00:03:52,902
+microphone.
+
+58
+00:03:53,502 --> 00:03:57,128
+Round two. The next stump has to care
+about those big points. It cuts after
+
+59
+00:03:57,128 --> 00:04:00,755
+nine. Left, plus. Right, minus.
+
+60
+00:04:01,355 --> 00:04:05,776
+Now seven, eight and nine are right. But
+four, five and six are wrong. Their weight
+
+61
+00:04:05,776 --> 00:04:10,196
+was small, so the weighted error is only
+point two one.
+
+62
+00:04:10,796 --> 00:04:14,586
+Notice something. Stump two didn't fix
+everything. It fixed what stump one got
+
+63
+00:04:14,586 --> 00:04:18,377
+wrong, and broke something smaller
+instead.
+
+64
+00:04:18,977 --> 00:04:21,875
+So four, five and six grow, and the rest
+shrink.
+
+65
+00:04:22,475 --> 00:04:25,298
+Round three. This stump cuts after six,
+the other way round. Left, minus. Right,
+
+66
+00:04:25,298 --> 00:04:28,122
+plus.
+
+67
+00:04:28,722 --> 00:04:32,491
+It gets one, two, three and ten wrong. But
+those had shrunk to small weights, so the
+
+68
+00:04:32,491 --> 00:04:36,260
+weighted error is just point one eight.
+
+69
+00:04:36,860 --> 00:04:40,024
+Every round, the new stump was pushed
+towards the points the team so far was
+
+70
+00:04:40,024 --> 00:04:43,189
+getting wrong. That's the relay.
+
+71
+00:04:46,489 --> 00:04:48,806
+Three stumps, and each one gets some
+points wrong. So how do they decide
+
+72
+00:04:48,806 --> 00:04:51,123
+together?
+
+73
+00:04:51,598 --> 00:04:54,455
+They vote. But not equally. Each stump
+gets a say, called alpha, that depends on
+
+74
+00:04:54,455 --> 00:04:57,312
+its error.
+
+75
+00:04:57,912 --> 00:05:01,735
+Alpha is half of the log of: one minus the
+error, over the error. You don't need to
+
+76
+00:05:01,735 --> 00:05:05,558
+memorise it. Just look at what it does.
+
+77
+00:05:06,158 --> 00:05:09,980
+An error of point five, a coin flip, gives
+an alpha of zero. No say at all. The lower
+
+78
+00:05:09,980 --> 00:05:13,802
+the error, the louder the vote.
+
+79
+00:05:14,402 --> 00:05:17,046
+It's a meeting where people who are
+usually right get to talk longer. Rare in
+
+80
+00:05:17,046 --> 00:05:19,689
+real life.
+
+81
+00:05:20,289 --> 00:05:25,861
+Our three stumps get alphas of point four
+two, point six five, and point seven five.
+
+82
+00:05:26,461 --> 00:05:30,940
+The last stump gets the loudest vote,
+because its weighted error was the lowest.
+
+83
+00:05:31,540 --> 00:05:37,110
+Now take points one to three. Stump one
+says plus, worth point four two. Stump two
+
+84
+00:05:37,110 --> 00:05:42,680
+says plus, point six five. Stump three
+says minus, point seven five.
+
+85
+00:05:43,280 --> 00:05:48,253
+Add them up. Plus point three two.
+Positive, so the answer is plus. Correct.
+
+86
+00:05:48,853 --> 00:05:53,120
+Points four to six come out at minus point
+five two. Seven to nine, plus point nine
+
+87
+00:05:53,120 --> 00:05:57,388
+eight. And point ten, minus point three
+two.
+
+88
+00:05:57,988 --> 00:06:00,869
+All ten right. Three stumps that each got
+at least three points wrong, together get
+
+89
+00:06:00,869 --> 00:06:03,749
+a perfect score.
+
+90
+00:06:04,349 --> 00:06:07,704
+Stop after two stumps, and points four to
+six would still be wrong. The third stump
+
+91
+00:06:07,704 --> 00:06:11,060
+is what finishes the job.
+
+92
+00:06:11,660 --> 00:06:15,970
+That's AdaBoost. Reweight the points each
+round, so each new stump focuses on the
+
+93
+00:06:15,970 --> 00:06:20,280
+hard ones. Then combine them with a
+weighted vote.
+
+94
+00:06:23,580 --> 00:06:27,640
+Gradient boosting has the same spirit, but
+a different trick. Instead of reweighting
+
+95
+00:06:27,640 --> 00:06:31,701
+points, each new tree learns from the
+leftovers.
+
+96
+00:06:32,176 --> 00:06:37,232
+Let's predict numbers this time. Six
+students. Hours studied, one to six. Marks
+
+97
+00:06:37,232 --> 00:06:42,287
+out of fifteen: three, four, eight, nine,
+thirteen, fourteen.
+
+98
+00:06:42,887 --> 00:06:45,941
+Step zero is the laziest guess possible.
+Predict the average for everyone. Eight
+
+99
+00:06:45,941 --> 00:06:48,994
+point five.
+
+100
+00:06:49,594 --> 00:06:54,116
+Now look at the leftovers. Actual minus
+predicted. These are called residuals.
+
+101
+00:06:54,116 --> 00:06:58,639
+Minus five point five, minus four point
+five, minus point five, and so on, up to
+
+102
+00:06:58,639 --> 00:07:03,161
+plus five point five.
+
+103
+00:07:03,761 --> 00:07:06,494
+A negative residual means we guessed too
+high. A positive one means we guessed too
+
+104
+00:07:06,494 --> 00:07:09,227
+low.
+
+105
+00:07:09,827 --> 00:07:14,894
+Here's the trick. Train a small tree, not
+on the marks, but on the residuals. It
+
+106
+00:07:14,894 --> 00:07:19,962
+learns: under two hours, minus five.
+Otherwise, plus two point five.
+
+107
+00:07:20,562 --> 00:07:25,504
+Add what that tree says to our prediction.
+Well, add half of it. We'll see why soon.
+
+108
+00:07:26,104 --> 00:07:29,320
+Now the predictions are six for the first
+two students, and nine point seven five
+
+109
+00:07:29,320 --> 00:07:32,536
+for the rest. Closer.
+
+110
+00:07:33,136 --> 00:07:37,066
+Not perfect. But neither is the student
+who studied for one hour.
+
+111
+00:07:37,666 --> 00:07:42,453
+Compute the new residuals, train a second
+tree on those, and add half of it again.
+
+112
+00:07:43,053 --> 00:07:47,251
+The total squared error drops from one
+hundred and one, to forty five, to under
+
+113
+00:07:47,251 --> 00:07:51,449
+fourteen. Each tree fixes part of what's
+still wrong.
+
+114
+00:07:52,049 --> 00:07:56,104
+Look at what the second tree learned. The
+top two students still needed more, about
+
+115
+00:07:56,104 --> 00:08:00,159
+plus three point seven five. So it pushed
+them up.
+
+116
+00:08:00,759 --> 00:08:06,104
+Why gradient? For squared error, the
+residual is exactly the direction that
+
+117
+00:08:06,104 --> 00:08:11,449
+reduces the error fastest. That direction
+has a maths name: the negative gradient.
+
+118
+00:08:12,049 --> 00:08:16,394
+For other kinds of error, like in
+classification, the leftovers look
+
+119
+00:08:16,394 --> 00:08:20,740
+different, but the idea stays the same.
+Each tree points downhill.
+
+120
+00:08:21,340 --> 00:08:24,747
+So each tree takes one step downhill. Many
+small steps, and the prediction slides
+
+121
+00:08:24,747 --> 00:08:28,154
+towards the right answers.
+
+122
+00:08:31,454 --> 00:08:33,889
+That half we kept adding is called the
+learning rate. It decides how big each
+
+123
+00:08:33,889 --> 00:08:36,324
+step is.
+
+124
+00:08:36,799 --> 00:08:40,378
+A big learning rate trusts each tree
+completely. A small one takes a little,
+
+125
+00:08:40,378 --> 00:08:43,956
+and leaves room for the next tree to
+correct.
+
+126
+00:08:44,556 --> 00:08:48,446
+It's like adding salt while cooking. A
+pinch, taste, another pinch. Dump the
+
+127
+00:08:48,446 --> 00:08:52,337
+whole jar in one go, and there's no fixing
+it.
+
+128
+00:08:52,937 --> 00:08:58,800
+I tried it on some noisy wave shaped data
+with three hundred trees. With a learning
+
+129
+00:08:58,800 --> 00:09:04,664
+rate of one, training score: a perfect one
+point zero. On new data: point six three.
+
+130
+00:09:05,264 --> 00:09:09,341
+The fast learner memorised the noise. The
+slow one learned the wave.
+
+131
+00:09:09,941 --> 00:09:14,582
+With a learning rate of point one:
+training, point nine six. New data, point
+
+132
+00:09:14,582 --> 00:09:19,224
+seven three. Less perfect on paper, better
+in real life.
+
+133
+00:09:19,824 --> 00:09:22,393
+The second setting is the number of trees.
+Smaller steps need more trees to get
+
+134
+00:09:22,393 --> 00:09:24,963
+there.
+
+135
+00:09:25,563 --> 00:09:29,573
+And here's a big difference from random
+forests. In boosting, too many trees can
+
+136
+00:09:29,573 --> 00:09:33,583
+overfit. The later trees start fitting the
+noise.
+
+137
+00:09:34,183 --> 00:09:37,649
+So people use early stopping. Keep adding
+trees while a validation score improves,
+
+138
+00:09:37,649 --> 00:09:41,115
+and stop when it doesn't.
+
+139
+00:09:41,715 --> 00:09:45,884
+The third setting is tree depth. Boosting
+likes shallow trees. Usually three to five
+
+140
+00:09:45,884 --> 00:09:50,054
+levels. Each tree only needs to fix a
+little.
+
+141
+00:09:50,654 --> 00:09:53,378
+A stump is depth one. Depth three lets a
+tree notice a few features working
+
+142
+00:09:53,378 --> 00:09:56,103
+together.
+
+143
+00:09:56,703 --> 00:09:58,907
+Let's put the two families side by side.
+
+144
+00:09:59,382 --> 00:10:04,277
+Bagging trains trees at the same time,
+independently. Boosting trains them one
+
+145
+00:10:04,277 --> 00:10:09,173
+after another. Bagging cuts variance.
+Boosting mainly cuts bias.
+
+146
+00:10:09,773 --> 00:10:14,012
+Bagging uses deep trees. Boosting uses
+shallow ones. And forests rarely need
+
+147
+00:10:14,012 --> 00:10:18,252
+tuning, while boosting rewards careful
+tuning.
+
+148
+00:10:18,852 --> 00:10:23,168
+In practice: want a strong model quickly,
+with almost no tuning? Start with a random
+
+149
+00:10:23,168 --> 00:10:27,484
+forest. Want the last few percent? Try
+boosting.
+
+150
+00:10:29,384 --> 00:10:32,273
+Let's try it. Make the two moons dataset,
+with a thousand points and some noise, and
+
+151
+00:10:32,273 --> 00:10:35,162
+split it.
+
+152
+00:10:35,637 --> 00:10:38,746
+First, a single stump. Max depth equals
+one.
+
+153
+00:10:39,346 --> 00:10:43,408
+Then AdaBoost with two hundred stumps. By
+default, S K learn's AdaBoost uses exactly
+
+154
+00:10:43,408 --> 00:10:47,471
+that: depth one trees.
+
+155
+00:10:48,071 --> 00:10:52,242
+Both AdaBoost and gradient boosting live
+in S K learn dot ensemble, right next to
+
+156
+00:10:52,242 --> 00:10:56,412
+last episode's random forest.
+
+157
+00:10:57,012 --> 00:11:01,520
+Then gradient boosting with two hundred
+trees and a learning rate of point one.
+
+158
+00:11:02,120 --> 00:11:05,319
+Same data, same split, three models. A
+fair race.
+
+159
+00:11:05,919 --> 00:11:09,226
+The stump scores point seven five.
+AdaBoost, point eight eight. Gradient
+
+160
+00:11:09,226 --> 00:11:12,533
+boosting, point eight nine.
+
+161
+00:11:13,133 --> 00:11:16,051
+The weak learner wasn't so weak once it
+had a team.
+
+162
+00:11:16,651 --> 00:11:19,966
+Your turn. Change the learning rate to
+one, and then to point zero one. Watch
+
+163
+00:11:19,966 --> 00:11:23,281
+what happens to the score.
+
+164
+00:11:23,881 --> 00:11:28,361
+And print the training score next to the
+test score. Watch how big the gap gets.
+
+165
+00:11:31,911 --> 00:11:32,802
+Quick recap.
+
+166
+00:11:33,277 --> 00:11:36,211
+One. Boosting chains weak learners, like
+stumps, so each one fixes what the last
+
+167
+00:11:36,211 --> 00:11:39,145
+got wrong.
+
+168
+00:11:39,620 --> 00:11:44,944
+Two. AdaBoost makes misclassified points
+heavier each round, and combines stumps
+
+169
+00:11:44,944 --> 00:11:50,268
+with a weighted vote. Gradient boosting
+trains each tree on the residuals.
+
+170
+00:11:50,743 --> 00:11:55,829
+Three. Use a small learning rate with more
+trees, shallow trees, and early stopping.
+
+171
+00:11:57,179 --> 00:12:00,314
+Your task. Redo the AdaBoost example by
+hand, but flip the label of point ten to
+
+172
+00:12:00,314 --> 00:12:03,450
+plus.
+
+173
+00:12:03,925 --> 00:12:07,556
+Find the first stump and its error. Then
+check how the weights change.
+
+174
+00:12:08,906 --> 00:12:15,748
+Next episode: XGBoost and LightGBM: the
+boosting libraries that win competitions.
+
+175
+00:12:16,348 --> 00:12:17,187
+See you soon.

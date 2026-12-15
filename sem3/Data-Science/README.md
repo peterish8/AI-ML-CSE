@@ -19,7 +19,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 9 | Support vector machines: margins and the kernel trick | 12:18 | [Watch](ep09-support-vector-machines.mp4) | [srt](subtitles/ep09-support-vector-machines.srt) |
 | 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | 12:49 | [Watch](ep10-naive-bayes.mp4) | [srt](subtitles/ep10-naive-bayes.srt) |
 | 11 | Bagging and random forests: the wisdom of crowds | 12:18 | [Watch](ep11-bagging-and-random-forests.mp4) | [srt](subtitles/ep11-bagging-and-random-forests.srt) |
-| 12 | Boosting: AdaBoost and gradient boosting | ~15 min | coming soon |  |
+| 12 | Boosting: AdaBoost and gradient boosting | 12:20 | [Watch](ep12-boosting.mp4) | [srt](subtitles/ep12-boosting.srt) |
 | 13 | XGBoost and LightGBM: boosting for real-world data | ~12 min | coming soon |  |
 | 14 | Voting, stacking and blending: combining different models | ~12 min | coming soon |  |
 | 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
