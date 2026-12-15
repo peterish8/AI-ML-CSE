@@ -1,0 +1,816 @@
+1
+00:00:00,600 --> 00:00:04,189
+There's a website called Akinator. You
+think of any famous person, and a cartoon
+
+2
+00:00:04,189 --> 00:00:07,778
+genie starts asking you questions.
+
+3
+00:00:08,253 --> 00:00:12,976
+Is your person real? Yes. Are they an
+actor? No. Do they play cricket? Yes.
+
+4
+00:00:13,576 --> 00:00:16,376
+About twenty questions later, it says
+Virat Kohli, and you sit there feeling
+
+5
+00:00:16,376 --> 00:00:19,175
+slightly robbed.
+
+6
+00:00:19,775 --> 00:00:24,841
+The trick isn't magic. It's the order of
+the questions. A good question cuts the
+
+7
+00:00:24,841 --> 00:00:29,907
+crowd in half. A bad one, like does your
+person have a nose, cuts nobody.
+
+8
+00:00:30,507 --> 00:00:33,522
+A decision tree is a model that learns
+exactly that. Which questions to ask, and
+
+9
+00:00:33,522 --> 00:00:36,538
+in what order.
+
+10
+00:00:38,038 --> 00:00:41,730
+Last time, in episode 7, you measured
+distance three ways and classified points
+
+11
+00:00:41,730 --> 00:00:45,423
+by their K nearest neighbours.
+
+12
+00:00:46,023 --> 00:00:48,892
+Today, we teach a model to play twenty
+questions.
+
+13
+00:00:49,992 --> 00:00:52,872
+By the end, you'll read and build a
+decision tree, and pick its questions with
+
+14
+00:00:52,872 --> 00:00:55,753
+Gini and entropy.
+
+15
+00:00:56,228 --> 00:00:59,247
+Then you'll stop it from overfitting, use
+it to predict numbers, and know when a
+
+16
+00:00:59,247 --> 00:01:02,266
+tree is the wrong tool.
+
+17
+00:01:05,816 --> 00:01:10,138
+Meet Ms. Rao's class. Ten students, and
+two facts about each one: hours studied,
+
+18
+00:01:10,138 --> 00:01:14,459
+and hours slept the night before the exam.
+
+19
+00:01:14,934 --> 00:01:18,488
+Green dots passed. Red crosses failed. We
+want a model that looks at a new student
+
+20
+00:01:18,488 --> 00:01:22,042
+and guesses pass or fail.
+
+21
+00:01:22,642 --> 00:01:25,998
+Here's a tree that does it. First
+question: did you sleep more than five
+
+22
+00:01:25,998 --> 00:01:29,355
+hours? If no, it predicts fail.
+
+23
+00:01:29,830 --> 00:01:33,233
+If yes, it asks a second question: did you
+study more than two hours? No means fail.
+
+24
+00:01:33,233 --> 00:01:36,637
+Yes means pass.
+
+25
+00:01:37,237 --> 00:01:41,772
+That's a decision tree. Each box with a
+question is a node. The top one is the
+
+26
+00:01:41,772 --> 00:01:46,307
+root. The end boxes, where you get an
+answer, are the leaves.
+
+27
+00:01:46,907 --> 00:01:49,464
+Yes, the tree is upside down. Computer
+scientists have clearly never been
+
+28
+00:01:49,464 --> 00:01:52,021
+outside.
+
+29
+00:01:52,746 --> 00:01:57,791
+Now watch the chart. Each question is one
+straight cut. The sleep question slices
+
+30
+00:01:57,791 --> 00:02:02,836
+the chart sideways at five hours, and
+everything below is fail.
+
+31
+00:02:03,311 --> 00:02:07,531
+The study question slices only the top
+part, at two hours. So the chart ends up
+
+32
+00:02:07,531 --> 00:02:11,751
+as boxes, and each box gets one answer.
+
+33
+00:02:12,351 --> 00:02:15,890
+To use the tree, you just follow the
+questions. Priya studied six hours and
+
+34
+00:02:15,890 --> 00:02:19,430
+slept eight. Yes, yes. Pass.
+
+35
+00:02:19,905 --> 00:02:23,984
+Rohan studied eight hours, but slept four.
+The first question already says fail. All
+
+36
+00:02:23,984 --> 00:02:28,062
+that studying, undone by one all nighter.
+
+37
+00:02:28,662 --> 00:02:31,754
+And the best part: you can read it out
+loud, like a set of rules. Try doing that
+
+38
+00:02:31,754 --> 00:02:34,846
+with a neural network.
+
+39
+00:02:35,446 --> 00:02:39,759
+That's why banks use trees for loan
+decisions, and hospitals use them as
+
+40
+00:02:39,759 --> 00:02:44,072
+checklists. Someone always has to explain
+the decision later.
+
+41
+00:02:47,372 --> 00:02:51,022
+But how does the tree know to ask about
+sleep first, and not study? It tries every
+
+42
+00:02:51,022 --> 00:02:54,672
+possible question, and scores each one.
+
+43
+00:02:55,147 --> 00:02:58,813
+The score is about purity. A group is pure
+when everyone in it has the same answer.
+
+44
+00:02:58,813 --> 00:03:02,480
+All pass, or all fail.
+
+45
+00:03:03,080 --> 00:03:06,428
+Pure groups are easy. A leaf full of
+passes just says pass, and it's always
+
+46
+00:03:06,428 --> 00:03:09,776
+right. A mixed group is a guess.
+
+47
+00:03:10,376 --> 00:03:13,695
+The most common way to measure the mess is
+called Gini. One minus the sum of each
+
+48
+00:03:13,695 --> 00:03:17,015
+class's share, squared.
+
+49
+00:03:17,490 --> 00:03:20,636
+Let's do the whole class first. Six
+passed, four failed. So the shares are
+
+50
+00:03:20,636 --> 00:03:23,782
+point six and point four.
+
+51
+00:03:24,257 --> 00:03:27,992
+Squared, that's point three six plus point
+one six, which is point five two. One
+
+52
+00:03:27,992 --> 00:03:31,726
+minus that is point four eight.
+
+53
+00:03:32,326 --> 00:03:36,787
+With two classes, the worst Gini is point
+five, a perfect fifty fifty. Zero means
+
+54
+00:03:36,787 --> 00:03:41,248
+pure. So point four eight is a proper
+mess.
+
+55
+00:03:41,848 --> 00:03:45,941
+Now try the question: studied four hours
+or more? Yes gives six students. Five
+
+56
+00:03:45,941 --> 00:03:50,034
+passed, one failed. Gini point two eight.
+
+57
+00:03:50,509 --> 00:03:55,546
+No gives four students. One passed, three
+failed. Gini point three eight.
+
+58
+00:03:56,021 --> 00:03:59,918
+Weight each side by its size. Six tenths
+of point two eight, plus four tenths of
+
+59
+00:03:59,918 --> 00:04:03,816
+point three eight. About point three two.
+
+60
+00:04:04,416 --> 00:04:08,194
+Now try: slept five hours or more? Yes
+gives seven students. Six passed, one
+
+61
+00:04:08,194 --> 00:04:11,972
+failed. Gini point two four.
+
+62
+00:04:12,447 --> 00:04:17,457
+No gives three students, and all three
+failed. Gini zero. Perfectly pure.
+
+63
+00:04:17,932 --> 00:04:22,994
+Weighted, that's seven tenths of point two
+four, plus nothing. About point one seven.
+
+64
+00:04:23,594 --> 00:04:26,711
+Point one seven beats point three two.
+Lower mess wins, so sleep becomes the
+
+65
+00:04:26,711 --> 00:04:29,828
+first question.
+
+66
+00:04:30,428 --> 00:04:34,111
+Then the tree does the exact same thing
+again, inside each group. And again, and
+
+67
+00:04:34,111 --> 00:04:37,794
+again. That's the whole algorithm.
+
+68
+00:04:38,269 --> 00:04:42,429
+It's called greedy splitting. Greedy means
+it grabs whatever looks best right now,
+
+69
+00:04:42,429 --> 00:04:46,589
+and never plans ahead. Very relatable at a
+buffet.
+
+70
+00:04:49,889 --> 00:04:53,130
+Gini has a cousin called entropy. It
+measures the same mess, in a different
+
+71
+00:04:53,130 --> 00:04:56,370
+unit: bits of surprise.
+
+72
+00:04:56,845 --> 00:05:01,506
+If a group is all passes, you're never
+surprised. Entropy zero. If it's fifty
+
+73
+00:05:01,506 --> 00:05:06,166
+fifty, every answer is a coin flip.
+Entropy one, the maximum.
+
+74
+00:05:06,766 --> 00:05:10,155
+The formula is minus the sum of p times
+log base two of p. You met it in maths
+
+75
+00:05:10,155 --> 00:05:13,544
+episode fifteen.
+
+76
+00:05:14,144 --> 00:05:17,056
+Our whole class, six and four, has an
+entropy of point nine seven. Nearly a full
+
+77
+00:05:17,056 --> 00:05:19,968
+coin flip.
+
+78
+00:05:20,568 --> 00:05:24,440
+Information gain is how much a question
+lowers the entropy. The entropy before,
+
+79
+00:05:24,440 --> 00:05:28,312
+minus the weighted entropy after.
+
+80
+00:05:28,787 --> 00:05:33,756
+The sleep question drops it to point four
+one. That's a gain of point five six.
+
+81
+00:05:34,231 --> 00:05:39,347
+The study question only drops it to point
+seven two. A gain of point two six.
+
+82
+00:05:39,947 --> 00:05:43,058
+Same winner. Sleep goes first. In
+practice, Gini and entropy agree almost
+
+83
+00:05:43,058 --> 00:05:46,168
+every time.
+
+84
+00:05:46,643 --> 00:05:50,968
+Gini is a little faster, because there's
+no logarithm. That's why it's the default
+
+85
+00:05:50,968 --> 00:05:55,294
+in S K learn. Pick one, and stop worrying.
+
+86
+00:05:58,594 --> 00:06:01,958
+Now a new student joins. Tanvi studied six
+and a half hours, slept six point eight
+
+87
+00:06:01,958 --> 00:06:05,322
+hours, and failed.
+
+88
+00:06:05,797 --> 00:06:08,886
+Why? She had a fever on exam day. But the
+tree doesn't know about fevers. It only
+
+89
+00:06:08,886 --> 00:06:11,976
+knows hours.
+
+90
+00:06:12,576 --> 00:06:15,944
+Let the tree grow as deep as it likes, and
+it will chase her. It keeps asking
+
+91
+00:06:15,944 --> 00:06:19,313
+questions until every leaf is pure.
+
+92
+00:06:19,788 --> 00:06:23,210
+And it ends up with this rule: if you
+slept between six point six five and six
+
+93
+00:06:23,210 --> 00:06:26,631
+point nine hours, you fail.
+
+94
+00:06:27,231 --> 00:06:30,948
+Look at the chart. A thin red stripe,
+right across. Study nine hours, sleep six
+
+95
+00:06:30,948 --> 00:06:34,664
+point eight, and the tree says fail.
+
+96
+00:06:35,139 --> 00:06:38,536
+The tree now believes six point eight
+hours of sleep is cursed.
+
+97
+00:06:39,261 --> 00:06:42,458
+That's overfitting, just like in episode
+four. Perfect on the training data. Silly
+
+98
+00:06:42,458 --> 00:06:45,656
+on anyone new.
+
+99
+00:06:46,256 --> 00:06:49,683
+A tree with no limits will always do this.
+Give it enough questions, and it memorises
+
+100
+00:06:49,683 --> 00:06:53,110
+every single student.
+
+101
+00:06:53,710 --> 00:06:57,896
+There are two fixes. The first is to stop
+it early. Set a maximum depth, like two,
+
+102
+00:06:57,896 --> 00:07:02,082
+so it can only ask two questions in a row.
+
+103
+00:07:02,557 --> 00:07:05,619
+Or say that every leaf needs at least five
+students. A leaf with one student in it is
+
+104
+00:07:05,619 --> 00:07:08,680
+just a rumour.
+
+105
+00:07:09,280 --> 00:07:12,929
+Both of these are settings you choose
+before training. People call them
+
+106
+00:07:12,929 --> 00:07:16,579
+hyperparameters, which is a long word for
+knobs.
+
+107
+00:07:17,179 --> 00:07:21,531
+The second fix is pruning. Let the tree
+grow fully, then cut off the branches that
+
+108
+00:07:21,531 --> 00:07:25,883
+don't help on data it hasn't seen. Like
+trimming a plant.
+
+109
+00:07:26,483 --> 00:07:30,440
+With depth two, the stripe disappears. The
+tree gets Tanvi wrong, and that's fine.
+
+110
+00:07:30,440 --> 00:07:34,396
+Ten out of eleven, and the rules make
+sense.
+
+111
+00:07:34,996 --> 00:07:38,744
+How deep is right? Same answer as K last
+time. Try a few depths, and keep the one
+
+112
+00:07:38,744 --> 00:07:42,493
+that does best on unseen data.
+
+113
+00:07:45,793 --> 00:07:49,082
+So far the tree predicts a class, pass or
+fail. But it can predict a number too.
+
+114
+00:07:49,082 --> 00:07:52,370
+That's a regression tree.
+
+115
+00:07:52,845 --> 00:07:57,101
+Same class, but now we predict marks from
+hours studied. Seven students. One hour
+
+116
+00:07:57,101 --> 00:08:01,357
+got thirty. Eight hours got eighty five.
+
+117
+00:08:01,957 --> 00:08:04,534
+A leaf can't vote any more. So it predicts
+the average mark of the students inside
+
+118
+00:08:04,534 --> 00:08:07,111
+it.
+
+119
+00:08:07,711 --> 00:08:12,157
+And instead of Gini, each split tries to
+make the squared error as small as
+
+120
+00:08:12,157 --> 00:08:16,603
+possible. The same error from linear
+regression, in episode two.
+
+121
+00:08:17,078 --> 00:08:21,234
+The best first cut is at four hours. Under
+four, the average mark is thirty five.
+
+122
+00:08:21,234 --> 00:08:25,390
+Over four, it's seventy seven point five.
+
+123
+00:08:25,990 --> 00:08:30,112
+So the prediction is a step. Flat, then a
+jump, then flat again.
+
+124
+00:08:30,587 --> 00:08:33,340
+Let it go one level deeper, and you get
+four steps. A staircase that climbs with
+
+125
+00:08:33,340 --> 00:08:36,094
+the data.
+
+126
+00:08:36,694 --> 00:08:40,519
+More depth means smaller steps. And yes,
+too much depth means one step for every
+
+127
+00:08:40,519 --> 00:08:44,344
+single student. Overfitting again.
+
+128
+00:08:47,644 --> 00:08:49,315
+So when should you reach for a tree?
+
+129
+00:08:49,790 --> 00:08:52,668
+Trees love steps and rules. Sleep under
+five, and you fail, no matter how much you
+
+130
+00:08:52,668 --> 00:08:55,547
+study.
+
+131
+00:08:56,022 --> 00:09:00,750
+A single straight line can't draw that L
+shaped region. It cuts a slanted line, and
+
+132
+00:09:00,750 --> 00:09:05,477
+gets some students wrong. A tree just
+makes two cuts.
+
+133
+00:09:06,077 --> 00:09:09,802
+That's called an interaction. The effect
+of studying depends on whether you slept.
+
+134
+00:09:09,802 --> 00:09:13,527
+Trees find interactions on their own.
+
+135
+00:09:14,127 --> 00:09:17,078
+In real data, like patients with age and
+blood pressure, interactions like this are
+
+136
+00:09:17,078 --> 00:09:20,028
+everywhere.
+
+137
+00:09:20,628 --> 00:09:25,754
+They also don't need scaling. A question
+like slept more than five hours works the
+
+138
+00:09:25,754 --> 00:09:30,879
+same in hours or in minutes. Remember how
+KNN fell apart there?
+
+139
+00:09:31,479 --> 00:09:35,406
+But trees have weak spots. One, they can't
+go beyond their data. Ask the marks tree
+
+140
+00:09:35,406 --> 00:09:39,332
+about someone who studied twenty hours.
+
+141
+00:09:39,807 --> 00:09:44,596
+It says seventy seven point five. Same as
+eight hours. A straight line would keep
+
+142
+00:09:44,596 --> 00:09:49,386
+climbing, but the tree has never seen past
+eight, so it stays flat.
+
+143
+00:09:49,986 --> 00:09:53,461
+Two, they're blocky. A smooth curve
+becomes a staircase.
+
+144
+00:09:53,936 --> 00:09:56,895
+Three, they're nervous. Change one or two
+students, and the whole tree can pick a
+
+145
+00:09:56,895 --> 00:09:59,854
+different first question.
+
+146
+00:10:00,454 --> 00:10:04,260
+The fix for that is to grow lots of trees
+and let them vote. That's a random forest,
+
+147
+00:10:04,260 --> 00:10:08,066
+and it's coming later in the series.
+
+148
+00:10:09,966 --> 00:10:13,842
+Let's build it in Python. Ms. Rao's class,
+as pairs: hours studied, and hours slept.
+
+149
+00:10:13,842 --> 00:10:17,718
+One means pass.
+
+150
+00:10:18,193 --> 00:10:21,360
+Make a decision tree with max depth two,
+and fit it. Then export text prints the
+
+151
+00:10:21,360 --> 00:10:24,528
+tree as plain rules.
+
+152
+00:10:25,003 --> 00:10:28,440
+Sleep five or less, fail. Otherwise, study
+two or less, fail. Otherwise, pass. The
+
+153
+00:10:28,440 --> 00:10:31,878
+same tree we drew.
+
+154
+00:10:32,478 --> 00:10:36,179
+Now predict three new students. Rohan,
+eight and four. Priya, six and eight. And
+
+155
+00:10:36,179 --> 00:10:39,880
+a sleepy one, two and eight.
+
+156
+00:10:40,355 --> 00:10:44,548
+Fail, pass, fail. Rohan's all nighter
+still loses, Priya passes, and the sleepy
+
+157
+00:10:44,548 --> 00:10:48,740
+one needed to open a book at some point.
+
+158
+00:10:49,340 --> 00:10:53,297
+Now the regression tree. Hours in, marks
+out, max depth one.
+
+159
+00:10:53,772 --> 00:10:57,976
+It predicts seventy seven point five for
+four and a half hours. And for twenty
+
+160
+00:10:57,976 --> 00:11:02,180
+hours? Also seventy seven point five. Told
+you.
+
+161
+00:11:02,780 --> 00:11:06,072
+Your turn. Add Tanvi to the data, remove
+max depth, and print the tree again. Go
+
+162
+00:11:06,072 --> 00:11:09,364
+find the cursed stripe.
+
+163
+00:11:09,964 --> 00:11:13,304
+And if you'd rather see boxes than text,
+plot tree, from the same tree module,
+
+164
+00:11:13,304 --> 00:11:16,645
+draws the whole thing for you.
+
+165
+00:11:20,195 --> 00:11:21,085
+Quick recap.
+
+166
+00:11:21,560 --> 00:11:25,658
+One. A decision tree is a flowchart of yes
+or no questions. Each question cuts the
+
+167
+00:11:25,658 --> 00:11:29,755
+data, and each leaf gives an answer.
+
+168
+00:11:30,230 --> 00:11:33,996
+Two. It picks each question to make the
+groups as pure as possible, using Gini or
+
+169
+00:11:33,996 --> 00:11:37,762
+entropy. Lower mess wins.
+
+170
+00:11:38,237 --> 00:11:41,182
+Three. Left alone, it grows until it
+memorises everyone. Limit the depth, or
+
+171
+00:11:41,182 --> 00:11:44,127
+prune it.
+
+172
+00:11:45,477 --> 00:11:48,378
+Your task. Think of a choice you make
+every day, like taking an umbrella, or
+
+173
+00:11:48,378 --> 00:11:51,278
+skipping breakfast.
+
+174
+00:11:51,753 --> 00:11:55,771
+Draw the decision tree you actually use
+for it. Three questions at most. Then ask
+
+175
+00:11:55,771 --> 00:11:59,788
+yourself which question goes first, and
+why.
+
+176
+00:12:01,138 --> 00:12:04,978
+Next episode: support vector machines, and
+the kernel trick.
+
+177
+00:12:05,578 --> 00:12:06,416
+See you soon.

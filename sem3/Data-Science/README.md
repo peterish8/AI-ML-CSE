@@ -15,7 +15,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 5 | Logistic regression and imbalanced data: sigmoid, boundaries and SMOTE | 13:10 | [Watch](ep05-logistic-regression-and-imbalanced-data.mp4) | [srt](subtitles/ep05-logistic-regression-and-imbalanced-data.srt) |
 | 6 | Grading a classifier: accuracy, precision, recall, F1 and ROC-AUC | 12:22 | [Watch](ep06-grading-a-classifier.mp4) | [srt](subtitles/ep06-grading-a-classifier.srt) |
 | 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | ~13 min | coming soon |  |
-| 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | ~15 min | coming soon |  |
+| 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | 12:09 | [Watch](ep08-decision-trees-and-regression-trees.mp4) | [srt](subtitles/ep08-decision-trees-and-regression-trees.srt) |
 | 9 | Support vector machines: margins and the kernel trick | ~14 min | coming soon |  |
 | 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | ~12 min | coming soon |  |
 | 11 | Bagging and random forests: the wisdom of crowds | ~13 min | coming soon |  |

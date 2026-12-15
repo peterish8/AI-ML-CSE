@@ -16,7 +16,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 6 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 7 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 3 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
@@ -39,7 +39,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 5 | Logistic regression and imbalanced data: sigmoid, boundaries and SMOTE | 13:10 | [Watch](Data-Science/ep05-logistic-regression-and-imbalanced-data.mp4) | [srt](Data-Science/subtitles/ep05-logistic-regression-and-imbalanced-data.srt) |
 | 6 | Grading a classifier: accuracy, precision, recall, F1 and ROC-AUC | 12:22 | [Watch](Data-Science/ep06-grading-a-classifier.mp4) | [srt](Data-Science/subtitles/ep06-grading-a-classifier.srt) |
 | 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | ~13 min | coming soon |  |
-| 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | ~15 min | coming soon |  |
+| 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | 12:09 | [Watch](Data-Science/ep08-decision-trees-and-regression-trees.mp4) | [srt](Data-Science/subtitles/ep08-decision-trees-and-regression-trees.srt) |
 | 9 | Support vector machines: margins and the kernel trick | ~14 min | coming soon |  |
 | 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | ~12 min | coming soon |  |
 | 11 | Bagging and random forests: the wisdom of crowds | ~13 min | coming soon |  |
