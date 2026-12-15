@@ -1,0 +1,706 @@
+1
+00:00:00,600 --> 00:00:03,952
+Picture Asha opening your shop app on her
+phone, on a slow train connection. She
+
+2
+00:00:03,952 --> 00:00:07,304
+wants to see one product.
+
+3
+00:00:07,904 --> 00:00:12,033
+But before anything shows up, her phone
+downloads the product page, the checkout,
+
+4
+00:00:12,033 --> 00:00:16,162
+the settings, and the whole admin
+dashboard. The admin dashboard! She's not
+
+5
+00:00:16,162 --> 00:00:20,291
+an admin. She will never be an admin.
+
+6
+00:00:21,016 --> 00:00:24,832
+That's what happens by default. Today we
+fix it with code splitting, so each page
+
+7
+00:00:24,832 --> 00:00:28,649
+sends only what it needs. Her phone will
+thank you. Phones can't talk, but you get
+
+8
+00:00:28,649 --> 00:00:32,465
+the idea.
+
+9
+00:00:34,215 --> 00:00:39,494
+Last time, in episode 5, you used useMemo,
+useCallback, useReducer, useTransition,
+
+10
+00:00:39,494 --> 00:00:44,773
+useDeferredValue and useId, and know when
+each fits.
+
+11
+00:00:45,373 --> 00:00:48,408
+Today, we make the app download only what
+it needs.
+
+12
+00:00:49,508 --> 00:00:53,981
+By the end, you'll know what a bundle is,
+load pages on demand with React lazy and
+
+13
+00:00:53,981 --> 00:00:58,453
+Suspense, split big libraries into their
+own files, let tree shaking drop dead
+
+14
+00:00:58,453 --> 00:01:02,926
+code, and read a bundle report.
+
+15
+00:01:06,476 --> 00:01:12,090
+Your React app is made of many files. App,
+Navbar, ProductPage, Checkout, Admin, plus
+
+16
+00:01:12,090 --> 00:01:17,703
+libraries from npm, like React itself and
+a chart library.
+
+17
+00:01:18,303 --> 00:01:22,825
+Browsers could load hundreds of small
+files, but that's slow. So when you run
+
+18
+00:01:22,825 --> 00:01:27,348
+npm run build, Vite reads all of them and
+packs them into a few big JavaScript
+
+19
+00:01:27,348 --> 00:01:31,870
+files. That pack is called a bundle.
+
+20
+00:01:32,595 --> 00:01:37,446
+By default, everything that's imported
+anywhere ends up in one main bundle. One
+
+21
+00:01:37,446 --> 00:01:42,297
+file, index dot js, with every single page
+inside it.
+
+22
+00:01:43,022 --> 00:01:46,916
+For a small app that's totally fine. The
+trouble starts when the app grows. Twenty
+
+23
+00:01:46,916 --> 00:01:50,810
+pages, a chart library, a rich text
+editor, and suddenly the main file is two
+
+24
+00:01:50,810 --> 00:01:54,704
+megabytes.
+
+25
+00:01:55,429 --> 00:01:59,735
+Why does size matter? The browser has to
+download that file, then read it, then run
+
+26
+00:01:59,735 --> 00:02:04,042
+it, before the page becomes usable. A two
+megabyte file on a slow phone network can
+
+27
+00:02:04,042 --> 00:02:08,348
+take several seconds.
+
+28
+00:02:09,073 --> 00:02:12,731
+And people don't wait. If the screen stays
+blank for a few seconds, a lot of them
+
+29
+00:02:12,731 --> 00:02:16,390
+just close the tab and go somewhere else.
+
+30
+00:02:17,115 --> 00:02:22,587
+Code splitting is the fix. Instead of one
+huge file, we make one small main file,
+
+31
+00:02:22,587 --> 00:02:28,059
+plus separate chunks for each page, which
+load only when someone visits that page.
+
+32
+00:02:28,909 --> 00:02:33,382
+It's like a restaurant. You don't get
+every dish on the menu delivered to your
+
+33
+00:02:33,382 --> 00:02:37,854
+table when you sit down. You order a dosa,
+and only the dosa arrives.
+
+34
+00:02:40,904 --> 00:02:44,809
+Normally you import at the top of a file.
+import Admin from dot slash Admin. This is
+
+35
+00:02:44,809 --> 00:02:48,715
+a static import. Vite sees it and puts
+Admin into the main bundle, no matter
+
+36
+00:02:48,715 --> 00:02:52,620
+what.
+
+37
+00:02:53,345 --> 00:02:57,842
+There's another form. import, with
+brackets, like a function call. This is a
+
+38
+00:02:57,842 --> 00:03:02,339
+dynamic import. It doesn't load the file
+now. It returns a promise, and loads the
+
+39
+00:03:02,339 --> 00:03:06,836
+file only when this line actually runs.
+
+40
+00:03:07,561 --> 00:03:12,105
+And here's the clever part. When Vite sees
+a dynamic import, it makes that file its
+
+41
+00:03:12,105 --> 00:03:16,649
+own separate chunk. A new file, like Admin
+dash a one b two dot js, sitting on the
+
+42
+00:03:16,649 --> 00:03:21,193
+server until someone asks for it.
+
+43
+00:03:22,043 --> 00:03:27,930
+In React, we wrap this in React dot lazy.
+const Admin equals lazy, arrow function,
+
+44
+00:03:27,930 --> 00:03:33,818
+import dot slash Admin. Now Admin is a
+component you can use like any other.
+
+45
+00:03:34,543 --> 00:03:39,867
+The first time React tries to draw Admin,
+it runs that import, downloads the chunk,
+
+46
+00:03:39,867 --> 00:03:45,191
+and then draws it. Until that moment, not
+one byte of Admin is downloaded.
+
+47
+00:03:45,916 --> 00:03:50,492
+One rule. The file you lazy load needs a
+default export, like export default
+
+48
+00:03:50,492 --> 00:03:55,067
+function Admin. lazy expects it. If you
+only have named exports, it breaks, and
+
+49
+00:03:55,067 --> 00:03:59,643
+the error message is not very friendly.
+
+50
+00:04:00,493 --> 00:04:04,401
+If your file only has a named export,
+there's a small trick. In the import's
+
+51
+00:04:04,401 --> 00:04:08,309
+then, return an object whose default is
+your component. It works, but a default
+
+52
+00:04:08,309 --> 00:04:12,217
+export is simpler.
+
+53
+00:04:12,942 --> 00:04:17,303
+The best place to split is by route. Each
+page in your router becomes lazy. Home
+
+54
+00:04:17,303 --> 00:04:21,663
+stays normal, because everyone sees it
+first, but Admin, Checkout and Settings
+
+55
+00:04:21,663 --> 00:04:26,024
+load only when someone visits them.
+
+56
+00:04:29,074 --> 00:04:32,569
+But wait. Downloading a chunk takes time,
+maybe half a second. What does React show
+
+57
+00:04:32,569 --> 00:04:36,064
+during that half second?
+
+58
+00:04:36,664 --> 00:04:41,282
+That's what Suspense is for. You wrap the
+lazy part in a Suspense tag, and give it a
+
+59
+00:04:41,282 --> 00:04:45,900
+fallback. The fallback is what shows while
+the chunk is loading.
+
+60
+00:04:46,625 --> 00:04:50,804
+The fallback can be anything: text that
+says loading, a spinner, or a grey
+
+61
+00:04:50,804 --> 00:04:54,984
+skeleton shaped like the page. Skeletons
+feel faster, because the layout doesn't
+
+62
+00:04:54,984 --> 00:04:59,163
+jump when the real page arrives.
+
+63
+00:05:00,013 --> 00:05:04,379
+So the order is: Ravi clicks Admin. React
+tries to draw Admin, but it isn't
+
+64
+00:05:04,379 --> 00:05:08,745
+downloaded yet, so Suspense shows the
+spinner. The chunk arrives, and Suspense
+
+65
+00:05:08,745 --> 00:05:13,111
+swaps the spinner for the real page.
+
+66
+00:05:13,961 --> 00:05:18,024
+You can put one Suspense around all your
+routes, or smaller ones around each slow
+
+67
+00:05:18,024 --> 00:05:22,088
+part. One big one is the simple place to
+start.
+
+68
+00:05:22,813 --> 00:05:27,536
+Suspense boxes can even sit inside each
+other. The inner one catches the loading
+
+69
+00:05:27,536 --> 00:05:32,260
+first, so the rest of the page stays
+visible while just the chart spins.
+
+70
+00:05:32,985 --> 00:05:37,130
+And if the download fails, say the train
+goes into a tunnel? Suspense doesn't
+
+71
+00:05:37,130 --> 00:05:41,275
+handle errors. For that you add an error
+boundary around it, which shows a message
+
+72
+00:05:41,275 --> 00:05:45,420
+like, something went wrong, try again.
+
+73
+00:05:46,270 --> 00:05:51,480
+Try it yourself. In a Vite React app, make
+an Admin page, and load it with lazy and
+
+74
+00:05:51,480 --> 00:05:56,690
+Suspense. Open the Network tab in the
+browser's developer tools, and click the
+
+75
+00:05:56,690 --> 00:06:01,900
+Admin link. Watch the new chunk download
+at that exact moment.
+
+76
+00:06:05,700 --> 00:06:09,892
+Now, libraries. React, React DOM, the
+router. Your own code changes every week,
+
+77
+00:06:09,892 --> 00:06:14,083
+but these libraries almost never change.
+
+78
+00:06:14,683 --> 00:06:19,784
+Browsers cache files. If a file has the
+same name as last time, the browser reuses
+
+79
+00:06:19,784 --> 00:06:24,885
+its saved copy instead of downloading it
+again. Vite puts a hash in each file name,
+
+80
+00:06:24,885 --> 00:06:29,986
+which changes only when the file's
+contents change.
+
+81
+00:06:30,712 --> 00:06:34,839
+Now, if React sits in the same chunk as
+your code, every tiny change to your code
+
+82
+00:06:34,839 --> 00:06:38,966
+changes that chunk's hash, and users
+download React again too. Even though
+
+83
+00:06:38,966 --> 00:06:43,093
+React didn't change at all.
+
+84
+00:06:43,818 --> 00:06:48,340
+So we tell Vite to put libraries in their
+own chunk. In vite dot config, under
+
+85
+00:06:48,340 --> 00:06:52,861
+build, rollupOptions, output,
+manualChunks, we write vendor, and a list:
+
+86
+00:06:52,861 --> 00:06:57,383
+react, react dom, and react router dom.
+
+87
+00:06:58,233 --> 00:07:02,584
+Now the build makes a vendor file. You
+change a button colour, you deploy, and
+
+88
+00:07:02,584 --> 00:07:06,936
+only your small app chunk gets a new name.
+The vendor chunk keeps its name, and
+
+89
+00:07:06,936 --> 00:07:11,287
+returning users load it straight from
+cache.
+
+90
+00:07:12,137 --> 00:07:16,325
+Same idea for a heavy library that only
+one page uses, like a chart library on the
+
+91
+00:07:16,325 --> 00:07:20,513
+admin dashboard. Give it its own chunk,
+and only people who open the dashboard
+
+92
+00:07:20,513 --> 00:07:24,701
+ever download it.
+
+93
+00:07:25,426 --> 00:07:28,961
+And if you know a user will probably open
+a page next, you can start downloading its
+
+94
+00:07:28,961 --> 00:07:32,496
+chunk early, say when they hover over the
+link. By the time they click, it's already
+
+95
+00:07:32,496 --> 00:07:36,031
+there.
+
+96
+00:07:36,756 --> 00:07:40,184
+Don't go crazy though. Fifty tiny chunks
+means fifty requests. A few sensible
+
+97
+00:07:40,184 --> 00:07:43,613
+chunks is the sweet spot.
+
+98
+00:07:46,663 --> 00:07:51,821
+Next, tree shaking. Imagine your code is a
+tree, and every export is a leaf. You
+
+99
+00:07:51,821 --> 00:07:56,978
+shake the tree, and the dead leaves, the
+ones nobody uses, fall off.
+
+100
+00:07:57,578 --> 00:08:02,264
+Say utils dot js exports three functions:
+formatPrice, formatDate and slugify. Your
+
+101
+00:08:02,264 --> 00:08:06,951
+app only imports formatPrice.
+
+102
+00:08:07,551 --> 00:08:11,138
+When Vite builds, it notices formatDate
+and slugify are never imported, so it
+
+103
+00:08:11,138 --> 00:08:14,725
+leaves them out of the bundle. You don't
+do anything. It just happens in production
+
+104
+00:08:14,725 --> 00:08:18,312
+builds.
+
+105
+00:08:19,037 --> 00:08:24,544
+But it only works with import and export,
+the ES module syntax. Those are fixed at
+
+106
+00:08:24,544 --> 00:08:30,052
+build time, so the tool can see exactly
+what's used. Old require calls are decided
+
+107
+00:08:30,052 --> 00:08:35,559
+while the program runs, so the tool can't
+be sure, and it keeps everything.
+
+108
+00:08:36,409 --> 00:08:40,970
+A classic trap. import underscore from
+lodash, then use one function. You may
+
+109
+00:08:40,970 --> 00:08:45,530
+pull in the whole library. Instead, import
+just that function, like debounce from
+
+110
+00:08:45,530 --> 00:08:50,091
+lodash dash es slash debounce.
+
+111
+00:08:50,941 --> 00:08:56,086
+One more thing blocks shaking: side
+effects. If a file does something just by
+
+112
+00:08:56,086 --> 00:09:01,231
+being imported, like changing a global
+value, the tool can't safely drop it.
+
+113
+00:09:01,231 --> 00:09:06,376
+Libraries say they're safe with
+sideEffects false in package dot json.
+
+114
+00:09:07,226 --> 00:09:10,789
+Want to see if shaking worked? Search the
+built file for a function you didn't use.
+
+115
+00:09:10,789 --> 00:09:14,352
+If you can't find it, that leaf fell off.
+
+116
+00:09:17,402 --> 00:09:21,526
+First, the cheap way. When you run npm run
+build, Vite prints every file it made,
+
+117
+00:09:21,526 --> 00:09:25,650
+with its size, and its gzip size, which is
+roughly what actually travels over the
+
+118
+00:09:25,650 --> 00:09:29,774
+network.
+
+119
+00:09:30,374 --> 00:09:34,017
+If a chunk is over five hundred kilobytes,
+Vite even prints a warning saying some
+
+120
+00:09:34,017 --> 00:09:37,659
+chunks are larger than five hundred
+kilobytes. That warning is a gentle hint
+
+121
+00:09:37,659 --> 00:09:41,302
+to split.
+
+122
+00:09:42,027 --> 00:09:46,137
+For the full picture, add a plugin called
+rollup plugin visualizer. After a build,
+
+123
+00:09:46,137 --> 00:09:50,246
+it opens a page with a treemap. Every box
+is a module, and the bigger the box, the
+
+124
+00:09:50,246 --> 00:09:54,356
+bigger the module.
+
+125
+00:09:55,081 --> 00:09:59,062
+Now you just look for big boxes that
+surprise you. Here, Asha's shop has a huge
+
+126
+00:09:59,062 --> 00:10:03,043
+box called moment, a date library, used to
+format one date on the order page. One
+
+127
+00:10:03,043 --> 00:10:07,024
+date!
+
+128
+00:10:07,874 --> 00:10:12,640
+The fix: swap it for a small library like
+dayjs, or the built in Intl date
+
+129
+00:10:12,640 --> 00:10:17,406
+formatter. Build again, and the big box is
+gone. The main bundle drops from nine
+
+130
+00:10:17,406 --> 00:10:22,172
+hundred kilobytes to about three hundred.
+
+131
+00:10:23,022 --> 00:10:27,021
+That's the loop: build, look at the
+treemap, find the surprise, fix it, and
+
+132
+00:10:27,021 --> 00:10:31,020
+build again. Five minutes of this beats a
+week of guessing.
+
+133
+00:10:31,870 --> 00:10:35,743
+Some teams even set a budget, like main
+bundle under two hundred kilobytes
+
+134
+00:10:35,743 --> 00:10:39,616
+gzipped, and fail the build if anyone goes
+over. That keeps the app fast forever, not
+
+135
+00:10:39,616 --> 00:10:43,489
+just today.
+
+136
+00:10:44,339 --> 00:10:49,368
+Try it yourself. Add the visualizer
+plugin, run a build, and find the three
+
+137
+00:10:49,368 --> 00:10:54,397
+biggest boxes in your own app. I promise
+at least one of them will surprise you.
+
+138
+00:10:58,197 --> 00:11:01,589
+One. A bundle is your code packed into a
+few files, and everything imported
+
+139
+00:11:01,589 --> 00:11:04,980
+normally lands in the main one.
+
+140
+00:11:05,705 --> 00:11:09,711
+Two. React lazy with a dynamic import
+splits a page into its own chunk, and
+
+141
+00:11:09,711 --> 00:11:13,717
+Suspense shows a fallback while it loads.
+
+142
+00:11:14,442 --> 00:11:18,972
+Three. manualChunks puts libraries in a
+cached vendor file, tree shaking drops
+
+143
+00:11:18,972 --> 00:11:23,501
+unused exports, and the visualizer shows
+what's big.
+
+144
+00:11:24,851 --> 00:11:29,204
+Your task. Take any React app with three
+pages, and make every page except Home
+
+145
+00:11:29,204 --> 00:11:33,557
+load lazily, with one Suspense and a
+spinner.
+
+146
+00:11:34,157 --> 00:11:37,364
+Then add a vendor chunk, run the
+visualizer, and write down the main bundle
+
+147
+00:11:37,364 --> 00:11:40,572
+size before and after.
+
+148
+00:11:42,172 --> 00:11:47,563
+Next episode: advanced Mongoose: hooks,
+virtuals, methods and transactions.
+
+149
+00:11:48,163 --> 00:11:49,004
+See you soon.
