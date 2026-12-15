@@ -1,0 +1,680 @@
+1
+00:00:00,600 --> 00:00:04,110
+Ravi signs up on your app. Name: Ravi.
+Email: ravi at example dot com. Age:
+
+2
+00:00:04,110 --> 00:00:07,619
+banana.
+
+3
+00:00:08,219 --> 00:00:13,203
+And your app saves it. Now there's a
+banana in your database. Next month your
+
+4
+00:00:13,203 --> 00:00:18,187
+users over eighteen report crashes, and
+you spend an evening hunting a fruit.
+
+5
+00:00:18,912 --> 00:00:23,319
+So which part of your app should have
+stopped it? The request, the model, or the
+
+6
+00:00:23,319 --> 00:00:27,727
+database? The answer is all three, and
+today you'll set up each one.
+
+7
+00:00:29,477 --> 00:00:35,694
+Last time, in episode 8, you built
+aggregation pipelines with $match, $group,
+
+8
+00:00:35,694 --> 00:00:41,910
+$project, $lookup, $unwind, $addFields,
+$bucket and $facet.
+
+9
+00:00:42,510 --> 00:00:44,955
+Today, we stop bad data at every layer.
+
+10
+00:00:46,055 --> 00:00:49,763
+By the end, you'll know the three layers
+of validation, check requests with Zod,
+
+11
+00:00:49,763 --> 00:00:53,470
+use Mongoose validators, and lock the
+collection itself with MongoDB JSON
+
+12
+00:00:53,470 --> 00:00:57,178
+Schema.
+
+13
+00:01:00,728 --> 00:01:05,218
+First, what is validation? It's checking
+that data has the right shape and sensible
+
+14
+00:01:05,218 --> 00:01:09,709
+values before you trust it. Right type,
+required fields present, numbers in range,
+
+15
+00:01:09,709 --> 00:01:14,199
+and emails that look like emails.
+
+16
+00:01:14,799 --> 00:01:19,130
+Rule one of the backend: never trust the
+client. Your React form may check the age,
+
+17
+00:01:19,130 --> 00:01:23,462
+but anyone can skip your form and send a
+request straight to your API, with a tool
+
+18
+00:01:23,462 --> 00:01:27,793
+like Postman or curl.
+
+19
+00:01:28,518 --> 00:01:32,130
+So the frontend check is just for a nice
+user experience. The real checks live on
+
+20
+00:01:32,130 --> 00:01:35,742
+the server, in three layers.
+
+21
+00:01:36,466 --> 00:01:41,548
+And server checks protect more than bad
+data. They also stop people sending fields
+
+22
+00:01:41,548 --> 00:01:46,631
+you never asked for, like role admin,
+sneaked into a signup form.
+
+23
+00:01:47,356 --> 00:01:52,484
+Layer one: the request. As soon as the
+request reaches Express, Zod checks the
+
+24
+00:01:52,484 --> 00:01:57,613
+body. Bad data gets a clear four hundred
+error, and never goes further.
+
+25
+00:01:58,338 --> 00:02:02,470
+Layer two: the model. Mongoose checks the
+document before saving it, so even code
+
+26
+00:02:02,470 --> 00:02:06,602
+inside your own app can't save nonsense.
+
+27
+00:02:07,327 --> 00:02:12,200
+Layer three: the database. MongoDB itself
+refuses documents that break the rules,
+
+28
+00:02:12,200 --> 00:02:17,072
+even if someone connects with a different
+app or a script.
+
+29
+00:02:17,797 --> 00:02:21,876
+Think of it like a building. A guard at
+the gate, a lock on the door, and a safe
+
+30
+00:02:21,876 --> 00:02:25,954
+inside. Each one catches what the last one
+missed.
+
+31
+00:02:29,004 --> 00:02:33,358
+Let's start at the gate. Zod is a small
+library for describing what data should
+
+32
+00:02:33,358 --> 00:02:37,712
+look like. Install it with npm install
+zod.
+
+33
+00:02:38,312 --> 00:02:42,329
+You describe the shape. const signupSchema
+equals z dot object, with name, a string
+
+34
+00:02:42,329 --> 00:02:46,347
+of at least two. email, a string that's an
+email. And age, a whole number, thirteen
+
+35
+00:02:46,347 --> 00:02:50,364
+or more.
+
+36
+00:02:51,089 --> 00:02:56,310
+Read it out loud and it makes sense. Name
+is a string of at least two characters.
+
+37
+00:02:56,310 --> 00:03:01,532
+Email must look like an email. Age must be
+a whole number, thirteen or more.
+
+38
+00:03:02,257 --> 00:03:06,411
+Then check the data. signupSchema dot
+safeParse, req dot body. It never throws.
+
+39
+00:03:06,411 --> 00:03:10,565
+It returns an object with success true and
+the clean data, or success false and the
+
+40
+00:03:10,565 --> 00:03:14,719
+errors.
+
+41
+00:03:15,444 --> 00:03:20,496
+For Ravi's banana, success is false, and
+the error says: age, expected number,
+
+42
+00:03:20,496 --> 00:03:25,549
+received string. Very clear. Send that
+back with status four hundred.
+
+43
+00:03:26,399 --> 00:03:30,231
+And Zod collects every problem at once,
+not just the first one. If the email is
+
+44
+00:03:30,231 --> 00:03:34,064
+also wrong, Ravi sees both messages
+together, instead of fixing one and
+
+45
+00:03:34,064 --> 00:03:37,896
+hitting the next.
+
+46
+00:03:38,621 --> 00:03:43,916
+Even better, make it middleware, so every
+route can use it. A function called
+
+47
+00:03:43,916 --> 00:03:49,211
+validate takes a schema and returns
+middleware. If parsing fails, respond four
+
+48
+00:03:49,211 --> 00:03:54,506
+hundred. If it passes, put the clean data
+on req dot body, and call next.
+
+49
+00:03:55,356 --> 00:03:59,904
+Now your route is just: app dot post,
+slash signup, validate signupSchema, then
+
+50
+00:03:59,904 --> 00:04:04,451
+your handler. The handler only ever sees
+good data.
+
+51
+00:04:05,176 --> 00:04:10,980
+Also, Zod object schemas drop unknown keys
+by default. So that sneaky role admin
+
+52
+00:04:10,980 --> 00:04:16,784
+field is simply removed from the clean
+data. Your handler never even sees it.
+
+53
+00:04:17,634 --> 00:04:22,442
+A nice bonus. z dot infer gives you a
+TypeScript type from the same schema, so
+
+54
+00:04:22,442 --> 00:04:27,251
+your types and your checks never drift
+apart. One source of truth.
+
+55
+00:04:28,101 --> 00:04:32,141
+And a gotcha. Form data often arrives as
+strings, so age comes in as the text
+
+56
+00:04:32,141 --> 00:04:36,181
+twenty, in quotes. z dot coerce dot number
+turns it into a real number before
+
+57
+00:04:36,181 --> 00:04:40,221
+checking.
+
+58
+00:04:41,071 --> 00:04:45,060
+You can also add your own rule with
+refine. For example, password and
+
+59
+00:04:45,060 --> 00:04:49,050
+confirmPassword must match. refine gets
+the whole object, you return true or
+
+60
+00:04:49,050 --> 00:04:53,039
+false, and give a message.
+
+61
+00:04:53,889 --> 00:04:59,066
+Try it yourself. Install Zod, write a
+signup schema, and call safeParse with a
+
+62
+00:04:59,066 --> 00:05:04,243
+good object and a bad one. Print the
+errors and see how readable they are.
+
+63
+00:05:08,043 --> 00:05:13,139
+Now the door: Mongoose. You've seen schema
+types already. name, type String. age,
+
+64
+00:05:13,139 --> 00:05:18,235
+type Number. Mongoose tries to convert
+values to that type, and fails if it
+
+65
+00:05:18,235 --> 00:05:23,331
+can't. Banana can't become a number, so
+the save fails.
+
+66
+00:05:23,931 --> 00:05:27,794
+Then there are built in validators.
+required true means the field must be
+
+67
+00:05:27,794 --> 00:05:31,658
+there. For numbers, min and max. For
+strings, minLength, maxLength, and match,
+
+68
+00:05:31,658 --> 00:05:35,521
+with a pattern.
+
+69
+00:05:36,246 --> 00:05:40,112
+enum gives a fixed list of allowed values.
+role, enum: student, teacher, admin.
+
+70
+00:05:40,112 --> 00:05:43,979
+Anything else is rejected.
+
+71
+00:05:44,704 --> 00:05:48,754
+Strings have handy helpers too, like trim,
+which removes spaces at the ends, and
+
+72
+00:05:48,754 --> 00:05:52,804
+lowercase, which lowercases every email
+before saving. They're not validators,
+
+73
+00:05:52,804 --> 00:05:56,854
+they clean the value.
+
+74
+00:05:57,579 --> 00:06:02,616
+You can add your own message too.
+required, with an array: true, and Email
+
+75
+00:06:02,616 --> 00:06:07,653
+is required. That message comes back in
+the error, so you can show it to the user.
+
+76
+00:06:08,378 --> 00:06:12,869
+When none of these fit, write a custom
+validator. A validate option, with a
+
+77
+00:06:12,869 --> 00:06:17,360
+validator function that returns true or
+false, and a message.
+
+78
+00:06:18,085 --> 00:06:22,761
+For example, a username with no spaces.
+The validator checks that v doesn't
+
+79
+00:06:22,761 --> 00:06:27,438
+include a space. Message: usernames can't
+have spaces.
+
+80
+00:06:28,163 --> 00:06:31,890
+A validator can even be async, like
+checking a list somewhere else. Just
+
+81
+00:06:31,890 --> 00:06:35,618
+return a promise of true or false. Keep
+these rare though, because they slow down
+
+82
+00:06:35,618 --> 00:06:39,345
+every save.
+
+83
+00:06:40,195 --> 00:06:44,906
+When validation fails, Mongoose throws a
+ValidationError, with an errors object
+
+84
+00:06:44,906 --> 00:06:49,618
+listing each field that failed and why.
+Your error middleware from episode two can
+
+85
+00:06:49,618 --> 00:06:54,329
+turn that into a neat four hundred
+response.
+
+86
+00:06:55,179 --> 00:06:59,861
+One trap that catches everyone. Validators
+run on save and create, but on updates
+
+87
+00:06:59,861 --> 00:07:04,544
+they're off by default. Pass runValidators
+true to findByIdAndUpdate, or your rules
+
+88
+00:07:04,544 --> 00:07:09,226
+are quietly skipped.
+
+89
+00:07:10,076 --> 00:07:14,240
+And unique is not a validator. It creates
+a unique index in MongoDB. The error comes
+
+90
+00:07:14,240 --> 00:07:18,403
+from the database, a duplicate key error
+with code eleven thousand. Handle it
+
+91
+00:07:18,403 --> 00:07:22,567
+separately.
+
+92
+00:07:25,617 --> 00:07:30,220
+Last, the safe: the database itself.
+Mongoose rules only work when data goes
+
+93
+00:07:30,220 --> 00:07:34,824
+through Mongoose. A quick script, an admin
+tool, or another service can write
+
+94
+00:07:34,824 --> 00:07:39,427
+straight to MongoDB and skip all of it.
+
+95
+00:07:40,027 --> 00:07:44,928
+MongoDB has its own guard, called a JSON
+Schema validator. You attach it to a
+
+96
+00:07:44,928 --> 00:07:49,828
+collection, and the database checks every
+insert and update.
+
+97
+00:07:50,553 --> 00:07:55,509
+In the shell: db dot createCollection,
+users, with a validator, dollar
+
+98
+00:07:55,509 --> 00:08:00,465
+jsonSchema. bsonType object. required:
+name and email.
+
+99
+00:08:01,190 --> 00:08:07,504
+Then the properties. age: bsonType int,
+minimum thirteen. email: bsonType string,
+
+100
+00:08:07,504 --> 00:08:13,818
+with a pattern. Same ideas as before, just
+written in the JSON Schema style.
+
+101
+00:08:14,543 --> 00:08:20,639
+Notice one difference: MongoDB says
+bsonType, not type, because it stores
+
+102
+00:08:20,639 --> 00:08:26,735
+BSON, a binary cousin of JSON, with extra
+types like dates and object ids.
+
+103
+00:08:27,460 --> 00:08:32,281
+Now try inserting Ravi's banana directly
+in the shell. MongoDB says: Document
+
+104
+00:08:32,281 --> 00:08:37,103
+failed validation. It doesn't care which
+app sent it.
+
+105
+00:08:37,953 --> 00:08:42,615
+For a collection that already exists, use
+collMod to add the validator. And there's
+
+106
+00:08:42,615 --> 00:08:47,276
+validationLevel moderate, which checks
+only new and updated documents, so your
+
+107
+00:08:47,276 --> 00:08:51,938
+old messy data doesn't block everything on
+day one.
+
+108
+00:08:52,788 --> 00:08:57,177
+There's also validationAction warn, which
+logs problems instead of rejecting them.
+
+109
+00:08:57,177 --> 00:09:01,566
+Handy while you're testing new rules on a
+live app.
+
+110
+00:09:02,416 --> 00:09:06,352
+You can also add additionalProperties
+false, so documents can't contain fields
+
+111
+00:09:06,352 --> 00:09:10,288
+you didn't list. Strict, but very tidy.
+
+112
+00:09:11,138 --> 00:09:15,638
+Try it yourself. Open mongosh, create a
+collection with a JSON Schema validator,
+
+113
+00:09:15,638 --> 00:09:20,138
+and insert one good document and one bad
+one. Read the error carefully. It tells
+
+114
+00:09:20,138 --> 00:09:24,638
+you which rule failed.
+
+115
+00:09:28,438 --> 00:09:32,179
+So, do you really need all three? For a
+college project, Zod plus Mongoose is
+
+116
+00:09:32,179 --> 00:09:35,919
+plenty. In a company, where many services
+touch one database, the third layer saves
+
+117
+00:09:35,919 --> 00:09:39,660
+you.
+
+118
+00:09:40,260 --> 00:09:45,570
+Each layer has a cost too. More rules
+means more places to update. So start with
+
+119
+00:09:45,570 --> 00:09:50,879
+Zod and Mongoose, and add the database
+layer when more than one app writes to it.
+
+120
+00:09:51,604 --> 00:09:56,936
+And keep the rules in step. If Zod says
+age thirteen or more, Mongoose and the
+
+121
+00:09:56,936 --> 00:10:02,267
+database should say the same. Rules that
+disagree are a bug waiting to happen.
+
+122
+00:10:02,992 --> 00:10:08,941
+Finally, error messages are for humans.
+Validation failed helps nobody. Age must
+
+123
+00:10:08,941 --> 00:10:14,890
+be a number, thirteen or more, tells Ravi
+exactly what to fix, and he fixes it.
+
+124
+00:10:15,615 --> 00:10:20,370
+Send errors back in a steady shape, like
+an errors array with field and message, so
+
+125
+00:10:20,370 --> 00:10:25,126
+your React form can show each message
+right under the right input.
+
+126
+00:10:25,976 --> 00:10:30,161
+And never send back the raw stack trace or
+database error. It confuses users, and it
+
+127
+00:10:30,161 --> 00:10:34,346
+tells attackers how your app works inside.
+
+128
+00:10:35,196 --> 00:10:40,868
+So Ravi tries again, with age twenty. Zod
+passes it, Mongoose passes it, MongoDB
+
+129
+00:10:40,868 --> 00:10:46,541
+passes it, and he's in. No fruit was
+stored in the making of this account.
+
+130
+00:10:49,591 --> 00:10:52,798
+One. Never trust the client. Check data at
+three layers: the request, the model and
+
+131
+00:10:52,798 --> 00:10:56,005
+the database.
+
+132
+00:10:56,730 --> 00:11:00,780
+Two. Zod checks requests with safeParse,
+and Mongoose checks documents with
+
+133
+00:11:00,780 --> 00:11:04,831
+required, min, max, enum and custom
+validators. Remember runValidators on
+
+134
+00:11:04,831 --> 00:11:08,881
+updates.
+
+135
+00:11:09,606 --> 00:11:13,140
+Three. A MongoDB JSON Schema validator
+guards the collection itself, no matter
+
+136
+00:11:13,140 --> 00:11:16,673
+which app writes to it.
+
+137
+00:11:18,023 --> 00:11:21,937
+Your task. Build a signup route with a Zod
+schema and a validate middleware, and a
+
+138
+00:11:21,937 --> 00:11:25,851
+Mongoose user model with matching rules.
+
+139
+00:11:26,451 --> 00:11:29,604
+Then add a JSON Schema validator to the
+collection, and try to insert a bad
+
+140
+00:11:29,604 --> 00:11:32,758
+document from the shell.
+
+141
+00:11:34,358 --> 00:11:38,486
+Next episode: data modelling and indexing
+in MongoDB.
+
+142
+00:11:39,086 --> 00:11:39,927
+See you soon.
