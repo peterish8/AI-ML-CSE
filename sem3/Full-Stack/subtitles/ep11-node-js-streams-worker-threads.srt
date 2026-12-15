@@ -1,0 +1,672 @@
+1
+00:00:00,600 --> 00:00:05,156
+Meera's server has to read a five gigabyte
+log file. She writes fs dot readFile,
+
+2
+00:00:05,156 --> 00:00:09,713
+presses run, and Node crashes. Out of
+memory.
+
+3
+00:00:10,313 --> 00:00:14,415
+She changes one idea. Instead of loading
+the whole file, she reads it in small
+
+4
+00:00:14,415 --> 00:00:18,518
+pieces, one after another. Now the same
+job uses about fifty megabytes, and it
+
+5
+00:00:18,518 --> 00:00:22,620
+never crashes.
+
+6
+00:00:23,345 --> 00:00:28,290
+Then she notices her laptop has eight CPU
+cores, and Node is using one. Today, we
+
+7
+00:00:28,290 --> 00:00:33,236
+fix both problems: huge data, and idle
+cores.
+
+8
+00:00:34,986 --> 00:00:38,785
+Last time, in episode 10, you chose
+between embedding and referencing,
+
+9
+00:00:38,785 --> 00:00:42,585
+modelled relationships, built compound,
+partial, text and TTL indexes, and read
+
+10
+00:00:42,585 --> 00:00:46,384
+explain().
+
+11
+00:00:46,984 --> 00:00:50,865
+Today, we handle huge files and use every
+CPU core.
+
+12
+00:00:51,965 --> 00:00:56,770
+By the end, you'll know what streams are,
+the four kinds, pipe versus pipeline,
+
+13
+00:00:56,770 --> 00:01:01,576
+worker threads for heavy work, and the
+cluster module for using every core.
+
+14
+00:01:05,126 --> 00:01:10,446
+First, why streams? Think of moving a lake
+of water to a new town. You could try to
+
+15
+00:01:10,446 --> 00:01:15,766
+lift the whole lake in one giant bucket.
+Or you could lay a pipe and let it flow.
+
+16
+00:01:16,366 --> 00:01:22,194
+readFile is the giant bucket. It loads
+every byte into memory before you can
+
+17
+00:01:22,194 --> 00:01:28,023
+touch any of it. Fine for a small config
+file. A disaster for a five gigabyte log.
+
+18
+00:01:28,748 --> 00:01:33,358
+A stream is the pipe. Data arrives in
+chunks, usually sixty four kilobytes each.
+
+19
+00:01:33,358 --> 00:01:37,968
+You handle a chunk, let it go, and take
+the next one.
+
+20
+00:01:38,693 --> 00:01:43,116
+So memory stays small and flat, no matter
+how big the file is. And you start working
+
+21
+00:01:43,116 --> 00:01:47,539
+right away, instead of waiting for the
+whole thing to load.
+
+22
+00:01:48,389 --> 00:01:53,239
+Here's a quick number. Reading a two
+gigabyte file with readFile needs at least
+
+23
+00:01:53,239 --> 00:01:58,088
+two gigabytes of memory. Streaming it
+needs a few chunks at a time, so a laptop
+
+24
+00:01:58,088 --> 00:02:02,938
+with four gigabytes handles a hundred
+gigabyte file just fine.
+
+25
+00:02:03,788 --> 00:02:08,128
+You've used streams already without
+knowing. In Express, req is a readable
+
+26
+00:02:08,128 --> 00:02:12,469
+stream, and res is a writable stream.
+Video players stream too. That's why a
+
+27
+00:02:12,469 --> 00:02:16,809
+movie starts before it's fully downloaded.
+
+28
+00:02:17,659 --> 00:02:22,254
+One more term: backpressure. If the reader
+is faster than the writer, chunks pile up.
+
+29
+00:02:22,254 --> 00:02:26,848
+Streams handle this by pausing the fast
+side until the slow side catches up. Like
+
+30
+00:02:26,848 --> 00:02:31,443
+a tap you turn down when the sink fills.
+
+31
+00:02:34,493 --> 00:02:38,599
+There are four kinds of streams. Readable,
+which you read from. Writable, which you
+
+32
+00:02:38,599 --> 00:02:42,706
+write to. Duplex, which does both. And
+transform, a duplex that changes data as
+
+33
+00:02:42,706 --> 00:02:46,812
+it passes through.
+
+34
+00:02:47,412 --> 00:02:52,226
+A readable stream: fs dot
+createReadStream, with the file name. It
+
+35
+00:02:52,226 --> 00:02:57,040
+gives you data events, one per chunk, and
+an end event when the file is done.
+
+36
+00:02:57,765 --> 00:03:01,602
+So you listen. stream dot on, data, and
+you get a chunk. stream dot on, end, and
+
+37
+00:03:01,602 --> 00:03:05,438
+you know it's finished. stream dot on,
+error, and you catch problems like a
+
+38
+00:03:05,438 --> 00:03:09,275
+missing file.
+
+39
+00:03:10,000 --> 00:03:13,743
+A newer, friendlier way to read is a for
+await loop. for await, const chunk of
+
+40
+00:03:13,743 --> 00:03:17,486
+stream. Each turn of the loop gets the
+next chunk, and errors land in a normal
+
+41
+00:03:17,486 --> 00:03:21,229
+try catch.
+
+42
+00:03:22,079 --> 00:03:25,251
+A writable stream: fs dot
+createWriteStream. You call write with
+
+43
+00:03:25,251 --> 00:03:28,423
+each chunk, and end when you're done.
+
+44
+00:03:29,148 --> 00:03:33,027
+write also tells you something useful. It
+returns false when the inside buffer is
+
+45
+00:03:33,027 --> 00:03:36,905
+full. That's your signal to wait for the
+drain event before writing more. That's
+
+46
+00:03:36,905 --> 00:03:40,784
+backpressure, by hand.
+
+47
+00:03:41,634 --> 00:03:45,568
+A duplex stream reads and writes at the
+same time, on two separate sides. A
+
+48
+00:03:45,568 --> 00:03:49,502
+network socket is the classic one. You
+send messages and receive messages on the
+
+49
+00:03:49,502 --> 00:03:53,436
+same connection.
+
+50
+00:03:54,161 --> 00:03:58,981
+And a transform stream changes each chunk
+on the way. zlib dot createGzip is a
+
+51
+00:03:58,981 --> 00:04:03,801
+built-in one. Bytes go in, compressed
+bytes come out.
+
+52
+00:04:04,526 --> 00:04:10,046
+You can write your own too. new Transform,
+with a transform function that gets a
+
+53
+00:04:10,046 --> 00:04:15,565
+chunk, changes it, and pushes the result.
+Here, one that turns text to uppercase.
+
+54
+00:04:16,415 --> 00:04:22,246
+Transforms are where streams get fun.
+Filter out lines you don't want, count
+
+55
+00:04:22,246 --> 00:04:28,077
+words, or turn each CSV line into a JSON
+object, all while the data flows past.
+
+56
+00:04:31,127 --> 00:04:35,176
+Now let's join streams together. The old
+way is pipe. readable dot pipe, gzip, then
+
+57
+00:04:35,176 --> 00:04:39,226
+dot pipe, writable. Read the file,
+compress it, write it. Three lines, any
+
+58
+00:04:39,226 --> 00:04:43,275
+file size.
+
+59
+00:04:43,875 --> 00:04:47,467
+pipe even handles backpressure for you.
+But it has one big problem: errors. If the
+
+60
+00:04:47,467 --> 00:04:51,058
+read fails halfway, pipe doesn't close the
+other streams, and doesn't tell you
+
+61
+00:04:51,058 --> 00:04:54,650
+properly.
+
+62
+00:04:55,375 --> 00:04:59,228
+You end up with open files, leaked memory,
+and a half-written output that looks fine.
+
+63
+00:04:59,228 --> 00:05:03,081
+A quiet bug, the worst kind.
+
+64
+00:05:03,806 --> 00:05:07,986
+So use pipeline instead. Import it from
+stream slash promises. await pipeline, the
+
+65
+00:05:07,986 --> 00:05:12,167
+readable, gzip, and the writable.
+
+66
+00:05:12,892 --> 00:05:16,928
+If any step fails, pipeline closes every
+stream, and your await throws one error
+
+67
+00:05:16,928 --> 00:05:20,963
+you can catch. Clean up is automatic.
+
+68
+00:05:21,688 --> 00:05:25,905
+And pipeline returns a promise, so it fits
+right into async functions, next to your
+
+69
+00:05:25,905 --> 00:05:30,123
+database calls. No more nested callbacks.
+
+70
+00:05:30,848 --> 00:05:34,984
+The rule is simple. Use pipeline in new
+code. pipe is fine for quick tests, but
+
+71
+00:05:34,984 --> 00:05:39,120
+pipeline is what you want on a real
+server.
+
+72
+00:05:39,970 --> 00:05:44,546
+Try it yourself. Make a big text file,
+maybe a few hundred megabytes, by writing
+
+73
+00:05:44,546 --> 00:05:49,122
+the same line in a loop. Then compress it
+with pipeline and gzip, and watch memory
+
+74
+00:05:49,122 --> 00:05:53,698
+in your task manager. It barely moves.
+
+75
+00:05:57,498 --> 00:06:01,531
+Now the second problem. Node runs your
+JavaScript on one thread, with an event
+
+76
+00:06:01,531 --> 00:06:05,564
+loop. That's great for waiting on things,
+like databases and files, because waiting
+
+77
+00:06:05,564 --> 00:06:09,597
+doesn't block anyone.
+
+78
+00:06:10,197 --> 00:06:14,211
+But heavy maths does block. Resize a big
+image, or hash a password a million times,
+
+79
+00:06:14,211 --> 00:06:18,225
+and the event loop is stuck. Every other
+user waits, even the ones just loading the
+
+80
+00:06:18,225 --> 00:06:22,239
+home page.
+
+81
+00:06:22,964 --> 00:06:27,269
+It's like a café with one barista. Taking
+orders is quick. But if the barista starts
+
+82
+00:06:27,269 --> 00:06:31,574
+baking a wedding cake, the queue stops
+moving.
+
+83
+00:06:32,299 --> 00:06:37,406
+Worker threads fix this. A worker is a
+second thread with its own event loop,
+
+84
+00:06:37,406 --> 00:06:42,513
+running a separate file. Give it the heavy
+job, and the main thread stays free.
+
+85
+00:06:43,238 --> 00:06:47,605
+In the main file: new Worker, with the
+file name, and some data in workerData.
+
+86
+00:06:47,605 --> 00:06:51,971
+Then listen for its message event to get
+the answer back.
+
+87
+00:06:52,696 --> 00:06:57,224
+In the worker file: read workerData, do
+the heavy work, and call parentPort dot
+
+88
+00:06:57,224 --> 00:07:01,751
+postMessage with the result. That's the
+whole conversation.
+
+89
+00:07:02,476 --> 00:07:07,407
+The main thread and the worker don't share
+variables. They send messages, which are
+
+90
+00:07:07,407 --> 00:07:12,338
+copied. So send the data the worker needs,
+and get only the answer back.
+
+91
+00:07:13,188 --> 00:07:16,893
+Don't make a new worker for every request
+though. Starting one takes time and
+
+92
+00:07:16,893 --> 00:07:20,597
+memory. Real apps keep a small pool of
+workers and reuse them, with a library
+
+93
+00:07:20,597 --> 00:07:24,302
+like Piscina.
+
+94
+00:07:25,152 --> 00:07:30,042
+How many workers? A good start is one per
+CPU core, minus one for the main thread.
+
+95
+00:07:30,042 --> 00:07:34,931
+More than that, and they just take turns
+on the same cores.
+
+96
+00:07:35,781 --> 00:07:41,202
+And remember, workers are for CPU work.
+For waiting on a database or a network
+
+97
+00:07:41,202 --> 00:07:46,622
+call, plain async code is already fine. A
+worker would just add overhead.
+
+98
+00:07:49,672 --> 00:07:55,042
+Workers share one process. The cluster
+module goes further. It starts several
+
+99
+00:07:55,042 --> 00:08:00,412
+full copies of your server, one per CPU
+core, all listening on the same port.
+
+100
+00:08:01,012 --> 00:08:06,260
+The first process is the primary. It
+checks os dot availableParallelism, which
+
+101
+00:08:06,260 --> 00:08:11,508
+says how many cores you have, and calls
+cluster dot fork that many times.
+
+102
+00:08:12,233 --> 00:08:17,130
+Each fork is a worker process running your
+Express app. The primary hands incoming
+
+103
+00:08:17,130 --> 00:08:22,026
+connections to them in turn, so the load
+spreads across every core.
+
+104
+00:08:22,751 --> 00:08:26,498
+And if one crashes, the primary hears the
+exit event and forks a new one. The site
+
+105
+00:08:26,498 --> 00:08:30,244
+stays up while a copy restarts.
+
+106
+00:08:30,969 --> 00:08:35,395
+Nothing in your Express code changes for
+this. The same app file runs in every
+
+107
+00:08:35,395 --> 00:08:39,821
+copy. You only add the small startup file
+around it.
+
+108
+00:08:40,546 --> 00:08:44,903
+There's a catch. Each copy has its own
+memory. If you keep logged-in users in a
+
+109
+00:08:44,903 --> 00:08:49,260
+plain JavaScript object, copy one won't
+know what copy two stored. Keep shared
+
+110
+00:08:49,260 --> 00:08:53,617
+things in a database or Redis.
+
+111
+00:08:54,467 --> 00:09:00,991
+In real life, many teams skip writing
+cluster code and use PM2. pm2 start app
+
+112
+00:09:00,991 --> 00:09:07,515
+dot js, dash i, max, and it runs one copy
+per core for you, with restarts and logs.
+
+113
+00:09:08,365 --> 00:09:13,972
+So which one when? Streams for big data.
+Worker threads for heavy maths inside one
+
+114
+00:09:13,972 --> 00:09:19,578
+request. Cluster or PM2 for handling more
+requests at the same time.
+
+115
+00:09:22,628 --> 00:09:26,853
+Let's see them at work. File uploads
+first. Instead of buffering a whole video
+
+116
+00:09:26,853 --> 00:09:31,077
+in memory, stream req straight into
+storage, chunk by chunk. A two gigabyte
+
+117
+00:09:31,077 --> 00:09:35,302
+upload, a tiny memory footprint.
+
+118
+00:09:35,902 --> 00:09:41,862
+CSV processing. A million-row export from
+Asha's shop. Read it as a stream, parse
+
+119
+00:09:41,862 --> 00:09:47,823
+each row with a transform, and write the
+clean rows to the database in batches.
+
+120
+00:09:48,548 --> 00:09:53,529
+Image resizing. A user uploads a photo,
+and you need three sizes. Hand the
+
+121
+00:09:53,529 --> 00:09:58,510
+resizing to a worker, so the server keeps
+answering everyone else.
+
+122
+00:09:59,235 --> 00:10:02,661
+Libraries like sharp already do much of
+their work off the main thread, so for a
+
+123
+00:10:02,661 --> 00:10:06,086
+few images they're fine alone. Workers
+matter when the work is your own
+
+124
+00:10:06,086 --> 00:10:09,512
+JavaScript.
+
+125
+00:10:10,362 --> 00:10:14,724
+And a busy API, with a thousand people at
+once? Run it under PM2 across all cores,
+
+126
+00:10:14,724 --> 00:10:19,087
+and each copy handles its share.
+
+127
+00:10:19,937 --> 00:10:23,484
+Try it yourself. Write a route that loops
+to two billion, and hit it while loading
+
+128
+00:10:23,484 --> 00:10:27,031
+another route. The second one freezes. Now
+move the loop into a worker, and try
+
+129
+00:10:27,031 --> 00:10:30,578
+again.
+
+130
+00:10:34,378 --> 00:10:38,332
+One. Streams move data in chunks, so
+memory stays small. There are readable,
+
+131
+00:10:38,332 --> 00:10:42,287
+writable, duplex and transform streams.
+
+132
+00:10:43,012 --> 00:10:47,110
+Two. Use pipeline from stream slash
+promises. It joins streams, handles
+
+133
+00:10:47,110 --> 00:10:51,209
+backpressure, and cleans up when anything
+fails.
+
+134
+00:10:51,934 --> 00:10:56,203
+Three. Worker threads take heavy CPU work
+off the event loop. Cluster or PM2 runs
+
+135
+00:10:56,203 --> 00:11:00,472
+one copy of your server per core.
+
+136
+00:11:01,822 --> 00:11:05,062
+Your task. Build an upload route that
+streams a file to disk with pipeline, and
+
+137
+00:11:05,062 --> 00:11:08,303
+gzips it on the way.
+
+138
+00:11:08,903 --> 00:11:12,008
+Then add an image resize step in a worker
+thread, and run the server with PM2 on
+
+139
+00:11:12,008 --> 00:11:15,113
+every core.
+
+140
+00:11:16,713 --> 00:11:19,752
+Next episode: WebSockets and Socket.IO.
+
+141
+00:11:20,352 --> 00:11:21,193
+See you soon.
