@@ -14,7 +14,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 4 | Overfitting, bias-variance and regularisation: Ridge, Lasso and ElasticNet | 12:37 | [Watch](ep04-overfitting-bias-variance-and-regularisation.mp4) | [srt](subtitles/ep04-overfitting-bias-variance-and-regularisation.srt) |
 | 5 | Logistic regression and imbalanced data: sigmoid, boundaries and SMOTE | 13:10 | [Watch](ep05-logistic-regression-and-imbalanced-data.mp4) | [srt](subtitles/ep05-logistic-regression-and-imbalanced-data.srt) |
 | 6 | Grading a classifier: accuracy, precision, recall, F1 and ROC-AUC | 12:22 | [Watch](ep06-grading-a-classifier.mp4) | [srt](subtitles/ep06-grading-a-classifier.srt) |
-| 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | ~13 min | coming soon |  |
+| 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | 12:04 | [Watch](ep07-distance-and-k-nearest-neighbours.mp4) | [srt](subtitles/ep07-distance-and-k-nearest-neighbours.srt) |
 | 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | 12:09 | [Watch](ep08-decision-trees-and-regression-trees.mp4) | [srt](subtitles/ep08-decision-trees-and-regression-trees.srt) |
 | 9 | Support vector machines: margins and the kernel trick | ~14 min | coming soon |  |
 | 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | ~12 min | coming soon |  |

@@ -1,0 +1,811 @@
+1
+00:00:00,600 --> 00:00:02,690
+Here's an old saying. Tell me who your
+friends are, and I'll tell you who you
+
+2
+00:00:02,690 --> 00:00:04,780
+are.
+
+3
+00:00:05,380 --> 00:00:08,192
+It sounds like something an aunt says at a
+wedding. But it's also a real machine
+
+4
+00:00:08,192 --> 00:00:11,004
+learning algorithm.
+
+5
+00:00:11,604 --> 00:00:16,832
+Meera runs a small online T shirt shop. A
+new customer, Arjun, wants a shirt. He's a
+
+6
+00:00:16,832 --> 00:00:22,061
+hundred and seventy two centimetres tall,
+and seventy kilos.
+
+7
+00:00:22,536 --> 00:00:26,954
+He has no idea if he's a medium or a
+large. Nobody ever does.
+
+8
+00:00:27,554 --> 00:00:32,266
+Size charts don't help either. One brand's
+medium is another brand's small.
+
+9
+00:00:32,866 --> 00:00:37,061
+But Meera has lots of old customers who
+kept their shirts. So she finds the
+
+10
+00:00:37,061 --> 00:00:41,255
+customers most like Arjun, and checks what
+size they kept.
+
+11
+00:00:41,855 --> 00:00:45,624
+That's it. That's the whole algorithm. But
+to do it, we need one thing first: a way
+
+12
+00:00:45,624 --> 00:00:49,392
+to measure how alike two people are.
+
+13
+00:00:49,992 --> 00:00:53,136
+Today, distance. Three ways to measure it,
+and the algorithm that runs on it, K
+
+14
+00:00:53,136 --> 00:00:56,280
+nearest neighbours.
+
+15
+00:00:57,780 --> 00:01:02,334
+Last time, in episode 6, you built a
+confusion matrix and graded a classifier
+
+16
+00:01:02,334 --> 00:01:06,889
+with precision, recall, F1 and ROC-AUC.
+
+17
+00:01:07,489 --> 00:01:10,778
+Today, we classify a point by looking at
+its neighbours.
+
+18
+00:01:11,878 --> 00:01:16,652
+By the end, you'll measure distance three
+ways: Euclidean, Manhattan and cosine.
+
+19
+00:01:17,127 --> 00:01:20,185
+Then you'll run K nearest neighbours, pick
+a good K, and see why scaling your data is
+
+20
+00:01:20,185 --> 00:01:23,244
+not optional.
+
+21
+00:01:26,794 --> 00:01:31,706
+Let's start in a tiny city drawn on a
+grid. Every block is one kilometre.
+
+22
+00:01:32,181 --> 00:01:36,519
+Your home is at one, one. College is at
+four, five. How far is it?
+
+23
+00:01:37,119 --> 00:01:40,476
+There are two answers, and they depend on
+whether you can fly.
+
+24
+00:01:41,076 --> 00:01:44,116
+If you could fly like a crow, you'd go in
+a straight line. That straight line is the
+
+25
+00:01:44,116 --> 00:01:47,156
+Euclidean distance.
+
+26
+00:01:47,756 --> 00:01:51,586
+To find it, make a right angled triangle.
+Going across, four minus one is three.
+
+27
+00:01:51,586 --> 00:01:55,416
+Going up, five minus one is four.
+
+28
+00:01:55,891 --> 00:01:59,261
+Square them and add. Nine plus sixteen is
+twenty five. Take the square root, and you
+
+29
+00:01:59,261 --> 00:02:02,631
+get five kilometres.
+
+30
+00:02:03,231 --> 00:02:06,490
+Yes, it's Pythagoras. That thing from
+school you swore you'd never use again.
+
+31
+00:02:06,490 --> 00:02:09,750
+Here it is, being useful.
+
+32
+00:02:10,475 --> 00:02:13,483
+So the rule is: take the difference in
+each direction, square it, add them up,
+
+33
+00:02:13,483 --> 00:02:16,491
+and take the square root.
+
+34
+00:02:17,091 --> 00:02:21,813
+And here's the nice part. With three
+features, like height, weight and age, you
+
+35
+00:02:21,813 --> 00:02:26,535
+just add a third squared difference. With
+fifty features, you add fifty.
+
+36
+00:02:27,135 --> 00:02:30,207
+You can't draw fifty dimensions. Nobody
+can. But the maths doesn't care. It just
+
+37
+00:02:30,207 --> 00:02:33,280
+keeps adding.
+
+38
+00:02:33,880 --> 00:02:37,226
+So when we say two customers are close,
+this is all it means. Small differences in
+
+39
+00:02:37,226 --> 00:02:40,572
+every feature, added up.
+
+40
+00:02:43,872 --> 00:02:47,110
+Now, unless you're a crow, you can't fly
+through buildings.
+
+41
+00:02:47,585 --> 00:02:52,595
+An auto rickshaw has to follow the roads.
+Across, and then up, block by block.
+
+42
+00:02:53,070 --> 00:02:55,948
+Across three, up four. Three plus four is
+seven kilometres. That's the Manhattan
+
+43
+00:02:55,948 --> 00:02:58,826
+distance.
+
+44
+00:02:59,426 --> 00:03:04,264
+Notice it's longer than five. Following
+the roads is never shorter than flying.
+
+45
+00:03:04,864 --> 00:03:09,512
+It's named after Manhattan in New York,
+where the streets are a neat grid. People
+
+46
+00:03:09,512 --> 00:03:14,160
+also call it the city block distance, or
+the taxicab distance.
+
+47
+00:03:14,760 --> 00:03:19,168
+The rule is even simpler. Take the
+difference in each direction, ignore any
+
+48
+00:03:19,168 --> 00:03:23,575
+minus signs, and add them up. No squares,
+no roots.
+
+49
+00:03:24,175 --> 00:03:28,718
+Here's something fun. This route is seven
+blocks. But so is this one, and this one.
+
+50
+00:03:28,718 --> 00:03:33,262
+Any route that never goes backwards is
+exactly seven.
+
+51
+00:03:33,987 --> 00:03:38,759
+The rickshaw driver will still take the
+long way. That part, maths can't fix.
+
+52
+00:03:39,484 --> 00:03:42,824
+So which one should you use? Euclidean is
+the default. It's what most tools use
+
+53
+00:03:42,824 --> 00:03:46,165
+unless you say otherwise.
+
+54
+00:03:46,640 --> 00:03:51,183
+Manhattan is handy when your features
+really are steps on a grid, or when you
+
+55
+00:03:51,183 --> 00:03:55,727
+don't want one huge difference to take
+over, because it doesn't square anything.
+
+56
+00:03:56,327 --> 00:03:59,464
+Squaring makes a big gap even bigger. A
+gap of ten becomes a hundred. Manhattan
+
+57
+00:03:59,464 --> 00:04:02,601
+keeps it at ten.
+
+58
+00:04:05,901 --> 00:04:09,274
+Distance has a problem with one kind of
+data: text.
+
+59
+00:04:09,749 --> 00:04:13,502
+Say we describe messages by counting two
+words. How many times they say cricket,
+
+60
+00:04:13,502 --> 00:04:17,254
+and how many times they say food.
+
+61
+00:04:17,729 --> 00:04:22,068
+Message A is a short text: cricket twice,
+food once. Message B is a long article:
+
+62
+00:04:22,068 --> 00:04:26,407
+cricket six times, food three times.
+
+63
+00:04:26,882 --> 00:04:30,803
+Message C is about lunch: cricket once,
+food three times.
+
+64
+00:04:31,404 --> 00:04:36,014
+Ask Euclidean distance which message is
+closest to A. It says C. A to C is two
+
+65
+00:04:36,014 --> 00:04:40,625
+point two four. A to B is four point four
+seven.
+
+66
+00:04:41,225 --> 00:04:44,792
+But that's wrong. A and B are about the
+same thing. B is just longer. Same
+
+67
+00:04:44,792 --> 00:04:48,358
+opinion, from someone who talks a lot.
+
+68
+00:04:49,083 --> 00:04:52,975
+Now draw each message as an arrow from
+zero. A and B point in exactly the same
+
+69
+00:04:52,975 --> 00:04:56,866
+direction. C points somewhere else.
+
+70
+00:04:57,466 --> 00:05:00,457
+Euclidean measured the gap between the
+tips. B's tip is far away only because B
+
+71
+00:05:00,457 --> 00:05:03,448
+is long.
+
+72
+00:05:04,048 --> 00:05:06,990
+Cosine similarity ignores how long the
+arrows are, and only looks at the angle
+
+73
+00:05:06,990 --> 00:05:09,932
+between them.
+
+74
+00:05:10,532 --> 00:05:13,268
+Same direction, the cosine is one. At
+right angles, it's zero, nothing in
+
+75
+00:05:13,268 --> 00:05:16,005
+common.
+
+76
+00:05:16,605 --> 00:05:20,444
+Pointing in opposite directions gives
+minus one. With word counts that can't
+
+77
+00:05:20,444 --> 00:05:24,282
+happen, because counts are never negative.
+
+78
+00:05:24,882 --> 00:05:28,942
+Here's how to compute it. Multiply
+matching numbers and add them. That's
+
+79
+00:05:28,942 --> 00:05:33,003
+called the dot product. Then divide by the
+two lengths.
+
+80
+00:05:33,478 --> 00:05:38,828
+For A and C: two times one, plus one times
+three, is five. The lengths are root five
+
+81
+00:05:38,828 --> 00:05:44,178
+and root ten. Five over root fifty is zero
+point seven one.
+
+82
+00:05:44,778 --> 00:05:48,096
+For A and B, it comes out to exactly one.
+So cosine says B is the closest match,
+
+83
+00:05:48,096 --> 00:05:51,415
+which is right.
+
+84
+00:05:52,015 --> 00:05:55,798
+That's why search engines and
+recommendation systems love cosine. They
+
+85
+00:05:55,798 --> 00:05:59,581
+care what a thing is about, not how big it
+is.
+
+86
+00:06:00,181 --> 00:06:02,694
+And if you want a distance instead of a
+similarity, just take one minus the
+
+87
+00:06:02,694 --> 00:06:05,206
+cosine.
+
+88
+00:06:08,506 --> 00:06:12,559
+Back to Meera's shop. Here are eighteen
+old customers. Height across, weight up.
+
+89
+00:06:12,559 --> 00:06:16,612
+Green kept a medium. Purple kept a large.
+
+90
+00:06:17,212 --> 00:06:19,373
+And here's Arjun. Where does he fit?
+
+91
+00:06:19,973 --> 00:06:24,640
+K nearest neighbours does exactly what the
+name says. Measure the distance from Arjun
+
+92
+00:06:24,640 --> 00:06:29,306
+to every customer. Pick the K closest. Let
+them vote.
+
+93
+00:06:29,906 --> 00:06:33,552
+Three steps. You could honestly do it with
+a ruler and a pencil.
+
+94
+00:06:34,152 --> 00:06:37,824
+Start with K equals one. Just the single
+closest person.
+
+95
+00:06:38,299 --> 00:06:44,216
+The closest is a large, only one point
+four away. So K equals one says: large.
+
+96
+00:06:44,816 --> 00:06:47,911
+But look where he's sitting. Right in the
+middle of the mediums. Maybe that one guy
+
+97
+00:06:47,911 --> 00:06:51,006
+just likes his shirts baggy.
+
+98
+00:06:51,731 --> 00:06:55,938
+Now K equals five. Grow the circle until
+it holds five people.
+
+99
+00:06:56,413 --> 00:07:01,026
+One large, four mediums. Four votes to
+one. Arjun gets a medium.
+
+100
+00:07:01,626 --> 00:07:04,224
+One odd neighbour can't outvote the whole
+street.
+
+101
+00:07:04,949 --> 00:07:09,162
+Here's the strange bit. KNN never learns
+anything. There's no line, no equation, no
+
+102
+00:07:09,162 --> 00:07:13,376
+training. It just keeps all the data.
+
+103
+00:07:13,976 --> 00:07:16,472
+All the work happens when a new person
+shows up. That's why it's called a lazy
+
+104
+00:07:16,472 --> 00:07:18,967
+learner.
+
+105
+00:07:19,442 --> 00:07:21,929
+It's the student who doesn't study, and
+just checks what the neighbours wrote
+
+106
+00:07:21,929 --> 00:07:24,416
+during the exam.
+
+107
+00:07:25,141 --> 00:07:29,866
+The cost of being lazy: with a million
+customers, every single prediction
+
+108
+00:07:29,866 --> 00:07:34,592
+measures a million distances. Fast to
+train, slow to predict.
+
+109
+00:07:35,192 --> 00:07:40,548
+And KNN works for numbers too. To guess
+Arjun's shoe size, take the five nearest
+
+110
+00:07:40,548 --> 00:07:45,904
+people and average their shoe sizes.
+That's KNN regression.
+
+111
+00:07:46,504 --> 00:07:51,630
+Same idea, different question. Vote to
+pick a class, average to predict a number.
+
+112
+00:07:54,930 --> 00:07:58,234
+So how do you pick K? Let's try K equals
+fifteen.
+
+113
+00:07:58,709 --> 00:08:01,428
+Now the circle holds almost everyone.
+Mediums are the bigger group, so it says
+
+114
+00:08:01,428 --> 00:08:04,146
+medium.
+
+115
+00:08:04,621 --> 00:08:09,156
+In fact, with K this big, it'll say medium
+for nearly anyone you ask. It stopped
+
+116
+00:08:09,156 --> 00:08:13,692
+looking at the neighbours, and started
+looking at the whole town.
+
+117
+00:08:14,292 --> 00:08:18,476
+So, K too small, and one weird neighbour
+decides everything. The answer jumps
+
+118
+00:08:18,476 --> 00:08:22,660
+around. That's overfitting, from episode
+four.
+
+119
+00:08:23,135 --> 00:08:27,544
+K too big, and everything blurs into the
+majority. That's underfitting.
+
+120
+00:08:28,144 --> 00:08:30,778
+The sweet spot is somewhere in the middle.
+For small data, five is a good first
+
+121
+00:08:30,778 --> 00:08:33,411
+guess.
+
+122
+00:08:34,011 --> 00:08:37,243
+The fix: try a few values of K, and keep
+the one that scores best on data the model
+
+123
+00:08:37,243 --> 00:08:40,475
+hasn't seen.
+
+124
+00:08:40,950 --> 00:08:45,774
+Like making chai a few ways, and keeping
+the one your whole family actually drinks.
+
+125
+00:08:46,249 --> 00:08:49,805
+A small tip. With two classes, pick an odd
+K, like three, five or seven. Then the
+
+126
+00:08:49,805 --> 00:08:53,362
+vote can never be a tie.
+
+127
+00:08:54,087 --> 00:08:57,317
+Now the trap that catches almost everyone:
+scaling.
+
+128
+00:08:57,792 --> 00:09:03,574
+Take two old customers. Dev is a hundred
+and seventy five centimetres, sixty two
+
+129
+00:09:03,574 --> 00:09:09,357
+kilos. Kabir is a hundred and seventy one,
+eighty kilos. Who's closer to Arjun?
+
+130
+00:09:09,832 --> 00:09:14,902
+In centimetres, Dev is eight point five
+away, and Kabir is ten. Dev wins.
+
+131
+00:09:15,502 --> 00:09:18,061
+Now someone types the heights in
+millimetres instead. Same people, same
+
+132
+00:09:18,061 --> 00:09:20,620
+bodies.
+
+133
+00:09:21,095 --> 00:09:25,482
+Suddenly Dev is thirty one away, and Kabir
+is fourteen. Kabir wins.
+
+134
+00:09:26,082 --> 00:09:29,508
+Nothing about these people changed. Only
+the ruler. Height is now in big numbers,
+
+135
+00:09:29,508 --> 00:09:32,935
+so it shouts over weight.
+
+136
+00:09:33,535 --> 00:09:38,275
+Distance just adds up raw numbers. It has
+no idea what a centimetre is.
+
+137
+00:09:38,875 --> 00:09:41,834
+The fix is to put every feature on the
+same scale before measuring. Standard
+
+138
+00:09:41,834 --> 00:09:44,793
+scaler does this.
+
+139
+00:09:45,268 --> 00:09:48,044
+It shifts each feature to an average of
+zero, and squeezes it so the typical
+
+140
+00:09:48,044 --> 00:09:50,819
+spread is one.
+
+141
+00:09:51,419 --> 00:09:55,830
+After that, height and weight get an equal
+say, whatever units you started with.
+
+142
+00:09:56,430 --> 00:10:00,030
+Rule of thumb: anything that uses distance
+needs scaling. KNN now, and clustering
+
+143
+00:10:00,030 --> 00:10:03,631
+later in the series.
+
+144
+00:10:04,231 --> 00:10:08,450
+Forget it, and your model quietly trusts
+whichever feature has the biggest numbers.
+
+145
+00:10:08,450 --> 00:10:12,669
+No error, no warning. Just wrong answers.
+
+146
+00:10:14,569 --> 00:10:19,052
+Let's do it in Python. First, the two
+distances from our grid city.
+
+147
+00:10:19,527 --> 00:10:22,867
+SciPy has both. Euclidean from one, one to
+four, five gives five. City block gives
+
+148
+00:10:22,867 --> 00:10:26,206
+seven.
+
+149
+00:10:26,681 --> 00:10:30,230
+And cosine similarity between A and the
+other two messages. One with B, zero point
+
+150
+00:10:30,230 --> 00:10:33,780
+seven one with C.
+
+151
+00:10:34,505 --> 00:10:37,301
+The round two at the end just keeps the
+output short.
+
+152
+00:10:37,901 --> 00:10:40,644
+Now Meera's customers. Heights in one
+list, weights in another, and the sizes
+
+153
+00:10:40,644 --> 00:10:43,388
+they kept.
+
+154
+00:10:43,863 --> 00:10:48,987
+Zip them into pairs, then try K equals
+one, five and fifteen on Arjun.
+
+155
+00:10:49,462 --> 00:10:52,814
+Large, medium, medium. Same as we got by
+hand.
+
+156
+00:10:53,414 --> 00:10:56,716
+And notice, fit does almost nothing here.
+It just stores the data. All the real work
+
+157
+00:10:56,716 --> 00:11:00,018
+happens in predict.
+
+158
+00:11:00,618 --> 00:11:04,748
+And the proper way is a pipeline. Standard
+scaler first, then KNN with five
+
+159
+00:11:04,748 --> 00:11:08,878
+neighbours. Now the units can never fool
+it.
+
+160
+00:11:09,603 --> 00:11:12,616
+Your turn. Add a third feature, like chest
+size, and see whether Arjun's answer
+
+161
+00:11:12,616 --> 00:11:15,629
+changes.
+
+162
+00:11:19,179 --> 00:11:20,070
+Quick recap.
+
+163
+00:11:20,545 --> 00:11:23,216
+One. Euclidean is the straight line.
+Manhattan is the city blocks: add up the
+
+164
+00:11:23,216 --> 00:11:25,886
+steps.
+
+165
+00:11:26,361 --> 00:11:31,767
+Two. Cosine looks at the angle between two
+arrows, not their length. Great for text.
+
+166
+00:11:32,242 --> 00:11:36,610
+Three. KNN measures the distance to
+everyone, and lets the K closest vote.
+
+167
+00:11:36,610 --> 00:11:40,978
+Pick K by testing, and always scale first.
+
+168
+00:11:42,328 --> 00:11:44,748
+Your task. Write down three friends'
+heights in centimetres and weights in
+
+169
+00:11:44,748 --> 00:11:47,168
+kilos.
+
+170
+00:11:47,643 --> 00:11:50,461
+Work out who's closest to you. Then switch
+height to millimetres, and see if the
+
+171
+00:11:50,461 --> 00:11:53,279
+answer changes.
+
+172
+00:11:54,629 --> 00:11:59,501
+Next episode: decision trees: how a model
+learns which questions to ask.
+
+173
+00:12:00,101 --> 00:12:00,940
+See you soon.
