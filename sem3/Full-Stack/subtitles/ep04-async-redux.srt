@@ -1,0 +1,724 @@
+1
+00:00:00,600 --> 00:00:03,952
+Loading spinners. Error messages. Retry
+buttons. Every app needs them, on almost
+
+2
+00:00:03,952 --> 00:00:07,304
+every screen.
+
+3
+00:00:07,904 --> 00:00:11,165
+And most of the code for them is the same
+thing, copied and pasted, with small
+
+4
+00:00:11,165 --> 00:00:14,426
+changes, and small bugs.
+
+5
+00:00:15,151 --> 00:00:19,160
+Today we learn the Redux way to talk to a
+server, and then a tool called RTK Query
+
+6
+00:00:19,160 --> 00:00:23,169
+that writes most of that code for you.
+
+7
+00:00:24,919 --> 00:00:30,317
+Last time, in episode 3, you built a Redux
+store with createSlice, connected it with
+
+8
+00:00:30,317 --> 00:00:35,715
+Provider, used useSelector and
+useDispatch, and stepped through DevTools.
+
+9
+00:00:36,315 --> 00:00:38,889
+Today, we fetch server data the Redux way.
+
+10
+00:00:39,989 --> 00:00:44,787
+By the end, you'll load data from your own
+API, show loading and error states
+
+11
+00:00:44,787 --> 00:00:49,586
+properly, and keep a cache that refreshes
+itself after you change something.
+
+12
+00:00:53,136 --> 00:00:58,257
+Remember the rule from last time. Reducers
+are pure. No fetching inside them.
+
+13
+00:00:58,857 --> 00:01:01,766
+So where does the fetch go? A reducer
+can't wait for the internet, and the
+
+14
+00:01:01,766 --> 00:01:04,676
+internet takes its time.
+
+15
+00:01:05,401 --> 00:01:08,285
+Every request lives through three moments.
+It starts. Then it either succeeds, or it
+
+16
+00:01:08,285 --> 00:01:11,168
+fails.
+
+17
+00:01:11,768 --> 00:01:16,226
+Think of three traffic lights. Yellow,
+pending, we're waiting. Green, fulfilled,
+
+18
+00:01:16,226 --> 00:01:20,683
+the data arrived. Red, rejected, something
+went wrong.
+
+19
+00:01:21,533 --> 00:01:25,507
+Every async thing in your app has this
+shape. Logging in. Saving a form.
+
+20
+00:01:25,507 --> 00:01:29,481
+Uploading a photo. Three lights, every
+time.
+
+21
+00:01:30,206 --> 00:01:34,001
+Your screen should match the light. Yellow
+shows a spinner. Green shows the list. Red
+
+22
+00:01:34,001 --> 00:01:37,796
+shows an error and a Retry button.
+
+23
+00:01:38,646 --> 00:01:41,916
+The beginner way is a useEffect plus three
+useStates in every component. loading,
+
+24
+00:01:41,916 --> 00:01:45,186
+error and data.
+
+25
+00:01:45,786 --> 00:01:49,346
+Do that on twenty screens, and you have
+twenty slightly different copies of the
+
+26
+00:01:49,346 --> 00:01:52,906
+same logic. One of them forgets to reset
+the error. Guess which one your users find
+
+27
+00:01:52,906 --> 00:01:56,466
+first.
+
+28
+00:01:57,191 --> 00:02:00,246
+There are better tools. Let's meet them
+one at a time, starting with the one
+
+29
+00:02:00,246 --> 00:02:03,302
+closest to what you already know.
+
+30
+00:02:06,852 --> 00:02:10,884
+First tool. createAsyncThunk. A thunk is
+just a function that does some slow work,
+
+31
+00:02:10,884 --> 00:02:14,915
+and dispatches actions as it goes.
+
+32
+00:02:15,515 --> 00:02:20,246
+The word thunk sounds like something
+falling down the stairs. It's an old
+
+33
+00:02:20,246 --> 00:02:24,977
+programming word for a function that does
+its work later. That's all it means.
+
+34
+00:02:25,702 --> 00:02:30,290
+Here's one. We give it a name, products
+slash fetch, and an async function. It
+
+35
+00:02:30,290 --> 00:02:34,878
+calls our API, waits for the answer, and
+returns the JSON.
+
+36
+00:02:35,728 --> 00:02:41,023
+And here's the nice part. You never
+dispatch the three lights yourself. When
+
+37
+00:02:41,023 --> 00:02:46,319
+it starts, it dispatches pending. If the
+function returns, it dispatches fulfilled,
+
+38
+00:02:46,319 --> 00:02:51,614
+with that return value as the payload. If
+it throws, it dispatches rejected.
+
+39
+00:02:52,464 --> 00:02:57,360
+You can pass it an argument too. Call
+fetchProducts with a category, and the
+
+40
+00:02:57,360 --> 00:03:02,255
+async function receives it as its first
+input. Handy for search pages.
+
+41
+00:03:02,980 --> 00:03:07,614
+One trap. fetch does not throw for a 404
+or a 500. To fetch, any answer is still an
+
+42
+00:03:07,614 --> 00:03:12,249
+answer. So check res dot ok, and if it's
+false, use rejectWithValue to send a
+
+43
+00:03:12,249 --> 00:03:16,883
+proper error.
+
+44
+00:03:17,733 --> 00:03:22,748
+The rejected case then gets your message
+in action dot payload, so the screen can
+
+45
+00:03:22,748 --> 00:03:27,764
+say something useful, like server said
+500, instead of just oops.
+
+46
+00:03:28,489 --> 00:03:32,476
+To start it, you dispatch it like any
+action. Usually inside a useEffect, when
+
+47
+00:03:32,476 --> 00:03:36,464
+the page opens. dispatch, fetchProducts.
+
+48
+00:03:39,889 --> 00:03:44,322
+Now the slice needs to remember which
+light is on. So the state gets three
+
+49
+00:03:44,322 --> 00:03:48,755
+fields. items, a status that starts as
+idle, and an error.
+
+50
+00:03:49,480 --> 00:03:53,688
+These actions were made outside the slice,
+by the thunk. So they don't go in
+
+51
+00:03:53,688 --> 00:03:57,896
+reducers. They go in a second place called
+extraReducers.
+
+52
+00:03:58,621 --> 00:04:01,404
+It gives you a builder. You add one case
+per light.
+
+53
+00:04:01,879 --> 00:04:04,076
+On pending, set status to loading.
+
+54
+00:04:04,676 --> 00:04:09,199
+On fulfilled, set status to succeeded, and
+put the payload into items.
+
+55
+00:04:09,799 --> 00:04:13,736
+On rejected, set status to failed, and
+save the error message.
+
+56
+00:04:14,586 --> 00:04:19,025
+Why start with idle, and not loading?
+Because nothing has been asked yet. That
+
+57
+00:04:19,025 --> 00:04:23,465
+lets the page fetch only once, while the
+status is still idle.
+
+58
+00:04:24,315 --> 00:04:29,392
+The component just reads status with
+useSelector, and picks what to show.
+
+59
+00:04:29,392 --> 00:04:34,468
+Loading, a spinner. Failed, the error with
+a Retry button. Succeeded, the list.
+
+60
+00:04:35,193 --> 00:04:39,528
+The order matters here. Check loading and
+failed first, and only then use the items.
+
+61
+00:04:39,528 --> 00:04:43,864
+Otherwise you'll try to show a list that
+isn't there yet.
+
+62
+00:04:44,589 --> 00:04:47,594
+And Retry? It just dispatches
+fetchProducts again. The lights go yellow,
+
+63
+00:04:47,594 --> 00:04:50,599
+then hopefully green.
+
+64
+00:04:51,324 --> 00:04:56,675
+Open Redux DevTools while this runs, and
+you'll see the actions appear on their
+
+65
+00:04:56,675 --> 00:05:02,026
+own. products slash fetch slash pending,
+then fulfilled. That's the thunk talking.
+
+66
+00:05:02,751 --> 00:05:06,382
+Picture Asha opening the shop on a slow
+train. She sees the spinner for three
+
+67
+00:05:06,382 --> 00:05:10,013
+seconds instead of a blank page, and she
+doesn't think your app is broken. That's
+
+68
+00:05:10,013 --> 00:05:13,644
+the whole point.
+
+69
+00:05:14,494 --> 00:05:18,792
+Try it yourself. Start your Express API
+from episode two. Write fetchProducts, add
+
+70
+00:05:18,792 --> 00:05:23,089
+the three cases, and show a spinner, the
+list, or an error. Then stop the server
+
+71
+00:05:23,089 --> 00:05:27,387
+and watch the red light.
+
+72
+00:05:31,187 --> 00:05:34,230
+That worked. But look at the code. A
+thunk, a slice, three cases, a useEffect,
+
+73
+00:05:34,230 --> 00:05:37,274
+for one list.
+
+74
+00:05:37,874 --> 00:05:41,414
+Now picture fifteen endpoints. Products,
+users, orders, reviews. That's a lot of
+
+75
+00:05:41,414 --> 00:05:44,953
+copy and paste, again.
+
+76
+00:05:45,803 --> 00:05:50,990
+RTK Query fixes this. It comes inside
+Redux Toolkit, so there's nothing new to
+
+77
+00:05:50,990 --> 00:05:56,178
+install. You describe each endpoint once,
+and it writes the rest.
+
+78
+00:05:56,903 --> 00:06:01,094
+Here's the whole thing. createApi, with a
+reducerPath, a baseQuery that knows your
+
+79
+00:06:01,094 --> 00:06:05,284
+API's address, and a list of endpoints.
+
+80
+00:06:06,134 --> 00:06:09,566
+getProducts is a query. That means it
+reads data. Its query function just
+
+81
+00:06:09,566 --> 00:06:12,998
+returns the path, products.
+
+82
+00:06:13,723 --> 00:06:17,773
+addProduct is a mutation. That means it
+changes data. It returns the path, the
+
+83
+00:06:17,773 --> 00:06:21,822
+method POST, and the body to send.
+
+84
+00:06:22,672 --> 00:06:27,653
+From this, RTK Query generates hooks for
+you, with names built from your endpoint
+
+85
+00:06:27,653 --> 00:06:32,633
+names. useGetProductsQuery and
+useAddProductMutation.
+
+86
+00:06:33,483 --> 00:06:38,345
+One last step. Add the api to the store.
+Its reducer under its reducerPath, and its
+
+87
+00:06:38,345 --> 00:06:43,207
+middleware, which does the actual fetching
+and caching.
+
+88
+00:06:43,932 --> 00:06:48,866
+And remember the three cases we wrote by
+hand? RTK Query keeps the very same three
+
+89
+00:06:48,866 --> 00:06:53,799
+lights inside, in its own slice. You just
+never write them.
+
+90
+00:06:54,524 --> 00:06:59,860
+Same feature, side by side. The thunk
+version was about forty lines over three
+
+91
+00:06:59,860 --> 00:07:05,195
+files. This one is about fifteen. And it
+does more, because it caches too.
+
+92
+00:07:08,620 --> 00:07:11,328
+Now the component. Look how short this is.
+
+93
+00:07:11,803 --> 00:07:16,395
+Call useGetProductsQuery, and pull out
+data, isLoading and isError.
+
+94
+00:07:16,995 --> 00:07:21,608
+Need one product, not all of them? Write a
+getProduct query that takes an id, and
+
+95
+00:07:21,608 --> 00:07:26,221
+call its hook with that id. Each id gets
+its own spot.
+
+96
+00:07:26,946 --> 00:07:30,423
+No useEffect. No slice. No three cases.
+The same three lights, handed to you as
+
+97
+00:07:30,423 --> 00:07:33,900
+true or false.
+
+98
+00:07:34,625 --> 00:07:37,283
+If isLoading, show the spinner. If
+isError, show the error. Otherwise map
+
+99
+00:07:37,283 --> 00:07:39,941
+over data.
+
+100
+00:07:40,791 --> 00:07:44,654
+There's more in that object when you need
+it. isFetching is true during a background
+
+101
+00:07:44,654 --> 00:07:48,517
+refresh, while the old data still shows.
+And refetch is a function, for a manual
+
+102
+00:07:48,517 --> 00:07:52,380
+refresh button.
+
+103
+00:07:53,230 --> 00:07:57,636
+For changing data, useAddProductMutation
+gives you a pair. A function to call, and
+
+104
+00:07:57,636 --> 00:08:02,043
+an object that tells you how that call is
+going.
+
+105
+00:08:02,768 --> 00:08:07,442
+The form's submit calls addProduct with
+the new product. While it's sending,
+
+106
+00:08:07,442 --> 00:08:12,116
+isLoading is true, so you can disable the
+button and stop double clicks.
+
+107
+00:08:12,966 --> 00:08:16,784
+Want to know if it worked? Call unwrap on
+it, inside try and catch. It gives you the
+
+108
+00:08:16,784 --> 00:08:20,601
+server's answer, or throws the error.
+
+109
+00:08:21,326 --> 00:08:25,672
+In a real app you'd show a small message
+instead of an alert. Saved, or could not
+
+110
+00:08:25,672 --> 00:08:30,019
+save. People like to know their click did
+something.
+
+111
+00:08:33,444 --> 00:08:38,853
+Here's the clever part. RTK Query keeps
+every answer on a shelf, called the cache.
+
+112
+00:08:39,453 --> 00:08:43,276
+Say the navbar and the product page both
+call useGetProductsQuery. You might expect
+
+113
+00:08:43,276 --> 00:08:47,100
+two requests. You get one. The second
+component finds the answer already on the
+
+114
+00:08:47,100 --> 00:08:50,923
+shelf.
+
+115
+00:08:51,773 --> 00:08:56,446
+And when nobody is using an answer
+anymore, it stays on the shelf for sixty
+
+116
+00:08:56,446 --> 00:09:01,120
+seconds by default. Come back quickly, and
+the page is instant.
+
+117
+00:09:01,970 --> 00:09:05,613
+You can even ask it to refresh on a timer,
+with pollingInterval. Good for a live
+
+118
+00:09:05,613 --> 00:09:09,257
+score, or an order status page.
+
+119
+00:09:10,107 --> 00:09:13,953
+But now there's a problem. Ravi adds a
+lamp. The server has it. The shelf still
+
+120
+00:09:13,953 --> 00:09:17,798
+holds the old list, without the lamp. Ravi
+stares at the screen and wonders if his
+
+121
+00:09:17,798 --> 00:09:21,644
+click did anything.
+
+122
+00:09:22,494 --> 00:09:26,084
+The fix is tags. Think of sticky notes on
+the shelf. The getProducts query says it
+
+123
+00:09:26,084 --> 00:09:29,675
+provides the tag Products.
+
+124
+00:09:30,275 --> 00:09:34,414
+The addProduct mutation says it
+invalidates the tag Products.
+
+125
+00:09:35,014 --> 00:09:40,596
+So the moment addProduct succeeds, every
+answer with that sticky note gets knocked
+
+126
+00:09:40,596 --> 00:09:46,177
+off the shelf. Any component still showing
+it refetches, by itself. The lamp appears.
+
+127
+00:09:47,152 --> 00:09:49,713
+You didn't write a single refetch call.
+You just described which data depends on
+
+128
+00:09:49,713 --> 00:09:52,273
+which.
+
+129
+00:09:53,123 --> 00:09:56,822
+Open the Network tab in your browser while
+you do this. After the mutation, you'll
+
+130
+00:09:56,822 --> 00:10:00,520
+see exactly one new request go out.
+
+131
+00:10:01,245 --> 00:10:05,806
+Tags can be more precise too, like Product
+number seven, so editing one product
+
+132
+00:10:05,806 --> 00:10:10,368
+refetches only that one. But start with
+the simple version.
+
+133
+00:10:11,093 --> 00:10:15,774
+So, which tool when? Data that lives on a
+server, lists, profiles, orders, use RTK
+
+134
+00:10:15,774 --> 00:10:20,456
+Query. Things that live only in the app,
+like the cart before checkout, or which
+
+135
+00:10:20,456 --> 00:10:25,137
+tab is open, use normal slices.
+
+136
+00:10:25,862 --> 00:10:29,742
+And createAsyncThunk is still handy for
+one-off jobs with several steps, like
+
+137
+00:10:29,742 --> 00:10:33,622
+uploading a file and then saving its link.
+
+138
+00:10:34,472 --> 00:10:38,308
+And yes, one app can use all three. RTK
+Query for the products, a slice for the
+
+139
+00:10:38,308 --> 00:10:42,143
+cart, and a thunk for checkout.
+
+140
+00:10:43,243 --> 00:10:47,720
+Try it yourself. Replace your thunk with
+createApi. Add getProducts with
+
+141
+00:10:47,720 --> 00:10:52,198
+providesTags, and addProduct with
+invalidatesTags. Add a product from a
+
+142
+00:10:52,198 --> 00:10:56,675
+form, and watch the list refresh on its
+own.
+
+143
+00:11:00,475 --> 00:11:04,700
+One. createAsyncThunk dispatches pending,
+fulfilled and rejected for you, and
+
+144
+00:11:04,700 --> 00:11:08,925
+extraReducers turns them into a status.
+
+145
+00:11:09,650 --> 00:11:13,780
+Two. createApi describes endpoints once,
+and gives you hooks like
+
+146
+00:11:13,780 --> 00:11:17,910
+useGetProductsQuery and
+useAddProductMutation.
+
+147
+00:11:18,635 --> 00:11:24,049
+Three. The cache shares answers, and tags
+refetch the right data after a mutation.
+
+148
+00:11:25,399 --> 00:11:29,404
+Your task. Build a products page on your
+own Express API with RTK Query, with a
+
+149
+00:11:29,404 --> 00:11:33,410
+spinner and an error message.
+
+150
+00:11:34,010 --> 00:11:37,628
+Add a form that creates a product, and
+make the list refresh with tags. Bonus:
+
+151
+00:11:37,628 --> 00:11:41,246
+disable the button while it saves.
+
+152
+00:11:42,846 --> 00:11:46,397
+Next episode: advanced hooks: making React
+fast.
+
+153
+00:11:46,997 --> 00:11:47,838
+See you soon.
