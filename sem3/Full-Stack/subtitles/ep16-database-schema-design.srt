@@ -1,0 +1,655 @@
+1
+00:00:00,600 --> 00:00:04,228
+Every app you love is, underneath, a few
+tables and the lines between them. Users.
+
+2
+00:00:04,228 --> 00:00:07,855
+Posts. Likes. Follows.
+
+3
+00:00:08,455 --> 00:00:12,406
+Get those tables right on day one, and
+features are easy to add. Get them wrong,
+
+4
+00:00:12,406 --> 00:00:16,358
+and six months later you're rewriting half
+the app while it's running. Like changing
+
+5
+00:00:16,358 --> 00:00:20,309
+a tyre on a moving bus.
+
+6
+00:00:21,034 --> 00:00:24,690
+Today we design a database the proper way,
+on paper first, and we'll finish with a
+
+7
+00:00:24,690 --> 00:00:28,345
+real Instagram style schema.
+
+8
+00:00:30,095 --> 00:00:36,618
+Last time, in episode 15, you built a
+WebRTC call with getUserMedia,
+
+9
+00:00:36,618 --> 00:00:43,140
+RTCPeerConnection, SDP, ICE, STUN, TURN, a
+signalling server and a data channel.
+
+10
+00:00:43,740 --> 00:00:47,594
+Today, we design a database the right way,
+on paper first.
+
+11
+00:00:48,694 --> 00:00:52,668
+By the end, you'll draw an ER diagram, use
+primary and foreign keys, normalise a
+
+12
+00:00:52,668 --> 00:00:56,643
+messy table, add the right indexes, design
+an Instagram schema, and spot slow
+
+13
+00:00:56,643 --> 00:01:00,617
+queries.
+
+14
+00:01:04,167 --> 00:01:07,832
+Step one isn't code. It's a drawing,
+called an ER diagram. E R stands for
+
+15
+00:01:07,832 --> 00:01:11,497
+entity relationship.
+
+16
+00:01:12,097 --> 00:01:16,252
+An entity is a thing your app stores. A
+user. A post. A comment. Each one becomes
+
+17
+00:01:16,252 --> 00:01:20,406
+a table. Draw each as a box.
+
+18
+00:01:21,131 --> 00:01:26,119
+Attributes are the facts about each thing.
+A user has a username, an email, a created
+
+19
+00:01:26,119 --> 00:01:31,107
+date. These become columns. Write them
+inside the box.
+
+20
+00:01:31,832 --> 00:01:36,604
+Relationships are the lines between the
+boxes. A user writes many posts. A post
+
+21
+00:01:36,604 --> 00:01:41,375
+has many comments. You write the
+relationship on the line.
+
+22
+00:01:42,100 --> 00:01:45,957
+The ends of each line show how many. One
+user, many posts. That's one to many. A
+
+23
+00:01:45,957 --> 00:01:49,813
+little fork at the many end, called crow's
+foot notation, because it looks like a
+
+24
+00:01:49,813 --> 00:01:53,670
+bird's foot.
+
+25
+00:01:54,395 --> 00:01:59,341
+There are three kinds. One to one, like a
+user and their profile settings. One to
+
+26
+00:01:59,341 --> 00:02:04,287
+many, like a user and their posts. And
+many to many, like students and courses. A
+
+27
+00:02:04,287 --> 00:02:09,233
+student takes many courses, and a course
+has many students.
+
+28
+00:02:10,083 --> 00:02:14,598
+Why draw first? Because moving a box on
+paper costs nothing. Moving a column in a
+
+29
+00:02:14,598 --> 00:02:19,112
+live database with a million rows costs a
+weekend.
+
+30
+00:02:19,962 --> 00:02:24,550
+A small habit that pays off. Name tables
+as plural nouns, like users and posts, and
+
+31
+00:02:24,550 --> 00:02:29,138
+columns in snake case, like created
+underscore at. Pick one style, and stick
+
+32
+00:02:29,138 --> 00:02:33,726
+with it. Future you will be grateful.
+
+33
+00:02:34,576 --> 00:02:39,268
+Try it yourself. Pick an app you use,
+maybe a food delivery app. Draw its boxes
+
+34
+00:02:39,268 --> 00:02:43,960
+and lines on paper. Users, restaurants,
+dishes, orders. Mark each line as one to
+
+35
+00:02:43,960 --> 00:02:48,652
+one, one to many, or many to many.
+
+36
+00:02:52,452 --> 00:02:57,850
+Now keys. Every row needs a way to point
+at it, exactly. That's the primary key.
+
+37
+00:02:58,450 --> 00:03:03,982
+A primary key is unique, and never empty.
+Usually it's just a number that counts up,
+
+38
+00:03:03,982 --> 00:03:09,514
+or a long random id. Not the email,
+because people change their emails.
+
+39
+00:03:10,239 --> 00:03:14,378
+A foreign key is a column that points to a
+primary key in another table. The posts
+
+40
+00:03:14,378 --> 00:03:18,516
+table has a user id column, that points to
+the users table. That's how a post knows
+
+41
+00:03:18,516 --> 00:03:22,655
+its author.
+
+42
+00:03:23,380 --> 00:03:28,282
+And the database guards it for you. Try to
+add a post for user number nine nine nine,
+
+43
+00:03:28,282 --> 00:03:33,184
+who doesn't exist, and the database
+refuses. That's called referential
+
+44
+00:03:33,184 --> 00:03:38,086
+integrity. Fancy name, simple idea: no
+pointing at nothing.
+
+45
+00:03:38,811 --> 00:03:43,212
+You also decide what happens when a user
+is deleted. ON DELETE CASCADE deletes
+
+46
+00:03:43,212 --> 00:03:47,613
+their posts too. ON DELETE SET NULL keeps
+the posts, but with no author. Choose on
+
+47
+00:03:47,613 --> 00:03:52,014
+purpose, not by accident.
+
+48
+00:03:52,864 --> 00:03:56,780
+Many to many needs one extra trick. You
+can't put a list in a single column, so
+
+49
+00:03:56,780 --> 00:04:00,696
+you add a middle table, called a join
+table.
+
+50
+00:04:01,421 --> 00:04:06,193
+For students and courses, the enrollments
+table has just two columns. student id and
+
+51
+00:04:06,193 --> 00:04:10,966
+course id. Each row says, this student
+takes this course. The two together form
+
+52
+00:04:10,966 --> 00:04:15,738
+the primary key, so nobody enrols twice.
+
+53
+00:04:16,588 --> 00:04:22,587
+One more choice: counting numbers, or
+random ids. Numbers are small and fast,
+
+54
+00:04:22,587 --> 00:04:28,587
+but they quietly tell the world how many
+users you have. Random ids, called UUIDs,
+
+55
+00:04:28,587 --> 00:04:34,586
+hide that, and they're easier when several
+servers create rows at the same time.
+
+56
+00:04:37,636 --> 00:04:43,616
+Next, normalisation. It sounds scary. It
+just means: store each fact in one place.
+
+57
+00:04:44,216 --> 00:04:48,674
+Here's a messy orders table. Order id,
+customer name, customer city, and a
+
+58
+00:04:48,674 --> 00:04:53,133
+products column holding pen comma book
+comma mug.
+
+59
+00:04:53,858 --> 00:04:59,029
+First normal form, 1NF: one value per
+cell. No lists inside a cell. So we split
+
+60
+00:04:59,029 --> 00:05:04,200
+the products into separate rows, one
+product per row.
+
+61
+00:05:04,925 --> 00:05:08,784
+But now look. Asha's city is written in
+every one of her rows. If she moves from
+
+62
+00:05:08,784 --> 00:05:12,642
+Pune to Chennai, you have to update ten
+rows, and if you miss one, your data
+
+63
+00:05:12,642 --> 00:05:16,501
+argues with itself.
+
+64
+00:05:17,226 --> 00:05:21,754
+Second normal form, 2NF, says: every
+column must depend on the whole key, not
+
+65
+00:05:21,754 --> 00:05:26,283
+just part of it. Customer city depends on
+the customer, not on the order. So
+
+66
+00:05:26,283 --> 00:05:30,811
+customers get their own table.
+
+67
+00:05:31,536 --> 00:05:36,011
+Third normal form, 3NF, says: no column
+should depend on another non key column.
+
+68
+00:05:36,011 --> 00:05:40,485
+If you store a pincode and the city, the
+city depends on the pincode. Move it out,
+
+69
+00:05:40,485 --> 00:05:44,960
+into its own table.
+
+70
+00:05:45,810 --> 00:05:49,084
+The rule of thumb people remember: every
+column depends on the key, the whole key,
+
+71
+00:05:49,084 --> 00:05:52,357
+and nothing but the key.
+
+72
+00:05:53,207 --> 00:05:58,415
+So when do you break the rules on purpose?
+When reads are slow. Instagram shows a
+
+73
+00:05:58,415 --> 00:06:03,623
+like count on every post. Counting a
+million likes every time is slow, so you
+
+74
+00:06:03,623 --> 00:06:08,831
+store a likes count column right on the
+post, and update it when someone likes.
+
+75
+00:06:09,681 --> 00:06:14,275
+That's denormalising. You trade a little
+duplication for speed. Normalise first,
+
+76
+00:06:14,275 --> 00:06:18,870
+then denormalise only the spots that are
+actually slow.
+
+77
+00:06:19,720 --> 00:06:24,223
+Quick check. An orders table that copies
+the product's price into each order. Bad
+
+78
+00:06:24,223 --> 00:06:28,726
+duplication? Actually, no. The price at
+the time of the order should never change,
+
+79
+00:06:28,726 --> 00:06:33,230
+even if the shop changes it later.
+Duplication is only a bug when the two
+
+80
+00:06:33,230 --> 00:06:37,733
+copies are supposed to match.
+
+81
+00:06:40,783 --> 00:06:44,352
+Now indexes. We met them in MongoDB in
+episode ten, and SQL databases work the
+
+82
+00:06:44,352 --> 00:06:47,922
+same way.
+
+83
+00:06:48,522 --> 00:06:52,661
+Without an index, finding posts by user id
+means reading every single row. With an
+
+84
+00:06:52,661 --> 00:06:56,800
+index on user id, the database jumps
+straight there, like the index at the back
+
+85
+00:06:56,800 --> 00:07:00,939
+of a textbook.
+
+86
+00:07:01,664 --> 00:07:06,796
+Primary keys get an index automatically.
+Foreign keys usually don't, in Postgres.
+
+87
+00:07:06,796 --> 00:07:11,927
+So add one yourself on every foreign key
+you filter or join on.
+
+88
+00:07:12,652 --> 00:07:17,773
+A composite index covers two columns, like
+user id and created at, for show this
+
+89
+00:07:17,773 --> 00:07:22,894
+user's newest posts. Order matters. It
+helps queries on user id, or user id plus
+
+90
+00:07:22,894 --> 00:07:28,015
+created at. Not created at alone.
+
+91
+00:07:28,865 --> 00:07:34,516
+But don't index everything. Every index
+makes writes slower, because the index has
+
+92
+00:07:34,516 --> 00:07:40,167
+to be updated too. Index the columns you
+search, sort and join on. Nothing else.
+
+93
+00:07:41,017 --> 00:07:46,277
+You can also make an index unique. A
+unique index on email means the database
+
+94
+00:07:46,277 --> 00:07:51,538
+itself refuses a second account with the
+same email, even if two sign ups arrive in
+
+95
+00:07:51,538 --> 00:07:56,798
+the same millisecond. Your app code alone
+can't promise that.
+
+96
+00:07:59,848 --> 00:08:06,020
+Let's design a real one. A mini Instagram.
+Users, posts, comments, likes and follows.
+
+97
+00:08:06,620 --> 00:08:12,285
+users: id, username, email, created at.
+username and email are unique.
+
+98
+00:08:13,010 --> 00:08:16,924
+posts: id, user id pointing to users,
+image url, caption, created at. One user,
+
+99
+00:08:16,924 --> 00:08:20,839
+many posts.
+
+100
+00:08:21,564 --> 00:08:25,500
+comments: id, post id, user id, text,
+created at. Each comment belongs to one
+
+101
+00:08:25,500 --> 00:08:29,437
+post and one user.
+
+102
+00:08:30,162 --> 00:08:34,525
+likes is a join table. user id and post
+id, and the pair is the primary key, so
+
+103
+00:08:34,525 --> 00:08:38,888
+you can't like the same post twice.
+
+104
+00:08:39,613 --> 00:08:45,042
+follows is the clever one. follower id and
+following id, and both point to the same
+
+105
+00:08:45,042 --> 00:08:50,471
+users table. When Ravi follows Meera,
+that's one row. Ravi, Meera.
+
+106
+00:08:51,321 --> 00:08:56,922
+Then the feed query: posts from people I
+follow, newest first. Join follows to
+
+107
+00:08:56,922 --> 00:09:02,524
+posts, where follower id is me, order by
+created at. And yes, add an index on posts
+
+108
+00:09:02,524 --> 00:09:08,125
+user id and created at, because this query
+runs constantly.
+
+109
+00:09:08,976 --> 00:09:13,212
+And notice what's missing: a followers
+count. We'd add it later, denormalised,
+
+110
+00:09:13,212 --> 00:09:17,448
+only once counting followers actually gets
+slow.
+
+111
+00:09:18,298 --> 00:09:23,415
+Try it yourself. Create these five tables
+in Postgres or SQLite, insert three users
+
+112
+00:09:23,415 --> 00:09:28,532
+and a few posts, and write the feed query
+for one user.
+
+113
+00:09:32,332 --> 00:09:36,324
+Last part. Your query works, but it's
+slow. How do you find out why?
+
+114
+00:09:36,924 --> 00:09:42,378
+Put EXPLAIN ANALYZE in front of it. The
+database tells you its plan. If you see
+
+115
+00:09:42,378 --> 00:09:47,832
+seq scan on a big table, it's reading
+every row. That's usually a missing index.
+
+116
+00:09:48,557 --> 00:09:53,206
+Second, select only what you need. SELECT
+star pulls every column, including big
+
+117
+00:09:53,206 --> 00:09:57,856
+ones like long captions, across the
+network, for nothing.
+
+118
+00:09:58,581 --> 00:10:02,788
+Third, watch for the N plus one problem.
+You load fifty posts, then run one more
+
+119
+00:10:02,788 --> 00:10:06,996
+query per post to get the author. That's
+fifty one queries. Use one join instead,
+
+120
+00:10:06,996 --> 00:10:11,203
+and it's one query.
+
+121
+00:10:12,053 --> 00:10:16,406
+Fourth, paginate. Never load ten thousand
+rows to show twenty. LIMIT and the cursor
+
+122
+00:10:16,406 --> 00:10:20,759
+trick from episode fourteen work here too.
+
+123
+00:10:21,609 --> 00:10:26,102
+And finally, measure before you fix. Most
+apps have one or two slow queries doing
+
+124
+00:10:26,102 --> 00:10:30,594
+all the damage. Find those, and leave the
+rest alone.
+
+125
+00:10:31,444 --> 00:10:37,015
+One gentle warning. Tools like Prisma or
+Sequelize write SQL for you, which is
+
+126
+00:10:37,015 --> 00:10:42,585
+great. But they also make the N plus one
+problem very easy to create without
+
+127
+00:10:42,585 --> 00:10:48,156
+noticing. Turn on query logging while you
+develop, and read what they actually send.
+
+128
+00:10:51,206 --> 00:10:56,896
+One. Draw the ER diagram first: entities,
+attributes, and the lines between them.
+
+129
+00:10:57,621 --> 00:11:01,376
+Two. Normalise to cut duplicates, so each
+fact lives in one place. Denormalise only
+
+130
+00:11:01,376 --> 00:11:05,130
+where reads are slow.
+
+131
+00:11:05,855 --> 00:11:09,098
+Three. Index the columns you filter, sort
+and join on, and use EXPLAIN to find slow
+
+132
+00:11:09,098 --> 00:11:12,340
+queries.
+
+133
+00:11:13,690 --> 00:11:19,367
+Your task. Draw the ER diagram for a food
+delivery app, with keys on every line.
+
+134
+00:11:19,967 --> 00:11:23,702
+Then build it in Postgres, normalise it to
+3NF, and use EXPLAIN on your three most
+
+135
+00:11:23,702 --> 00:11:27,436
+common queries.
+
+136
+00:11:29,036 --> 00:11:32,274
+Next episode: what happens when you type a
+URL.
+
+137
+00:11:32,874 --> 00:11:33,715
+See you soon.

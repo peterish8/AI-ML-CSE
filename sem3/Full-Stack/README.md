@@ -23,7 +23,7 @@ Frontend state and speed first, then the database layer, then real-time communic
 | 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | 11:12 | [Watch](ep13-server-sent-events.mp4) | [srt](subtitles/ep13-server-sent-events.srt) |
 | 14 | Building real-time features: chat, typing, presence and notifications | 11:31 | [Watch](ep14-building-real-time-features.mp4) | [srt](subtitles/ep14-building-real-time-features.srt) |
 | 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | 11:04 | [Watch](ep15-webrtc.mp4) | [srt](subtitles/ep15-webrtc.srt) |
-| 16 | Database schema design: ER diagrams, keys, normalisation and query speed | ~15 min | coming soon |  |
+| 16 | Database schema design: ER diagrams, keys, normalisation and query speed | 11:37 | [Watch](ep16-database-schema-design.mp4) | [srt](subtitles/ep16-database-schema-design.srt) |
 | 17 | What happens when you type a URL: DNS, TCP, TLS, HTTP and reverse proxies | ~15 min | coming soon |  |
 | 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | ~13 min | coming soon |  |
 | 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | ~14 min | coming soon |  |
