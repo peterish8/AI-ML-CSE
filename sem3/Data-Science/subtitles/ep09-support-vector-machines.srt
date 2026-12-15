@@ -1,0 +1,851 @@
+1
+00:00:00,600 --> 00:00:03,443
+Here's a puzzle. Red dots in the middle,
+like a bullseye. Blue dots in a ring all
+
+2
+00:00:03,443 --> 00:00:06,286
+around them.
+
+3
+00:00:06,761 --> 00:00:09,660
+Your job: draw one straight line that puts
+all the red on one side, and all the blue
+
+4
+00:00:09,660 --> 00:00:12,559
+on the other.
+
+5
+00:00:13,159 --> 00:00:15,997
+Go on. Try it flat. Try it slanted. Every
+line you draw slices right through the
+
+6
+00:00:15,997 --> 00:00:18,836
+ring.
+
+7
+00:00:19,436 --> 00:00:22,546
+You could try all day. A straight line
+just can't do it.
+
+8
+00:00:23,146 --> 00:00:27,078
+People have tried. It usually ends with a
+very messy whiteboard.
+
+9
+00:00:27,678 --> 00:00:31,856
+Today's model, the support vector machine,
+has a sneaky answer. Don't cut the dots
+
+10
+00:00:31,856 --> 00:00:36,035
+down here. Lift them up first, and cut
+them up there.
+
+11
+00:00:37,535 --> 00:00:41,820
+Last time, in episode 8, you built a tree
+with Gini and entropy, controlled it with
+
+12
+00:00:41,820 --> 00:00:46,105
+depth and pruning, and used it for
+regression too.
+
+13
+00:00:46,705 --> 00:00:50,380
+Today, we draw the widest possible street
+between two classes.
+
+14
+00:00:51,480 --> 00:00:55,175
+By the end, you'll know what a hyperplane
+is, and why S V M picks the widest
+
+15
+00:00:55,175 --> 00:00:58,870
+possible gap between two classes.
+
+16
+00:00:59,345 --> 00:01:01,791
+Then you'll handle messy data with soft
+margins, and curved data with the kernel
+
+17
+00:01:01,791 --> 00:01:04,237
+trick.
+
+18
+00:01:07,787 --> 00:01:10,638
+Meet Ishaan. He runs a tiny bakery, and he
+makes two kinds of cookies: chewy and
+
+19
+00:01:10,638 --> 00:01:13,490
+crispy.
+
+20
+00:01:13,965 --> 00:01:16,440
+For each cookie he notes two numbers. How
+long it baked, and how much butter went
+
+21
+00:01:16,440 --> 00:01:18,914
+in.
+
+22
+00:01:19,514 --> 00:01:22,441
+Chewy cookies bake for a short time and
+have lots of butter. Crispy ones bake
+
+23
+00:01:22,441 --> 00:01:25,369
+longer, with less.
+
+24
+00:01:25,969 --> 00:01:30,234
+Butter makes things soft, and time makes
+things hard. Same as people.
+
+25
+00:01:30,834 --> 00:01:34,208
+On a chart, the chewy ones sit top left,
+and the crispy ones bottom right. One
+
+26
+00:01:34,208 --> 00:01:37,582
+straight line can split them.
+
+27
+00:01:38,057 --> 00:01:42,454
+That's called linearly separable. A fancy
+way of saying a ruler is enough.
+
+28
+00:01:43,054 --> 00:01:46,703
+In two dimensions, the thing that splits
+is a line. In three dimensions, like a
+
+29
+00:01:46,703 --> 00:01:50,352
+room, it's a flat sheet: a plane.
+
+30
+00:01:50,827 --> 00:01:54,444
+With even more features, you can't picture
+it, but the idea is the same.
+
+31
+00:01:54,444 --> 00:01:58,061
+Mathematicians call it a hyperplane.
+
+32
+00:01:58,536 --> 00:02:01,447
+Hyper just means they ran out of normal
+words.
+
+33
+00:02:02,047 --> 00:02:06,911
+Its rule is simple. Multiply each feature
+by a weight, add them up, then add a
+
+34
+00:02:06,911 --> 00:02:11,775
+number b. Above zero is one class. Below
+zero is the other.
+
+35
+00:02:12,375 --> 00:02:16,473
+So training an S V M just means finding
+good weights and a good b. The rest of
+
+36
+00:02:16,473 --> 00:02:20,571
+today is about which ones count as good.
+
+37
+00:02:21,171 --> 00:02:23,928
+But here's the problem. Lots of lines
+split these cookies perfectly. Which one
+
+38
+00:02:23,928 --> 00:02:26,685
+should we pick?
+
+39
+00:02:27,285 --> 00:02:31,364
+Every one of these lines gets all twelve
+cookies right. So accuracy can't settle
+
+40
+00:02:31,364 --> 00:02:35,443
+it. We need a better idea of what good
+means.
+
+41
+00:02:38,743 --> 00:02:43,462
+Take this line. It squeaks past the chewy
+cookies with almost no room to spare.
+
+42
+00:02:43,937 --> 00:02:47,332
+Now a new chewy cookie comes in, just a
+bit crispier than usual. It lands on the
+
+43
+00:02:47,332 --> 00:02:50,727
+wrong side. Wrong answer.
+
+44
+00:02:51,327 --> 00:02:55,154
+This other line has the same problem, just
+with the crispy cookies.
+
+45
+00:02:55,754 --> 00:03:01,459
+S V M asks a better question. Which line
+leaves the widest gap on both sides?
+
+46
+00:03:01,934 --> 00:03:05,196
+Picture a street between two
+neighbourhoods. The line is the middle of
+
+47
+00:03:05,196 --> 00:03:08,459
+the road, and the two edges are the
+gutters.
+
+48
+00:03:08,934 --> 00:03:12,736
+S V M makes that street as wide as it can,
+without any cookie standing in the road.
+
+49
+00:03:12,736 --> 00:03:16,537
+That width is called the margin.
+
+50
+00:03:17,137 --> 00:03:20,314
+It's like parking. You don't just want the
+car to fit. You want room on both sides,
+
+51
+00:03:20,314 --> 00:03:23,492
+so nobody scrapes a door.
+
+52
+00:03:24,092 --> 00:03:26,990
+Here, the best line is a neat diagonal,
+and the street is about two point eight
+
+53
+00:03:26,990 --> 00:03:29,887
+units wide.
+
+54
+00:03:30,362 --> 00:03:35,343
+Why diagonal? Because more butter and less
+baking both push a cookie towards chewy.
+
+55
+00:03:35,943 --> 00:03:38,748
+Now look at the cookies touching the
+gutters. Just four of them. These are the
+
+56
+00:03:38,748 --> 00:03:41,554
+support vectors.
+
+57
+00:03:42,029 --> 00:03:44,808
+They're called that because they hold the
+street up. Move one, and the whole street
+
+58
+00:03:44,808 --> 00:03:47,586
+shifts and narrows.
+
+59
+00:03:48,186 --> 00:03:50,980
+In fact, the support vectors are the only
+cookies the trained model keeps. The rest
+
+60
+00:03:50,980 --> 00:03:53,773
+can go.
+
+61
+00:03:54,373 --> 00:03:57,338
+But delete a cookie far from the road, and
+nothing changes at all. The line doesn't
+
+62
+00:03:57,338 --> 00:04:00,303
+even notice.
+
+63
+00:04:00,903 --> 00:04:04,624
+That's unusual. Most models listen to
+every single point. S V M mostly listens
+
+64
+00:04:04,624 --> 00:04:08,346
+to the ones near the border.
+
+65
+00:04:08,946 --> 00:04:11,791
+So out of a thousand cookies, maybe twenty
+decide everything. The rest are
+
+66
+00:04:11,791 --> 00:04:14,636
+spectators.
+
+67
+00:04:15,236 --> 00:04:18,139
+And a wide street is safer. A new cookie
+that's a bit unusual still lands on the
+
+68
+00:04:18,139 --> 00:04:21,042
+right side.
+
+69
+00:04:21,642 --> 00:04:24,958
+That's the whole idea. Not just a line
+that works today, but the one most likely
+
+70
+00:04:24,958 --> 00:04:28,274
+to keep working tomorrow.
+
+71
+00:04:31,574 --> 00:04:35,150
+Real data is messy. One day Ishaan's oven
+runs hot, and a chewy cookie comes out
+
+72
+00:04:35,150 --> 00:04:38,726
+looking almost crispy.
+
+73
+00:04:39,201 --> 00:04:43,244
+It lands here, right inside the street, on
+the crispy side of the line.
+
+74
+00:04:43,844 --> 00:04:47,653
+A strict S V M refuses to let anything
+stand in the road. So it squeezes the
+
+75
+00:04:47,653 --> 00:04:51,462
+street, until it's barely a footpath.
+
+76
+00:04:52,062 --> 00:04:55,371
+The street is now a quarter of its old
+width, all to please one weird cookie.
+
+77
+00:04:55,371 --> 00:04:58,681
+That's overfitting again.
+
+78
+00:04:59,281 --> 00:05:02,499
+And with real data, sometimes no straight
+line fits at all. A strict S V M would
+
+79
+00:05:02,499 --> 00:05:05,716
+simply give up.
+
+80
+00:05:06,316 --> 00:05:10,342
+The fix is a soft margin. We let a few
+cookies stand in the road, or even on the
+
+81
+00:05:10,342 --> 00:05:14,368
+wrong side, but each one costs a penalty.
+
+82
+00:05:14,843 --> 00:05:17,702
+It's called soft because the gutters stop
+being walls. They become more of a polite
+
+83
+00:05:17,702 --> 00:05:20,560
+suggestion.
+
+84
+00:05:21,160 --> 00:05:24,791
+How big is that penalty? You choose it,
+with a number called C.
+
+85
+00:05:25,266 --> 00:05:29,070
+A big C means mistakes are very expensive.
+The street gets narrow, and bends over
+
+86
+00:05:29,070 --> 00:05:32,874
+backwards for every odd cookie.
+
+87
+00:05:33,474 --> 00:05:36,767
+A small C means mistakes are cheap. The
+street stays wide, and one weird cookie is
+
+88
+00:05:36,767 --> 00:05:40,060
+allowed to be wrong.
+
+89
+00:05:40,660 --> 00:05:45,559
+So C is really a question. How much do you
+trust each single cookie in your data?
+
+90
+00:05:46,159 --> 00:05:50,310
+With C equal to one, we get our wide
+street back, and the hot oven cookie is
+
+91
+00:05:50,310 --> 00:05:54,462
+simply misclassified. Honestly, it had it
+coming.
+
+92
+00:05:55,062 --> 00:05:58,882
+Same story as K and depth. Try a few
+values of C, and keep the one that does
+
+93
+00:05:58,882 --> 00:06:02,703
+best on data it hasn't seen.
+
+94
+00:06:03,303 --> 00:06:09,147
+In S K learn, the default is C equals one.
+A sensible place to start, not a law.
+
+95
+00:06:12,447 --> 00:06:15,153
+Now, back to the bullseye. No straight
+line works here, so let's start with
+
+96
+00:06:15,153 --> 00:06:17,858
+something smaller.
+
+97
+00:06:18,333 --> 00:06:21,733
+Points on a single number line. Red ones
+in the middle, blue ones at both ends. One
+
+98
+00:06:21,733 --> 00:06:25,133
+cut can't separate them.
+
+99
+00:06:25,733 --> 00:06:29,803
+Like trying to separate the middle of a
+queue from both ends, with one rope.
+
+100
+00:06:30,403 --> 00:06:33,519
+Here's the trick. Give every point a
+second number: its value, squared. Now
+
+101
+00:06:33,519 --> 00:06:36,635
+each point gets a height.
+
+102
+00:06:37,110 --> 00:06:40,008
+The middle points were small, so their
+squares are small. They stay low. The end
+
+103
+00:06:40,008 --> 00:06:42,906
+points shoot up high.
+
+104
+00:06:43,506 --> 00:06:46,400
+Now one flat line splits them. We didn't
+move anything sideways. We just added a
+
+105
+00:06:46,400 --> 00:06:49,294
+new feature.
+
+106
+00:06:49,769 --> 00:06:53,556
+This is what people mean by mapping data
+to a higher dimension. It sounds like
+
+107
+00:06:53,556 --> 00:06:57,344
+science fiction. It's one squared number.
+
+108
+00:06:57,944 --> 00:07:01,066
+The bullseye works the same way. For each
+dot, add a third number: its distance from
+
+109
+00:07:01,066 --> 00:07:04,188
+the centre, squared.
+
+110
+00:07:04,663 --> 00:07:07,476
+The red dots in the middle stay low. The
+blue ring rises up, like the sides of a
+
+111
+00:07:07,476 --> 00:07:10,288
+bowl.
+
+112
+00:07:10,888 --> 00:07:15,234
+Slice the bowl with a flat plane. Red is
+below, blue is above. Now look back down
+
+113
+00:07:15,234 --> 00:07:19,580
+at the page, and that flat cut becomes a
+circle.
+
+114
+00:07:20,180 --> 00:07:23,562
+And squared distance from the centre is
+just x squared plus y squared. Nothing
+
+115
+00:07:23,562 --> 00:07:26,944
+scarier than Pythagoras.
+
+116
+00:07:27,544 --> 00:07:31,730
+So a straight cut, in a higher dimension,
+is a curved boundary in ours.
+
+117
+00:07:32,330 --> 00:07:37,008
+And that circle is exactly the boundary S
+V M draws on the bullseye.
+
+118
+00:07:37,608 --> 00:07:41,918
+Now the actual trick. S V M never needs
+the new features themselves. It only needs
+
+119
+00:07:41,918 --> 00:07:46,228
+to know how similar each pair of points
+is.
+
+120
+00:07:46,703 --> 00:07:50,240
+A kernel is a shortcut that gives that
+similarity directly, as if you'd lifted
+
+121
+00:07:50,240 --> 00:07:53,777
+the points, without ever lifting them.
+
+122
+00:07:54,377 --> 00:07:57,640
+It's like knowing two people are similar
+without reading both their diaries.
+
+123
+00:07:57,640 --> 00:08:00,904
+Faster, and far less awkward.
+
+124
+00:08:01,504 --> 00:08:05,592
+Thanks to this shortcut, S V M can even
+act as if it had infinitely many features.
+
+125
+00:08:05,592 --> 00:08:09,681
+That's what the R B F kernel does.
+
+126
+00:08:12,981 --> 00:08:15,636
+S K learn gives you a few kernels. Linear
+is the plain straight line we started
+
+127
+00:08:15,636 --> 00:08:18,290
+with.
+
+128
+00:08:18,765 --> 00:08:23,606
+The polynomial kernel adds squares and
+products of features, like the lift we
+
+129
+00:08:23,606 --> 00:08:28,448
+just did. Degree two gives you curves like
+circles and parabolas.
+
+130
+00:08:28,923 --> 00:08:33,203
+Higher degrees give wigglier curves, but
+they also get slow and fussy.
+
+131
+00:08:33,803 --> 00:08:37,428
+The most popular one is R B F, short for
+radial basis function. It's the default in
+
+132
+00:08:37,428 --> 00:08:41,052
+S K learn.
+
+133
+00:08:41,527 --> 00:08:44,425
+Radial just means it only cares how far
+apart two points are, not which direction
+
+134
+00:08:44,425 --> 00:08:47,323
+they're in.
+
+135
+00:08:47,923 --> 00:08:51,879
+R B F measures similarity by distance. Two
+points close together are very similar.
+
+136
+00:08:51,879 --> 00:08:55,835
+Far apart, almost zero.
+
+137
+00:08:56,435 --> 00:09:00,493
+Picture every training point with a little
+hill of influence around it. The boundary
+
+138
+00:09:00,493 --> 00:09:04,551
+forms where the red hills and the blue
+hills meet.
+
+139
+00:09:05,151 --> 00:09:08,325
+A setting called gamma decides how wide
+each hill is.
+
+140
+00:09:08,800 --> 00:09:13,463
+Small gamma means wide, gentle hills. The
+boundary comes out smooth.
+
+141
+00:09:13,938 --> 00:09:16,846
+Think of it like gossip. With small gamma,
+one person's opinion spreads across the
+
+142
+00:09:16,846 --> 00:09:19,755
+whole school.
+
+143
+00:09:20,355 --> 00:09:24,124
+Big gamma means tiny, sharp hills. The
+boundary hugs every single point, like
+
+144
+00:09:24,124 --> 00:09:27,892
+cling film. That's overfitting.
+
+145
+00:09:28,492 --> 00:09:32,681
+Gamma too small, and the boundary is so
+smooth it misses the circle. Too big, and
+
+146
+00:09:32,681 --> 00:09:36,870
+it draws a tiny island around every dot.
+
+147
+00:09:37,470 --> 00:09:41,074
+So R B F has two knobs, C and gamma. You
+try a grid of both, and test each pair on
+
+148
+00:09:41,074 --> 00:09:44,677
+unseen data.
+
+149
+00:09:45,277 --> 00:09:49,443
+One last warning. R B F measures distance,
+so scale your features first. You learned
+
+150
+00:09:49,443 --> 00:09:53,609
+that the painful way with K N N.
+
+151
+00:09:54,209 --> 00:09:57,969
+S V M also gets slow on huge datasets.
+With millions of rows, people usually
+
+152
+00:09:57,969 --> 00:10:01,729
+reach for something else.
+
+153
+00:10:02,204 --> 00:10:05,178
+But on small and medium data, with clear
+gaps between classes, it's still a very
+
+154
+00:10:05,178 --> 00:10:08,152
+strong choice.
+
+155
+00:10:10,052 --> 00:10:14,050
+Let's try it. Make circles builds our
+bullseye for us. Three hundred points, a
+
+156
+00:10:14,050 --> 00:10:18,049
+small circle inside a big one, with some
+noise.
+
+157
+00:10:18,524 --> 00:10:21,902
+Split it into training and test data. Then
+fit two models: a linear S V M, and an R B
+
+158
+00:10:21,902 --> 00:10:25,279
+F one.
+
+159
+00:10:25,754 --> 00:10:29,996
+S V C stands for support vector
+classifier. That's S K learn's name for an
+
+160
+00:10:29,996 --> 00:10:34,238
+S V M that sorts things into classes.
+
+161
+00:10:34,713 --> 00:10:37,900
+Linear scores point four seven on the test
+data. Worse than a coin flip, which is
+
+162
+00:10:37,900 --> 00:10:41,086
+quite an achievement.
+
+163
+00:10:41,686 --> 00:10:44,814
+R B F scores point nine seven. Same data,
+same model family, just a different
+
+164
+00:10:44,814 --> 00:10:47,941
+kernel.
+
+165
+00:10:48,541 --> 00:10:52,092
+That jump, from point four seven to point
+nine seven, is the kernel trick doing its
+
+166
+00:10:52,092 --> 00:10:55,642
+job in one line of code.
+
+167
+00:10:56,242 --> 00:11:00,205
+Now crank gamma up to a hundred. Training
+score, a perfect one point zero. Test
+
+168
+00:11:00,205 --> 00:11:04,168
+score drops to point nine five.
+
+169
+00:11:04,643 --> 00:11:09,397
+Perfect on what it's seen, worse on what
+it hasn't. You know this pattern by now.
+
+170
+00:11:09,997 --> 00:11:13,357
+In real projects, you'd let a grid search
+try lots of gammas and C values for you,
+
+171
+00:11:13,357 --> 00:11:16,717
+and keep the best pair.
+
+172
+00:11:17,317 --> 00:11:20,822
+Your turn. Try the polynomial kernel with
+degree two. Then try a few values of C,
+
+173
+00:11:20,822 --> 00:11:24,326
+and watch what moves.
+
+174
+00:11:27,876 --> 00:11:28,766
+Quick recap.
+
+175
+00:11:29,241 --> 00:11:33,779
+One. S V M splits classes with a
+hyperplane, and picks the one with the
+
+176
+00:11:33,779 --> 00:11:38,317
+widest street. The points on the gutters
+are the support vectors.
+
+177
+00:11:38,792 --> 00:11:44,446
+Two. Soft margins let a few points be
+wrong. C sets how much each mistake costs.
+
+178
+00:11:44,921 --> 00:11:49,590
+Three. Kernels turn a straight cut in a
+higher dimension into a curve in ours. R B
+
+179
+00:11:49,590 --> 00:11:54,258
+F is the default, and gamma sets how
+wiggly it gets.
+
+180
+00:11:55,608 --> 00:12:00,965
+Your task. Draw ten dots of two colours on
+paper, so a straight line can split them.
+
+181
+00:12:01,440 --> 00:12:05,184
+Draw the widest street you can, and circle
+the support vectors. Then move one dot,
+
+182
+00:12:05,184 --> 00:12:08,928
+and see if the street has to move.
+
+183
+00:12:10,278 --> 00:12:13,983
+Next episode: Naive Bayes: the classic
+spam filter.
+
+184
+00:12:14,583 --> 00:12:15,421
+See you soon.

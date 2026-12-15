@@ -16,7 +16,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 6 | Grading a classifier: accuracy, precision, recall, F1 and ROC-AUC | 12:22 | [Watch](ep06-grading-a-classifier.mp4) | [srt](subtitles/ep06-grading-a-classifier.srt) |
 | 7 | Distance and K-Nearest Neighbours: Euclidean, Manhattan and cosine | 12:04 | [Watch](ep07-distance-and-k-nearest-neighbours.mp4) | [srt](subtitles/ep07-distance-and-k-nearest-neighbours.srt) |
 | 8 | Decision trees and regression trees: Gini, entropy, depth and pruning | 12:09 | [Watch](ep08-decision-trees-and-regression-trees.mp4) | [srt](subtitles/ep08-decision-trees-and-regression-trees.srt) |
-| 9 | Support vector machines: margins and the kernel trick | ~14 min | coming soon |  |
+| 9 | Support vector machines: margins and the kernel trick | 12:18 | [Watch](ep09-support-vector-machines.mp4) | [srt](subtitles/ep09-support-vector-machines.srt) |
 | 10 | Naive Bayes: Gaussian, Multinomial and Bernoulli | ~12 min | coming soon |  |
 | 11 | Bagging and random forests: the wisdom of crowds | ~13 min | coming soon |  |
 | 12 | Boosting: AdaBoost and gradient boosting | ~15 min | coming soon |  |
