@@ -17,7 +17,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 6 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 2 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 3 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -67,7 +67,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 |---|---|---|---|---|
 | 1 | React catch-up from zero: components, useState, useEffect, useRef and Context | 12:04 | [Watch](Full-Stack/ep01-react-catch-up-from-zero.mp4) | [srt](Full-Stack/subtitles/ep01-react-catch-up-from-zero.srt) |
 | 2 | Backend catch-up: Express middleware, Mongoose CRUD and JWT tokens | 12:08 | [Watch](Full-Stack/ep02-backend-catch-up.mp4) | [srt](Full-Stack/subtitles/ep02-backend-catch-up.srt) |
-| 3 | Redux Toolkit: store, slices, Provider, useSelector, useDispatch and DevTools | ~14 min | coming soon |  |
+| 3 | Redux Toolkit: store, slices, Provider, useSelector, useDispatch and DevTools | 11:54 | [Watch](Full-Stack/ep03-redux-toolkit.mp4) | [srt](Full-Stack/subtitles/ep03-redux-toolkit.srt) |
 | 4 | Async Redux: createAsyncThunk and RTK Query | ~15 min | coming soon |  |
 | 5 | Advanced React hooks: useCallback, useMemo, useReducer, useTransition, useDeferredValue and useId | ~15 min | coming soon |  |
 | 6 | Code splitting and bundle size: React.lazy, Suspense, import(), tree shaking and Vite | ~13 min | coming soon |  |

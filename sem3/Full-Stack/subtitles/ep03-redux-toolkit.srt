@@ -1,0 +1,723 @@
+1
+00:00:00,600 --> 00:00:04,931
+Context is great for a theme. One value,
+changes once in a while.
+
+2
+00:00:05,531 --> 00:00:09,854
+Now picture a shopping cart. The navbar
+shows the count, the product page adds
+
+3
+00:00:09,854 --> 00:00:14,178
+items, the cart page removes them, and
+checkout reads the total. Twenty
+
+4
+00:00:14,178 --> 00:00:18,501
+components, all poking the same data.
+
+5
+00:00:19,226 --> 00:00:23,338
+Do that with Context, and soon nobody
+knows who changed what. You want one
+
+6
+00:00:23,338 --> 00:00:27,449
+shared store, with clear rules. That's
+Redux Toolkit.
+
+7
+00:00:29,199 --> 00:00:34,166
+Last time, in episode 2, you built Express
+middleware and error handling, did CRUD
+
+8
+00:00:34,166 --> 00:00:39,132
+with Mongoose, and ran a JWT login with
+refresh tokens.
+
+9
+00:00:39,732 --> 00:00:43,301
+Today, we give our app one shared store
+with Redux Toolkit.
+
+10
+00:00:44,401 --> 00:00:48,679
+By the end, you'll build a cart with a
+Redux store, read it from any component,
+
+11
+00:00:48,679 --> 00:00:52,957
+change it with actions, and rewind time
+with DevTools.
+
+12
+00:00:56,507 --> 00:00:59,398
+Redux keeps all the shared data in one
+place, called the store. One object, for
+
+13
+00:00:59,398 --> 00:01:02,289
+the whole app.
+
+14
+00:01:02,889 --> 00:01:06,598
+People call it the single source of truth.
+If the navbar and the cart page disagree,
+
+15
+00:01:06,598 --> 00:01:10,307
+there's only one place to check.
+
+16
+00:01:11,032 --> 00:01:14,858
+You might ask, why not put the cart in
+Context? You can. But every component
+
+17
+00:01:14,858 --> 00:01:18,683
+under that Provider redraws when anything
+in it changes, and there's no record of
+
+18
+00:01:18,683 --> 00:01:22,509
+who changed what.
+
+19
+00:01:23,109 --> 00:01:26,566
+Redux gives you both. Precise redraws, and
+a history.
+
+20
+00:01:27,416 --> 00:01:32,523
+Here's the rule that makes it calm. Think
+of a bank. Imagine one where anyone can
+
+21
+00:01:32,523 --> 00:01:37,631
+walk into the vault. Your balance would be
+a surprise every morning. So instead you
+
+22
+00:01:37,631 --> 00:01:42,738
+don't grab cash. You fill out a slip, and
+the cashier updates your balance.
+
+23
+00:01:43,463 --> 00:01:48,002
+In Redux, the slip is called an action. A
+plain object with a type, like cart slash
+
+24
+00:01:48,002 --> 00:01:52,541
+addItem, and a payload, the data that goes
+with it.
+
+25
+00:01:53,266 --> 00:01:56,680
+The cashier is the reducer. A function
+that takes the current state and an
+
+26
+00:01:56,680 --> 00:02:00,093
+action, and returns the next state.
+
+27
+00:02:00,818 --> 00:02:06,471
+So data moves in one circle. A component
+dispatches an action. The reducer makes
+
+28
+00:02:06,471 --> 00:02:12,125
+the new state. The store saves it. Every
+component reading that data redraws.
+
+29
+00:02:12,975 --> 00:02:16,865
+Notice what's missing. The navbar never
+talks to the product page. Neither knows
+
+30
+00:02:16,865 --> 00:02:20,755
+the other exists. They only talk to the
+store, like coworkers who only ever talk
+
+31
+00:02:20,755 --> 00:02:24,645
+in the group chat.
+
+32
+00:02:25,370 --> 00:02:28,775
+Always the same direction. Which means
+when something goes wrong, you can trace
+
+33
+00:02:28,775 --> 00:02:32,180
+exactly which action caused it.
+
+34
+00:02:32,905 --> 00:02:38,008
+One more rule for reducers. Same state and
+same action in, same answer out, every
+
+35
+00:02:38,008 --> 00:02:43,112
+time. No fetching, no random numbers, no
+timers inside.
+
+36
+00:02:43,712 --> 00:02:47,539
+That's called a pure function, and it's
+why Redux can replay your actions later.
+
+37
+00:02:47,539 --> 00:02:51,367
+Hold on to that, it pays off at the end.
+
+38
+00:02:54,792 --> 00:02:58,829
+Let's build it. In your React project, run
+npm install at reduxjs slash toolkit, and
+
+39
+00:02:58,829 --> 00:03:02,866
+react redux.
+
+40
+00:03:03,466 --> 00:03:08,318
+Quick history. Old Redux needed three
+files and a lot of typing for one feature.
+
+41
+00:03:08,318 --> 00:03:13,170
+Redux Toolkit squeezes it into one
+function, createSlice.
+
+42
+00:03:13,895 --> 00:03:18,837
+A slice is one part of your state, with
+its own reducers. Here's the cart slice.
+
+43
+00:03:19,312 --> 00:03:20,575
+It has a name, cart.
+
+44
+00:03:20,925 --> 00:03:23,568
+A starting state. An empty list of items.
+
+45
+00:03:24,043 --> 00:03:28,150
+And reducers. addItem pushes the payload
+into the list. removeItem filters out the
+
+46
+00:03:28,150 --> 00:03:32,256
+one with that id. clear empties it.
+
+47
+00:03:33,106 --> 00:03:38,276
+Wait, isn't push changing the state
+directly? We said never do that in React.
+
+48
+00:03:38,276 --> 00:03:43,447
+Here it's fine. Redux Toolkit uses a
+library called Immer, which watches your
+
+49
+00:03:43,447 --> 00:03:48,617
+changes and makes a fresh copy for you.
+You write simple code, and it stays safe.
+
+50
+00:03:49,467 --> 00:03:55,204
+Let's walk through one. The state has zero
+items. The action addItem Mug arrives. The
+
+51
+00:03:55,204 --> 00:04:00,941
+reducer pushes the mug in. The new state
+has one item. That's the whole job.
+
+52
+00:04:01,791 --> 00:04:06,305
+createSlice also makes the action creators
+for you. addItem with a mug, gives you the
+
+53
+00:04:06,305 --> 00:04:10,819
+slip. Type cart slash addItem, payload the
+mug.
+
+54
+00:04:11,669 --> 00:04:15,461
+Then the store. configureStore, with a
+reducer object. The key cart means this
+
+55
+00:04:15,461 --> 00:04:19,253
+slice lives at state dot cart.
+
+56
+00:04:20,103 --> 00:04:24,115
+Quick check that it works, before React is
+even involved. Call store dot getState,
+
+57
+00:04:24,115 --> 00:04:28,127
+and you'll see cart, with an empty list.
+Dispatch addItem, call getState again, and
+
+58
+00:04:28,127 --> 00:04:32,139
+there's your item.
+
+59
+00:04:32,864 --> 00:04:35,951
+Later, a user slice or a wishlist slice
+just becomes another key. One store, many
+
+60
+00:04:35,951 --> 00:04:39,038
+slices.
+
+61
+00:04:42,463 --> 00:04:46,540
+The store exists, but React can't see it
+yet. We need to plug it in.
+
+62
+00:04:47,015 --> 00:04:51,634
+In main dot jsx, wrap your App in
+Provider, and pass it the store.
+
+63
+00:04:52,234 --> 00:04:55,572
+It's the same idea as the Context Provider
+from last time. Everything inside can now
+
+64
+00:04:55,572 --> 00:04:58,911
+reach the store.
+
+65
+00:04:59,511 --> 00:05:02,688
+That's why you wrap once, at the very top.
+Put it lower, and the components above it
+
+66
+00:05:02,688 --> 00:05:05,864
+can't see the store at all.
+
+67
+00:05:06,589 --> 00:05:11,278
+Try it yourself. Make store dot js with
+the cart slice, wrap your App in Provider,
+
+68
+00:05:11,278 --> 00:05:15,968
+and run the app. Nothing looks different
+yet. That's normal.
+
+69
+00:05:19,768 --> 00:05:23,422
+Now let's use it. To read from the store,
+use useSelector.
+
+70
+00:05:23,897 --> 00:05:27,005
+You give it a small function that picks
+what you need. state, arrow, state dot
+
+71
+00:05:27,005 --> 00:05:30,113
+cart dot items.
+
+72
+00:05:30,838 --> 00:05:33,936
+In the navbar, the count is just items dot
+length.
+
+73
+00:05:34,536 --> 00:05:38,758
+And here's a nice bonus. A component only
+redraws when the value it picked changes.
+
+74
+00:05:38,758 --> 00:05:42,979
+The footer that doesn't read the cart
+doesn't care.
+
+75
+00:05:43,704 --> 00:05:48,047
+One tip. Return just what you need. If
+your selector builds a new object every
+
+76
+00:05:48,047 --> 00:05:52,390
+time, the component redraws on every
+single action in the app. Pick small
+
+77
+00:05:52,390 --> 00:05:56,733
+values, or use two selectors.
+
+78
+00:05:57,583 --> 00:06:01,237
+Need the total price? Don't store it. Work
+it out from the items, with reduce. Store
+
+79
+00:06:01,237 --> 00:06:04,891
+the facts, and calculate the rest.
+
+80
+00:06:05,741 --> 00:06:10,707
+To change the store, use useDispatch. It
+gives you a function called dispatch.
+
+81
+00:06:11,182 --> 00:06:16,132
+On the Add to cart button, onClick calls
+dispatch, with addItem and the product.
+
+82
+00:06:16,857 --> 00:06:21,314
+Click it. The action goes to the reducer,
+the items list grows, and the navbar count
+
+83
+00:06:21,314 --> 00:06:25,772
+jumps from two to three. You never passed
+a single prop.
+
+84
+00:06:26,622 --> 00:06:31,060
+Removing works the same way. dispatch,
+removeItem, with the id.
+
+85
+00:06:31,785 --> 00:06:35,624
+Notice the button doesn't know how
+removing works. It just sends the slip. If
+
+86
+00:06:35,624 --> 00:06:39,463
+removing later needs to tell the server
+too, you change the slice, and every
+
+87
+00:06:39,463 --> 00:06:43,302
+button stays the same.
+
+88
+00:06:44,152 --> 00:06:48,134
+Try it yourself. Show the item count in a
+Navbar component, and add buttons that add
+
+89
+00:06:48,134 --> 00:06:52,116
+and remove products from a small list.
+
+90
+00:06:55,916 --> 00:07:00,561
+Let's put it all together into a small
+shop. First, where the files go. A common
+
+91
+00:07:00,561 --> 00:07:05,206
+way is one folder per feature. features
+slash cart holds the cart slice, and app
+
+92
+00:07:05,206 --> 00:07:09,851
+slash store dot js holds the store.
+
+93
+00:07:10,576 --> 00:07:14,012
+Our products are a plain list. A pen for
+twenty rupees, a notebook for sixty, and a
+
+94
+00:07:14,012 --> 00:07:17,448
+mug for one fifty.
+
+95
+00:07:18,048 --> 00:07:22,367
+Each product is an object with an id, a
+name and a price. The id matters. It's how
+
+96
+00:07:22,367 --> 00:07:26,686
+the cart tells this mug from that
+notebook.
+
+97
+00:07:27,411 --> 00:07:32,404
+Now, if you click Add on the mug twice,
+should the cart show two mugs, or one mug
+
+98
+00:07:32,404 --> 00:07:37,396
+with quantity two? The second. Nobody
+wants a receipt that says mug, mug.
+
+99
+00:07:38,121 --> 00:07:42,912
+So we change addItem. First look for an
+item with the same id. If it's there, add
+
+100
+00:07:42,912 --> 00:07:47,703
+one to its quantity. If not, push it with
+quantity one.
+
+101
+00:07:48,553 --> 00:07:54,576
+Next, selectors. Instead of writing state
+dot cart dot items in ten places, export
+
+102
+00:07:54,576 --> 00:08:00,600
+small functions from the slice file.
+selectItems, selectCount and selectTotal.
+
+103
+00:08:01,200 --> 00:08:05,810
+If the state shape changes later, you fix
+one file, not ten components.
+
+104
+00:08:06,660 --> 00:08:09,792
+The count is now the sum of the
+quantities, not the length of the list.
+
+105
+00:08:09,792 --> 00:08:12,924
+Two mugs and a pen, that's three.
+
+106
+00:08:13,649 --> 00:08:19,156
+The cart page maps over the items. Each
+row shows the name, the quantity, the
+
+107
+00:08:19,156 --> 00:08:24,663
+price times quantity, and a remove button.
+At the bottom, the total from selectTotal.
+
+108
+00:08:25,513 --> 00:08:30,507
+Click Add on the pen. Product dispatches
+addItem. The reducer finds no pen, so it
+
+109
+00:08:30,507 --> 00:08:35,500
+pushes one. The navbar redraws with the
+new count, and the cart page with the new
+
+110
+00:08:35,500 --> 00:08:40,494
+total. Two components, zero props between
+them.
+
+111
+00:08:41,594 --> 00:08:45,929
+Try it yourself. Change addItem to handle
+quantity, write selectCount and
+
+112
+00:08:45,929 --> 00:08:50,264
+selectTotal, and show the total on your
+cart page.
+
+113
+00:08:54,064 --> 00:08:57,300
+Before the fun part, three mistakes
+everyone makes once.
+
+114
+00:08:57,775 --> 00:09:02,623
+One. Forgetting the Provider. React Redux
+throws an error saying it could not find
+
+115
+00:09:02,623 --> 00:09:07,471
+the store. If you see that, check main dot
+jsx first.
+
+116
+00:09:08,321 --> 00:09:14,018
+Two. Mixing styles inside a reducer.
+Either change the draft state, or return a
+
+117
+00:09:14,018 --> 00:09:19,714
+brand new value. Doing both at once
+confuses Immer, and it complains loudly.
+
+118
+00:09:20,564 --> 00:09:24,439
+Three. Putting things that aren't plain
+data into the store, like a Date object or
+
+119
+00:09:24,439 --> 00:09:28,314
+a function. DevTools can't show them, and
+replay breaks. Store a number or a string
+
+120
+00:09:28,314 --> 00:09:32,189
+instead.
+
+121
+00:09:33,039 --> 00:09:37,400
+And a bonus. Not everything belongs in
+Redux. Whether a dropdown is open is that
+
+122
+00:09:37,400 --> 00:09:41,762
+one component's business. Keep it in
+useState.
+
+123
+00:09:45,312 --> 00:09:49,612
+Now my favourite part. Install the Redux
+DevTools extension in your browser.
+
+124
+00:09:49,612 --> 00:09:53,913
+configureStore connects to it
+automatically.
+
+125
+00:09:54,513 --> 00:09:57,784
+Open it, and you'll see every action that
+ever happened, in order. addItem, addItem,
+
+126
+00:09:57,784 --> 00:10:01,056
+removeItem.
+
+127
+00:10:01,781 --> 00:10:04,997
+Click one, and it shows exactly what
+changed in the state.
+
+128
+00:10:05,597 --> 00:10:10,113
+And there's a slider. Drag it back, and
+your app goes back in time, to how it
+
+129
+00:10:10,113 --> 00:10:14,629
+looked three clicks ago. Remember pure
+reducers? This is the payoff.
+
+130
+00:10:15,354 --> 00:10:18,900
+You can even export the list of actions
+and send it to a friend, and they replay
+
+131
+00:10:18,900 --> 00:10:22,447
+exactly what you did. Very handy when
+someone says, it broke, and I didn't touch
+
+132
+00:10:22,447 --> 00:10:25,993
+anything.
+
+133
+00:10:26,718 --> 00:10:30,050
+When a bug shows up, you don't guess. You
+scroll through the actions until the state
+
+134
+00:10:30,050 --> 00:10:33,383
+goes wrong, and there's your culprit.
+
+135
+00:10:34,233 --> 00:10:39,150
+So, which tool when? Data only one
+component uses, keep in useState. Shared
+
+136
+00:10:39,150 --> 00:10:44,066
+data that rarely changes, like a theme,
+Context is fine.
+
+137
+00:10:44,791 --> 00:10:49,718
+Shared data that many components read and
+change, like a cart, that's Redux.
+
+138
+00:10:50,568 --> 00:10:54,416
+You'll also hear about tools like Zustand.
+Same idea, smaller. Once Redux makes
+
+139
+00:10:54,416 --> 00:10:58,264
+sense, those take an afternoon.
+
+140
+00:10:58,989 --> 00:11:03,459
+And no, you don't need Redux for a to-do
+list with three items. Please.
+
+141
+00:11:07,009 --> 00:11:10,725
+One. configureStore makes one store, and
+createSlice gives you a reducer and
+
+142
+00:11:10,725 --> 00:11:14,441
+actions for each part of your state.
+
+143
+00:11:15,166 --> 00:11:18,320
+Two. Provider plugs the store into React.
+useSelector reads, and useDispatch sends
+
+144
+00:11:18,320 --> 00:11:21,474
+actions.
+
+145
+00:11:22,199 --> 00:11:25,022
+Three. DevTools lists every action and
+lets you rewind, so bugs have nowhere to
+
+146
+00:11:25,022 --> 00:11:27,845
+hide.
+
+147
+00:11:29,195 --> 00:11:32,276
+Your task. Build a mini shop. Three
+products, an Add button on each, and a
+
+148
+00:11:32,276 --> 00:11:35,357
+navbar showing the count.
+
+149
+00:11:35,957 --> 00:11:40,032
+Make a cart page that lists the items with
+Remove buttons and the total. Bonus: open
+
+150
+00:11:40,032 --> 00:11:44,107
+DevTools and rewind your clicks.
+
+151
+00:11:45,707 --> 00:11:49,911
+Next episode: async Redux: thunks and RTK
+Query.
+
+152
+00:11:50,511 --> 00:11:51,352
+See you soon.
