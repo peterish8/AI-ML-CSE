@@ -1,0 +1,841 @@
+1
+00:00:00,600 --> 00:00:04,206
+In nineteen oh six, at a country fair in
+England, there was a contest. Guess the
+
+2
+00:00:04,206 --> 00:00:07,812
+weight of this ox, and win a prize.
+
+3
+00:00:08,287 --> 00:00:11,966
+About eight hundred people paid to guess.
+Farmers, butchers, and plenty of people
+
+4
+00:00:11,966 --> 00:00:15,645
+who had never touched an ox in their life.
+
+5
+00:00:16,245 --> 00:00:19,754
+A scientist named Francis Galton collected
+all the tickets afterwards. He expected
+
+6
+00:00:19,754 --> 00:00:23,264
+the crowd to be hopeless.
+
+7
+00:00:23,864 --> 00:00:27,432
+Most single guesses were way off. But the
+average of all of them was one thousand
+
+8
+00:00:27,432 --> 00:00:30,999
+one hundred and ninety seven pounds. The
+ox weighed one thousand one hundred and
+
+9
+00:00:30,999 --> 00:00:34,567
+ninety eight.
+
+10
+00:00:35,167 --> 00:00:38,741
+Off by one pound. The ox was probably a
+little offended.
+
+11
+00:00:39,341 --> 00:00:43,234
+One guesser is noisy. A crowd of noisy
+guessers can be scarily accurate. Today,
+
+12
+00:00:43,234 --> 00:00:47,127
+we do that with decision trees.
+
+13
+00:00:48,627 --> 00:00:53,406
+Last time, in episode 10, you built a spam
+filter with Naive Bayes, and learned when
+
+14
+00:00:53,406 --> 00:00:58,186
+to use its Gaussian, Multinomial and
+Bernoulli versions.
+
+15
+00:00:58,786 --> 00:01:01,087
+Today, we make many trees vote together.
+
+16
+00:01:02,187 --> 00:01:05,716
+By the end, you'll know how bagging builds
+many different trees from one dataset, and
+
+17
+00:01:05,716 --> 00:01:09,246
+why their vote beats any single tree.
+
+18
+00:01:09,721 --> 00:01:12,749
+Then you'll grow a random forest, get a
+free test score from it, and read which
+
+19
+00:01:12,749 --> 00:01:15,777
+features it found useful.
+
+20
+00:01:19,327 --> 00:01:23,182
+Last time, we saw that one deep decision
+tree overfits. Change a few rows of data,
+
+21
+00:01:23,182 --> 00:01:27,037
+and you get a completely different tree.
+
+22
+00:01:27,512 --> 00:01:30,890
+That's called high variance. The tree is a
+nervous guesser. Its answer jumps around
+
+23
+00:01:30,890 --> 00:01:34,267
+with every small change.
+
+24
+00:01:34,867 --> 00:01:38,640
+Ask it on Monday and on Tuesday, with a
+few rows changed, and you get two
+
+25
+00:01:38,640 --> 00:01:42,414
+different answers. Not what you want from
+a model.
+
+26
+00:01:43,014 --> 00:01:47,361
+So here's an idea. What if we trained lots
+of trees, and let them vote?
+
+27
+00:01:47,961 --> 00:01:53,036
+But we only have one dataset. Train the
+same tree on the same rows, and you get
+
+28
+00:01:53,036 --> 00:01:58,111
+the same tree a hundred times. That's not
+a crowd. That's a photocopier.
+
+29
+00:01:58,711 --> 00:02:01,926
+We need each tree to see a slightly
+different dataset. And the trick for that
+
+30
+00:02:01,926 --> 00:02:05,142
+is called bootstrap sampling.
+
+31
+00:02:05,742 --> 00:02:10,197
+The name comes from the phrase pulling
+yourself up by your bootstraps. Making
+
+32
+00:02:10,197 --> 00:02:14,651
+something out of almost nothing. Here,
+many datasets out of one.
+
+33
+00:02:15,251 --> 00:02:18,541
+Say Ms. Rao's class has eight students.
+Rows A to H. Think of them as eight cards
+
+34
+00:02:18,541 --> 00:02:21,832
+in a deck.
+
+35
+00:02:22,307 --> 00:02:25,640
+To make a new dataset, pick a card at
+random, write it down, and put it back.
+
+36
+00:02:25,640 --> 00:02:28,973
+Then pick again. Eight times.
+
+37
+00:02:29,573 --> 00:02:32,449
+Because you put the card back, the same
+card can come up twice. That's what with
+
+38
+00:02:32,449 --> 00:02:35,324
+replacement means.
+
+39
+00:02:35,924 --> 00:02:39,486
+If you didn't put the card back, you'd
+just get the same eight cards in a new
+
+40
+00:02:39,486 --> 00:02:43,048
+order. Shuffling doesn't make a new
+dataset.
+
+41
+00:02:43,648 --> 00:02:47,720
+Our first bag came out as: A, C, C, E, F,
+F, G, H. C and F came twice. B and D never
+
+42
+00:02:47,720 --> 00:02:51,792
+showed up.
+
+43
+00:02:52,392 --> 00:02:55,991
+Do it again, and you get a different bag.
+A, A, B, D, E, G, H, H. This time C and F
+
+44
+00:02:55,991 --> 00:02:59,590
+are missing.
+
+45
+00:03:00,190 --> 00:03:05,362
+And a third. B, C, D, D, E, F, G, G. Now A
+and H sat this one out.
+
+46
+00:03:05,962 --> 00:03:08,680
+It's like a team selection where some
+players get picked twice and others are
+
+47
+00:03:08,680 --> 00:03:11,399
+left on the bench.
+
+48
+00:03:11,999 --> 00:03:15,892
+Each bag is the same size as the original,
+but a little different.
+
+49
+00:03:16,242 --> 00:03:21,544
+On average, a bag holds about sixty three
+percent of the original rows. The other
+
+50
+00:03:21,544 --> 00:03:26,846
+thirty seven percent are left out.
+Remember that number. It comes back later.
+
+51
+00:03:30,146 --> 00:03:34,037
+Now give each bag its own decision tree.
+Tree one learns only from bag one. Tree
+
+52
+00:03:34,037 --> 00:03:37,928
+two from bag two. And so on.
+
+53
+00:03:38,403 --> 00:03:41,372
+Because the bags differ, the trees differ.
+Each one overfits, but each overfits in
+
+54
+00:03:41,372 --> 00:03:44,342
+its own way.
+
+55
+00:03:44,942 --> 00:03:47,694
+Like three students who each copied notes
+from a different friend. They'll get
+
+56
+00:03:47,694 --> 00:03:50,445
+different questions wrong.
+
+57
+00:03:51,045 --> 00:03:54,164
+Now a new student arrives: Aarav. Six
+hours of study, seven hours of sleep. Will
+
+58
+00:03:54,164 --> 00:03:57,282
+he pass?
+
+59
+00:03:57,757 --> 00:04:02,987
+Ask every tree. Tree one says pass. Tree
+two says pass. Tree three says fail.
+
+60
+00:04:03,587 --> 00:04:06,893
+Majority wins. Two votes to one. Aarav
+passes.
+
+61
+00:04:07,493 --> 00:04:09,322
+Tree three is still recounting.
+
+62
+00:04:09,922 --> 00:04:12,808
+For predicting a number, like an exam
+score, we don't vote. We just average the
+
+63
+00:04:12,808 --> 00:04:15,694
+trees' answers.
+
+64
+00:04:16,294 --> 00:04:20,688
+This whole recipe has a name. Bootstrap
+aggregating. Bagging, for short. Make
+
+65
+00:04:20,688 --> 00:04:25,083
+bootstrap bags, train one model on each,
+and combine.
+
+66
+00:04:25,683 --> 00:04:30,115
+Why does it work? Picture a dart board.
+The bullseye is the right answer.
+
+67
+00:04:30,590 --> 00:04:34,250
+A single deep tree is a wild thrower. Its
+darts land all over the board. Sometimes
+
+68
+00:04:34,250 --> 00:04:37,910
+left, sometimes right.
+
+69
+00:04:38,510 --> 00:04:42,260
+In machine learning words, it has low bias
+but high variance. Right on average, wrong
+
+70
+00:04:42,260 --> 00:04:46,009
+almost every single time.
+
+71
+00:04:46,609 --> 00:04:50,272
+But the misses go in different directions.
+So if you average where the darts land,
+
+72
+00:04:50,272 --> 00:04:53,936
+the left misses cancel the right misses.
+
+73
+00:04:54,536 --> 00:04:57,916
+The average lands near the bullseye, even
+though almost no single dart did. That's
+
+74
+00:04:57,916 --> 00:05:01,296
+the ox all over again.
+
+75
+00:05:01,896 --> 00:05:04,498
+Bagging doesn't make each tree smarter. It
+makes the crowd steadier. It cuts
+
+76
+00:05:04,498 --> 00:05:07,099
+variance.
+
+77
+00:05:07,699 --> 00:05:12,272
+On a test dataset, one tree got about
+eighty seven percent right. Two hundred
+
+78
+00:05:12,272 --> 00:05:16,844
+bagged trees got about ninety. Same data,
+same kind of tree.
+
+79
+00:05:20,144 --> 00:05:22,696
+There's one problem left. The crowd only
+works if the guessers make different
+
+80
+00:05:22,696 --> 00:05:25,247
+mistakes.
+
+81
+00:05:25,722 --> 00:05:31,005
+Suppose one feature is really strong. In
+Ms. Rao's class, it's hours of study.
+
+82
+00:05:31,605 --> 00:05:35,758
+Every tree, whatever its bag, will ask
+about study hours first. So the trees all
+
+83
+00:05:35,758 --> 00:05:39,910
+start the same way, and end up looking
+alike.
+
+84
+00:05:40,510 --> 00:05:43,365
+Trees that look alike make the same
+mistakes. And the same mistakes don't
+
+85
+00:05:43,365 --> 00:05:46,220
+cancel. They add up.
+
+86
+00:05:46,820 --> 00:05:49,690
+It's like a group project where everyone
+copied from the same friend. Five answers,
+
+87
+00:05:49,690 --> 00:05:52,559
+one brain.
+
+88
+00:05:53,159 --> 00:05:57,700
+A random forest fixes this with a second
+dose of randomness. At every split, a tree
+
+89
+00:05:57,700 --> 00:06:02,240
+only gets to look at a few features,
+picked at random.
+
+90
+00:06:02,840 --> 00:06:07,169
+Say we have four features: study, sleep,
+phone time, and shoe size. At this split,
+
+91
+00:06:07,169 --> 00:06:11,498
+the tree may only choose between sleep and
+phone.
+
+92
+00:06:12,098 --> 00:06:15,174
+At the next split, maybe study and shoe
+size. It picks the best question from what
+
+93
+00:06:15,174 --> 00:06:18,249
+it's allowed to see.
+
+94
+00:06:18,849 --> 00:06:22,412
+Now some trees are forced to learn from
+sleep or phone time first. They grow
+
+95
+00:06:22,412 --> 00:06:25,974
+differently, and their mistakes spread
+out.
+
+96
+00:06:26,574 --> 00:06:31,366
+How many features per split? For
+classification, a common default is the
+
+97
+00:06:31,366 --> 00:06:36,158
+square root of the number of features.
+Four features, so two at each split.
+
+98
+00:06:36,758 --> 00:06:41,359
+For predicting numbers, S K learn's random
+forest uses all the features by default.
+
+99
+00:06:41,359 --> 00:06:45,960
+You can lower that with a setting called
+max features.
+
+100
+00:06:46,560 --> 00:06:50,288
+So a random forest is just bagging, plus
+random features at every split. Random
+
+101
+00:06:50,288 --> 00:06:54,016
+rows, and random columns.
+
+102
+00:06:54,616 --> 00:06:58,402
+And here's a nice property. Adding more
+trees doesn't make it overfit. After a
+
+103
+00:06:58,402 --> 00:07:02,188
+point, extra trees just stop helping.
+
+104
+00:07:02,788 --> 00:07:05,924
+So the usual advice is simple. Start with
+a few hundred trees, and only tune things
+
+105
+00:07:05,924 --> 00:07:09,061
+if you need to.
+
+106
+00:07:09,661 --> 00:07:13,379
+It costs a bit of time, and you lose the
+simple flowchart you could read with one
+
+107
+00:07:13,379 --> 00:07:17,097
+tree. But you gain a lot of accuracy.
+
+108
+00:07:20,397 --> 00:07:23,091
+Remember the thirty seven percent of rows
+each bag left out? They're called out of
+
+109
+00:07:23,091 --> 00:07:25,785
+bag rows.
+
+110
+00:07:26,260 --> 00:07:30,537
+Here's our table. For every bag, which
+rows went in, and which stayed out.
+
+111
+00:07:31,137 --> 00:07:36,088
+Look at row B. Bag one didn't include it.
+So tree one has never seen student B.
+
+112
+00:07:36,688 --> 00:07:39,916
+That means tree one can be tested on B,
+fairly. Like asking a question that wasn't
+
+113
+00:07:39,916 --> 00:07:43,144
+on the practice sheet.
+
+114
+00:07:43,744 --> 00:07:47,423
+Do that for every row. Ask only the trees
+that never saw it, take their vote, and
+
+115
+00:07:47,423 --> 00:07:51,102
+check it against the real answer.
+
+116
+00:07:51,702 --> 00:07:58,082
+Row A? Ask tree three. Row C? Ask tree
+two. Every row gets judged by strangers.
+
+117
+00:07:58,682 --> 00:08:01,145
+The share of rows they get right is the
+out of bag score. It's a test score, for
+
+118
+00:08:01,145 --> 00:08:03,609
+free.
+
+119
+00:08:04,209 --> 00:08:08,634
+On eight rows that means very little. But
+on a real dataset with thousands of rows,
+
+120
+00:08:08,634 --> 00:08:13,058
+it's usually close to what a separate test
+set would tell you.
+
+121
+00:08:13,658 --> 00:08:16,845
+No need to hold back a separate test set.
+Every row helps train some trees, and
+
+122
+00:08:16,845 --> 00:08:20,032
+tests the others.
+
+123
+00:08:20,632 --> 00:08:24,028
+It's the closest thing to a free lunch in
+machine learning. And Naive Bayes already
+
+124
+00:08:24,028 --> 00:08:27,424
+ruined free lunches for us.
+
+125
+00:08:28,024 --> 00:08:32,657
+In S K learn, you just set oob score
+equals true. With two hundred trees, every
+
+126
+00:08:32,657 --> 00:08:37,290
+row gets left out many times, so the score
+is reliable.
+
+127
+00:08:40,590 --> 00:08:43,738
+A forest is hard to read like a single
+tree. But it can still tell you which
+
+128
+00:08:43,738 --> 00:08:46,887
+features it found useful.
+
+129
+00:08:47,362 --> 00:08:51,765
+Remember Gini from last time? Every split
+makes the groups a little purer.
+
+130
+00:08:52,365 --> 00:08:56,378
+For each feature, add up how much purer it
+made things, across every split, in every
+
+131
+00:08:56,378 --> 00:09:00,392
+tree. That total is the feature's
+importance.
+
+132
+00:09:00,992 --> 00:09:03,733
+Then scale them so they add up to one.
+Here's what our forest says about Ms.
+
+133
+00:09:03,733 --> 00:09:06,474
+Rao's class.
+
+134
+00:09:07,074 --> 00:09:11,078
+Study hours: point five nine. Phone time:
+point one nine. Sleep: point one two. Shoe
+
+135
+00:09:11,078 --> 00:09:15,082
+size: point one zero.
+
+136
+00:09:15,682 --> 00:09:20,190
+Study wins by a mile. No surprise there.
+Phone time comes second, and it hurts your
+
+137
+00:09:20,190 --> 00:09:24,697
+chances, but importance doesn't tell you
+which direction.
+
+138
+00:09:25,297 --> 00:09:28,660
+For the direction, you'd look at the data
+itself. The forest only tells you that
+
+139
+00:09:28,660 --> 00:09:32,022
+phone time matters, not how.
+
+140
+00:09:32,622 --> 00:09:35,635
+Now look at shoe size. I made it up. It's
+pure random noise. And it still got point
+
+141
+00:09:35,635 --> 00:09:38,648
+one zero.
+
+142
+00:09:39,248 --> 00:09:43,102
+Trees will split on anything, if it
+happens to help a little by luck.
+
+143
+00:09:43,102 --> 00:09:46,955
+Especially on features with lots of
+different values.
+
+144
+00:09:47,555 --> 00:09:52,004
+Somewhere, a tree is very sure that size
+ten shoes means you'll pass maths.
+
+145
+00:09:52,604 --> 00:09:56,623
+So here's a habit. Add a column of pure
+random numbers. Any real feature that
+
+146
+00:09:56,623 --> 00:10:00,642
+scores below it is probably not useful.
+
+147
+00:10:01,242 --> 00:10:05,326
+There's also a slower but fairer method
+called permutation importance. Shuffle one
+
+148
+00:10:05,326 --> 00:10:09,410
+column, and see how much the score drops.
+
+149
+00:10:10,010 --> 00:10:13,127
+And one more warning. Important means
+useful for predicting. It doesn't mean it
+
+150
+00:10:13,127 --> 00:10:16,244
+causes the result.
+
+151
+00:10:18,144 --> 00:10:21,683
+Let's try it. We make up Ms. Rao's class:
+four hundred students, with study, sleep,
+
+152
+00:10:21,683 --> 00:10:25,222
+phone and shoe size.
+
+153
+00:10:25,697 --> 00:10:29,638
+Pass or fail comes from a hidden score:
+study and sleep help, phone time hurts,
+
+154
+00:10:29,638 --> 00:10:33,579
+plus some noise. Shoe size does nothing.
+
+155
+00:10:34,179 --> 00:10:37,328
+In real life you don't get the hidden
+score. That's the whole point. But here we
+
+156
+00:10:37,328 --> 00:10:40,477
+can check the forest's homework.
+
+157
+00:10:41,077 --> 00:10:44,166
+Random forest classifier, with two hundred
+trees, and oob score set to true. Fit it
+
+158
+00:10:44,166 --> 00:10:47,254
+on the table.
+
+159
+00:10:47,854 --> 00:10:51,805
+N estimators is the number of trees.
+Random state just makes the randomness
+
+160
+00:10:51,805 --> 00:10:55,757
+repeatable, so you get the same numbers as
+me.
+
+161
+00:10:56,357 --> 00:10:59,252
+The out of bag score comes out at point
+eight four. About eighty four percent,
+
+162
+00:10:59,252 --> 00:11:02,147
+with no test set.
+
+163
+00:11:02,747 --> 00:11:06,185
+And the importances: study first, then
+phone, sleep, and our fake shoe size
+
+164
+00:11:06,185 --> 00:11:09,623
+trailing at point one zero.
+
+165
+00:11:10,223 --> 00:11:12,983
+Same numbers you saw a minute ago. No
+tricks.
+
+166
+00:11:13,583 --> 00:11:17,966
+Your turn. Add a column of random numbers,
+and see where it lands. Then try ten trees
+
+167
+00:11:17,966 --> 00:11:22,348
+instead of two hundred, and watch the oob
+score.
+
+168
+00:11:25,898 --> 00:11:26,789
+Quick recap.
+
+169
+00:11:27,264 --> 00:11:30,814
+One. A bootstrap sample picks rows with
+replacement. Each bag repeats some rows
+
+170
+00:11:30,814 --> 00:11:34,364
+and leaves out about a third.
+
+171
+00:11:34,839 --> 00:11:38,875
+Two. Bagging trains a tree on each bag and
+lets them vote or average. It cuts
+
+172
+00:11:38,875 --> 00:11:42,911
+variance. A random forest also picks
+random features at each split, so the
+
+173
+00:11:42,911 --> 00:11:46,947
+trees disagree more.
+
+174
+00:11:47,422 --> 00:11:51,128
+Three. Out of bag rows give a free test
+score. Feature importance shows what the
+
+175
+00:11:51,128 --> 00:11:54,835
+forest used, not what causes what.
+
+176
+00:11:56,185 --> 00:11:58,971
+Your task. Take the try it code and add a
+column called noise, full of random
+
+177
+00:11:58,971 --> 00:12:01,757
+numbers.
+
+178
+00:12:02,232 --> 00:12:05,387
+Check its importance, then drop every
+feature that scores below it, and see if
+
+179
+00:12:05,387 --> 00:12:08,541
+the oob score changes.
+
+180
+00:12:09,891 --> 00:12:14,051
+Next episode: boosting: AdaBoost and
+gradient boosting.
+
+181
+00:12:14,651 --> 00:12:15,490
+See you soon.
