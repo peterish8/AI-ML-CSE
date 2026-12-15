@@ -17,7 +17,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 12 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 11 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 12 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -76,7 +76,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 | 9 | Data validation: JSON Schema, Mongoose validators and Zod | 11:43 | [Watch](Full-Stack/ep09-data-validation.mp4) | [srt](Full-Stack/subtitles/ep09-data-validation.srt) |
 | 10 | Data modelling and indexing in MongoDB: embed or reference, and explain() | 11:42 | [Watch](Full-Stack/ep10-data-modelling-and-indexing-in-mongodb.mp4) | [srt](Full-Stack/subtitles/ep10-data-modelling-and-indexing-in-mongodb.srt) |
 | 11 | Node.js streams, worker threads and the cluster module | 11:24 | [Watch](Full-Stack/ep11-node-js-streams-worker-threads.mp4) | [srt](Full-Stack/subtitles/ep11-node-js-streams-worker-threads.srt) |
-| 12 | WebSockets and Socket.IO: rooms, namespaces, broadcasting and auth | ~15 min | coming soon |  |
+| 12 | WebSockets and Socket.IO: rooms, namespaces, broadcasting and auth | 11:19 | [Watch](Full-Stack/ep12-websockets-and-socket-io.mp4) | [srt](Full-Stack/subtitles/ep12-websockets-and-socket-io.srt) |
 | 13 | Server-Sent Events and choosing a protocol: SSE, WebSockets, WebRTC or polling | ~12 min | coming soon |  |
 | 14 | Building real-time features: chat, typing, presence and notifications | ~15 min | coming soon |  |
 | 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | ~15 min | coming soon |  |

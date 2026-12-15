@@ -1,0 +1,649 @@
+1
+00:00:00,600 --> 00:00:05,353
+Ravi and Meera are chatting in your app.
+Ravi sends hi. Meera sees nothing. She
+
+2
+00:00:05,353 --> 00:00:10,106
+refreshes the page, and there it is, hi,
+ten seconds late.
+
+3
+00:00:10,706 --> 00:00:14,852
+Normal HTTP is like sending letters. You
+ask, you wait, you get a reply. The server
+
+4
+00:00:14,852 --> 00:00:18,998
+can never write to you first.
+
+5
+00:00:19,723 --> 00:00:24,673
+A WebSocket is a phone call that stays
+open. Either side can talk any time. Today
+
+6
+00:00:24,673 --> 00:00:29,624
+we build real-time features with it, using
+Socket.IO.
+
+7
+00:00:31,374 --> 00:00:36,694
+Last time, in episode 11, you streamed
+data with readable, writable and transform
+
+8
+00:00:36,694 --> 00:00:42,014
+streams, joined them with pipeline(), and
+used worker threads and cluster.
+
+9
+00:00:42,614 --> 00:00:46,443
+Today, we open a live connection between
+browser and server.
+
+10
+00:00:47,543 --> 00:00:52,421
+By the end, you'll know how WebSockets
+differ from HTTP, how to emit and listen,
+
+11
+00:00:52,421 --> 00:00:57,299
+broadcast, use rooms and namespaces, send
+volatile events, check a JWT at the
+
+12
+00:00:57,299 --> 00:01:02,177
+handshake, and reconnect politely.
+
+13
+00:01:05,727 --> 00:01:11,208
+First, the problem. With HTTP, the browser
+always starts the conversation. Request,
+
+14
+00:01:11,208 --> 00:01:16,690
+response, done. The connection closes, and
+the server forgets you.
+
+15
+00:01:17,290 --> 00:01:21,524
+So how did old chat apps get new messages?
+Polling. The browser asks every few
+
+16
+00:01:21,524 --> 00:01:25,757
+seconds: anything new? Anything new?
+Anything new? Like a kid on a road trip
+
+17
+00:01:25,757 --> 00:01:29,991
+asking, are we there yet.
+
+18
+00:01:30,716 --> 00:01:34,760
+Most of those requests come back empty. It
+wastes battery, bandwidth and server time,
+
+19
+00:01:34,760 --> 00:01:38,804
+and messages still arrive a little late.
+
+20
+00:01:39,529 --> 00:01:44,587
+Picture ten thousand users each asking
+every two seconds. That's five thousand
+
+21
+00:01:44,587 --> 00:01:49,645
+requests a second, and almost all of them
+just to hear, nope, nothing new.
+
+22
+00:01:50,370 --> 00:01:54,997
+A WebSocket fixes this. The browser opens
+one connection, and it stays open. Now the
+
+23
+00:01:54,997 --> 00:01:59,624
+server can push a message the moment it
+happens.
+
+24
+00:02:00,349 --> 00:02:04,718
+It starts as a normal HTTP request with a
+special header, upgrade: websocket. The
+
+25
+00:02:04,718 --> 00:02:09,086
+server agrees, with status one oh one,
+switching protocols, and from then on it's
+
+26
+00:02:09,086 --> 00:02:13,455
+a two-way pipe.
+
+27
+00:02:14,305 --> 00:02:18,005
+It's perfect for chat, live scores,
+multiplayer games, collaborative docs, and
+
+28
+00:02:18,005 --> 00:02:21,705
+dashboards that update on their own.
+
+29
+00:02:22,430 --> 00:02:27,831
+But not everything needs it. Loading a
+product page, or submitting a form, is
+
+30
+00:02:27,831 --> 00:02:33,232
+still plain HTTP. Use WebSockets only for
+things that are truly live.
+
+31
+00:02:36,282 --> 00:02:41,250
+You could use raw WebSockets, but most
+Node apps use Socket.IO. It adds automatic
+
+32
+00:02:41,250 --> 00:02:46,219
+reconnection, rooms, and a fallback when
+WebSockets are blocked.
+
+33
+00:02:46,819 --> 00:02:53,447
+Install it with npm install socket.io on
+the server, and socket.io-client in React.
+
+34
+00:02:54,172 --> 00:02:59,615
+On the server, wrap your HTTP server.
+const io equals new Server, with the
+
+35
+00:02:59,615 --> 00:03:05,058
+server and a cors option, so your React
+app on another port is allowed in.
+
+36
+00:03:05,783 --> 00:03:10,455
+Then listen for connections. io dot on,
+connection, gives you a socket, one for
+
+37
+00:03:10,455 --> 00:03:15,128
+each connected user. Every socket gets its
+own id.
+
+38
+00:03:15,853 --> 00:03:18,775
+Now the two words you'll use all day. emit
+sends an event. on listens for one. That's
+
+39
+00:03:18,775 --> 00:03:21,697
+it.
+
+40
+00:03:22,422 --> 00:03:27,879
+In React: const socket equals io, with the
+server's address. Then socket dot emit,
+
+41
+00:03:27,879 --> 00:03:33,336
+chat message, and the text. You choose the
+event name. It's just a string.
+
+42
+00:03:34,061 --> 00:03:38,486
+On the server: socket dot on, chat
+message, and a function that gets the
+
+43
+00:03:38,486 --> 00:03:42,912
+text. Same event name on both sides, like
+a password.
+
+44
+00:03:43,637 --> 00:03:48,248
+And to send it back to everyone, io dot
+emit, chat message, the text. Every
+
+45
+00:03:48,248 --> 00:03:52,860
+connected browser gets it, and Meera sees
+hi instantly.
+
+46
+00:03:53,710 --> 00:03:58,651
+Events can carry more than text. Send an
+object, like the sender, the text and the
+
+47
+00:03:58,651 --> 00:04:03,592
+time, and Socket.IO turns it into JSON and
+back for you.
+
+48
+00:04:04,317 --> 00:04:08,322
+There are three ways to send. socket dot
+emit goes to just this one user. io dot
+
+49
+00:04:08,322 --> 00:04:12,326
+emit goes to everyone. And socket dot
+broadcast dot emit goes to everyone except
+
+50
+00:04:12,326 --> 00:04:16,331
+the sender.
+
+51
+00:04:17,181 --> 00:04:20,024
+That last one is perfect for, Ravi is
+typing. Ravi doesn't need to be told that
+
+52
+00:04:20,024 --> 00:04:22,867
+he's typing.
+
+53
+00:04:23,717 --> 00:04:28,479
+One React tip. Create the socket once, and
+remove your listeners in the useEffect
+
+54
+00:04:28,479 --> 00:04:33,242
+cleanup with socket dot off. Otherwise
+every re-render adds another listener, and
+
+55
+00:04:33,242 --> 00:04:38,004
+each message shows up twice, then three
+times.
+
+56
+00:04:38,854 --> 00:04:42,618
+Try it yourself. Make a tiny chat with
+Express and Socket.IO. Open it in two
+
+57
+00:04:42,618 --> 00:04:46,382
+browser tabs, send a message from one, and
+watch it appear in the other without a
+
+58
+00:04:46,382 --> 00:04:50,146
+refresh.
+
+59
+00:04:53,946 --> 00:04:57,674
+Now, Asha's app has many chats, not one.
+You don't want every message going to
+
+60
+00:04:57,674 --> 00:05:01,402
+every user. That's what rooms are for.
+
+61
+00:05:02,002 --> 00:05:06,058
+A room is like a WhatsApp group. socket
+dot join, with the room name, adds this
+
+62
+00:05:06,058 --> 00:05:10,115
+user to it. socket dot leave takes them
+out.
+
+63
+00:05:10,840 --> 00:05:15,605
+Then io dot to, the room name, dot emit,
+sends only to people in that room. Ravi's
+
+64
+00:05:15,605 --> 00:05:20,370
+message in cricket fans doesn't reach the
+study group.
+
+65
+00:05:21,095 --> 00:05:25,128
+A socket can be in many rooms at once.
+Ravi can be in cricket fans and the study
+
+66
+00:05:25,128 --> 00:05:29,161
+group together, and get messages from
+both.
+
+67
+00:05:29,886 --> 00:05:35,612
+Rooms live only on the server. The browser
+can't see them or join one directly. It
+
+68
+00:05:35,612 --> 00:05:41,337
+asks, with an event like join room, and
+your server decides whether to allow it.
+
+69
+00:05:42,187 --> 00:05:48,180
+Every socket also starts in a room named
+after its own id. So to message one person
+
+70
+00:05:48,180 --> 00:05:54,173
+directly, io dot to, their socket id, dot
+emit. That's private messages.
+
+71
+00:05:55,023 --> 00:05:59,812
+Namespaces split things one level higher.
+They're like separate apps on one server.
+
+72
+00:05:59,812 --> 00:06:04,601
+slash chat for chatting, slash admin for
+the admin panel.
+
+73
+00:06:05,326 --> 00:06:10,718
+io dot of, slash admin, gives you a
+separate set of connections, with its own
+
+74
+00:06:10,718 --> 00:06:16,111
+events, rooms and checks. A chat user
+never even touches the admin namespace.
+
+75
+00:06:16,961 --> 00:06:20,780
+So, namespaces split your app into areas.
+Rooms group users inside an area. Most
+
+76
+00:06:20,780 --> 00:06:24,598
+small apps need only rooms.
+
+77
+00:06:27,648 --> 00:06:31,448
+Sometimes losing a message is fine.
+Picture a multiplayer game sending Ravi's
+
+78
+00:06:31,448 --> 00:06:35,247
+position twenty times a second.
+
+79
+00:06:35,847 --> 00:06:40,182
+If one update is lost, who cares? The next
+one arrives fifty milliseconds later.
+
+80
+00:06:40,182 --> 00:06:44,518
+Queuing old positions would only make the
+game laggy.
+
+81
+00:06:45,243 --> 00:06:49,234
+Think of a live cricket score. If you miss
+the update that said ninety eight, you
+
+82
+00:06:49,234 --> 00:06:53,226
+don't care, because the next one already
+says one hundred.
+
+83
+00:06:53,951 --> 00:06:58,314
+For that, use socket dot volatile dot
+emit. If the user isn't ready to receive,
+
+84
+00:06:58,314 --> 00:07:02,678
+the message is simply dropped, not saved
+for later.
+
+85
+00:07:03,403 --> 00:07:07,427
+Use volatile for live cursors, positions
+and typing dots. Never for chat messages
+
+86
+00:07:07,427 --> 00:07:11,451
+or payments. Those must arrive.
+
+87
+00:07:12,301 --> 00:07:16,905
+For messages that must arrive, Socket.IO
+has acknowledgements. Add a function as
+
+88
+00:07:16,905 --> 00:07:21,509
+the last argument to emit, and the server
+calls it back when it got the message.
+
+89
+00:07:21,509 --> 00:07:26,113
+That's how chat apps show the little
+delivered tick.
+
+90
+00:07:29,163 --> 00:07:33,090
+Now security. Right now, anyone who knows
+your address can connect and listen to
+
+91
+00:07:33,090 --> 00:07:37,016
+every room. We need to check who they are.
+
+92
+00:07:37,616 --> 00:07:41,338
+The best moment is the handshake, when the
+socket first connects. If the check fails
+
+93
+00:07:41,338 --> 00:07:45,060
+there, the connection never opens.
+
+94
+00:07:45,785 --> 00:07:50,630
+In React, pass the token when you connect:
+io, the address, with auth: token. This is
+
+95
+00:07:50,630 --> 00:07:55,475
+the same JWT your login route gave you.
+
+96
+00:07:56,200 --> 00:08:02,028
+On the server, add middleware with io dot
+use. It gets the socket, reads socket dot
+
+97
+00:08:02,028 --> 00:08:07,857
+handshake dot auth dot token, and verifies
+it with jwt dot verify.
+
+98
+00:08:08,582 --> 00:08:13,181
+If it's valid, store the user on socket
+dot data, and call next. If not, call next
+
+99
+00:08:13,181 --> 00:08:17,780
+with an error, and the client gets a
+connect error event.
+
+100
+00:08:18,630 --> 00:08:23,308
+In React, listen for connect error, and if
+the token has expired, send the user to
+
+101
+00:08:23,308 --> 00:08:27,985
+the login page, or refresh the token and
+connect again.
+
+102
+00:08:28,835 --> 00:08:33,819
+Now every event handler knows who's
+talking, from socket dot data dot user. So
+
+103
+00:08:33,819 --> 00:08:38,804
+you can check that Ravi is really a member
+before letting him join a room.
+
+104
+00:08:39,654 --> 00:08:43,829
+Don't put the token in the URL. URLs end
+up in logs and browser history. The auth
+
+105
+00:08:43,829 --> 00:08:48,003
+option keeps it out of sight.
+
+106
+00:08:51,053 --> 00:08:54,952
+Last part. Connections drop. A train goes
+into a tunnel, wifi switches, a laptop
+
+107
+00:08:54,952 --> 00:08:58,850
+sleeps. What happens then?
+
+108
+00:08:59,450 --> 00:09:05,067
+Socket.IO reconnects for you. But imagine
+a server restart with ten thousand users.
+
+109
+00:09:05,067 --> 00:09:10,684
+If they all reconnect at the exact same
+moment, they knock the server over again.
+
+110
+00:09:11,409 --> 00:09:15,770
+So it waits a bit longer after each failed
+try. One second, then two, then four, up
+
+111
+00:09:15,770 --> 00:09:20,131
+to a limit. That's called exponential
+backoff.
+
+112
+00:09:20,856 --> 00:09:24,632
+It also adds a little randomness to each
+wait, called jitter, so ten thousand users
+
+113
+00:09:24,632 --> 00:09:28,409
+spread out instead of arriving together.
+
+114
+00:09:29,134 --> 00:09:33,633
+You can tune it with reconnectionDelay,
+reconnectionDelayMax and
+
+115
+00:09:33,633 --> 00:09:38,132
+randomizationFactor. The defaults are
+sensible, so start with them.
+
+116
+00:09:38,857 --> 00:09:43,367
+And tell the user what's happening. Listen
+for disconnect and connect, and show a
+
+117
+00:09:43,367 --> 00:09:47,877
+small banner, reconnecting, so they don't
+think their message was sent.
+
+118
+00:09:48,727 --> 00:09:53,698
+After reconnecting, you get a new socket
+id, and you're out of every room. So
+
+119
+00:09:53,698 --> 00:09:58,669
+rejoin your rooms in the connect handler,
+and fetch any messages you missed.
+
+120
+00:09:59,519 --> 00:10:03,480
+To fetch what you missed, remember the id
+or time of the last message you saw, and
+
+121
+00:10:03,480 --> 00:10:07,441
+ask the server for everything after it.
+
+122
+00:10:08,291 --> 00:10:12,106
+Try it yourself. Add rooms to your chat
+with a join room event. Then stop the
+
+123
+00:10:12,106 --> 00:10:15,921
+server, watch the reconnecting banner,
+start it again, and check that you rejoin
+
+124
+00:10:15,921 --> 00:10:19,736
+your room.
+
+125
+00:10:23,536 --> 00:10:27,406
+One. A WebSocket is one open, two-way
+connection. The server can talk first. Use
+
+126
+00:10:27,406 --> 00:10:31,277
+it only for live features.
+
+127
+00:10:32,002 --> 00:10:37,317
+Two. emit sends and on listens. io dot
+emit for everyone, broadcast for everyone
+
+128
+00:10:37,317 --> 00:10:42,632
+but you, and io dot to for a room.
+Namespaces split your app.
+
+129
+00:10:43,357 --> 00:10:48,075
+Three. Check a JWT at the handshake with
+io dot use, use volatile for droppable
+
+130
+00:10:48,075 --> 00:10:52,794
+updates, and rejoin rooms after a
+reconnect.
+
+131
+00:10:54,144 --> 00:10:57,864
+Your task. Build a chat with rooms, a
+typing indicator using broadcast, and
+
+132
+00:10:57,864 --> 00:11:01,585
+delivered ticks with acknowledgements.
+
+133
+00:11:02,185 --> 00:11:07,720
+Then protect it with a JWT check at the
+handshake, and show a reconnecting banner.
+
+134
+00:11:09,320 --> 00:11:14,226
+Next episode: Server-Sent Events, and how
+to pick a real-time protocol.
+
+135
+00:11:14,826 --> 00:11:15,667
+See you soon.
