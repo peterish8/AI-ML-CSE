@@ -16,8 +16,8 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 14 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 17 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 15 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 18 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -47,7 +47,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 13 | XGBoost and LightGBM: boosting for real-world data | 12:41 | [Watch](Data-Science/ep13-xgboost-and-lightgbm.mp4) | [srt](Data-Science/subtitles/ep13-xgboost-and-lightgbm.srt) |
 | 14 | Voting, stacking and blending: combining different models | 12:07 | [Watch](Data-Science/ep14-voting-stacking-and-blending.mp4) | [srt](Data-Science/subtitles/ep14-voting-stacking-and-blending.srt) |
 | 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
-| 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | ~15 min | coming soon |  |
+| 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | 12:22 | [Watch](Data-Science/ep16-k-means.mp4) | [srt](Data-Science/subtitles/ep16-k-means.srt) |
 | 17 | Hierarchical clustering and DBSCAN | ~14 min | coming soon |  |
 | 18 | Gaussian mixture models and cluster validation | ~13 min | coming soon |  |
 | 19 | PCA and SVD in practice: scree plots and reconstruction error | ~13 min | coming soon |  |
@@ -82,7 +82,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 | 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | 11:04 | [Watch](Full-Stack/ep15-webrtc.mp4) | [srt](Full-Stack/subtitles/ep15-webrtc.srt) |
 | 16 | Database schema design: ER diagrams, keys, normalisation and query speed | 11:37 | [Watch](Full-Stack/ep16-database-schema-design.mp4) | [srt](Full-Stack/subtitles/ep16-database-schema-design.srt) |
 | 17 | What happens when you type a URL: DNS, TCP, TLS, HTTP and reverse proxies | 11:16 | [Watch](Full-Stack/ep17-what-happens-when-you-type-a-url.mp4) | [srt](Full-Stack/subtitles/ep17-what-happens-when-you-type-a-url.srt) |
-| 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | ~13 min | coming soon |  |
+| 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | 10:47 | [Watch](Full-Stack/ep18-scaling-compute.mp4) | [srt](Full-Stack/subtitles/ep18-scaling-compute.srt) |
 | 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | ~14 min | coming soon |  |
 | 20 | From 0 to 1 million users: scaling step by step | ~15 min | coming soon |  |
 | 21 | Queues, CDNs and the edge: async work and architectural trade-offs | ~15 min | coming soon |  |

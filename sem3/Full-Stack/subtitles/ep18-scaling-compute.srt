@@ -1,0 +1,628 @@
+1
+00:00:00,600 --> 00:00:03,964
+Asha's shop gets shared by a big creator
+on a Sunday night. Ten thousand people
+
+2
+00:00:03,964 --> 00:00:07,328
+arrive in five minutes.
+
+3
+00:00:07,928 --> 00:00:12,709
+Her one server is at a hundred percent.
+Pages take ten seconds. Then they stop
+
+4
+00:00:12,709 --> 00:00:17,490
+loading at all. Her phone is buzzing, and
+none of it is good news.
+
+5
+00:00:18,215 --> 00:00:22,406
+She has two choices. Buy a bigger server,
+or buy more servers. Today is all about
+
+6
+00:00:22,406 --> 00:00:26,596
+that decision, and everything that comes
+with it.
+
+7
+00:00:28,346 --> 00:00:34,896
+Last time, in episode 17, you followed a
+request through DNS, TCP, TLS, HTTP, a
+
+8
+00:00:34,896 --> 00:00:41,446
+reverse proxy and request routing, and saw
+where latency comes from.
+
+9
+00:00:42,046 --> 00:00:45,618
+Today, we learn how to handle more traffic
+on the compute side.
+
+10
+00:00:46,718 --> 00:00:51,532
+By the end, you'll know monolith versus
+distributed, vertical versus horizontal
+
+11
+00:00:51,532 --> 00:00:56,345
+scaling, how load balancers share the
+work, and when serverless fits.
+
+12
+00:00:59,895 --> 00:01:03,962
+First, what are we even scaling? Most apps
+start as a monolith. One codebase, one
+
+13
+00:01:03,962 --> 00:01:08,030
+app, deployed as one piece. Users,
+products, orders and payments, all inside
+
+14
+00:01:08,030 --> 00:01:12,097
+one Node server.
+
+15
+00:01:12,697 --> 00:01:17,148
+And honestly, that's good. A monolith is
+simple to build, simple to run, and simple
+
+16
+00:01:17,148 --> 00:01:21,600
+to debug. One place to look when something
+breaks.
+
+17
+00:01:22,325 --> 00:01:26,603
+The problems come later, with size. One
+small bug in payments can crash the whole
+
+18
+00:01:26,603 --> 00:01:30,882
+app. A team of thirty people all editing
+the same code trips over each other. And
+
+19
+00:01:30,882 --> 00:01:35,160
+you can't scale just the busy part.
+
+20
+00:01:35,885 --> 00:01:40,763
+The other style is distributed, often
+called microservices. Each part becomes
+
+21
+00:01:40,763 --> 00:01:45,641
+its own small service. A users service, a
+products service, an orders service. Each
+
+22
+00:01:45,641 --> 00:01:50,519
+with its own code, and often its own
+database.
+
+23
+00:01:51,244 --> 00:01:55,633
+They talk to each other over the network,
+with HTTP calls or messages. The payments
+
+24
+00:01:55,633 --> 00:02:00,021
+team can deploy without waiting for anyone
+else. And if search is busy, you run more
+
+25
+00:02:00,021 --> 00:02:04,410
+copies of just search.
+
+26
+00:02:05,135 --> 00:02:09,897
+But here's the catch nobody puts on the
+poster. Every function call between parts
+
+27
+00:02:09,897 --> 00:02:14,660
+is now a network call. Network calls are
+slow, and they fail. You need monitoring,
+
+28
+00:02:14,660 --> 00:02:19,422
+retries, and tracing, just to see what
+happened.
+
+29
+00:02:20,272 --> 00:02:25,315
+So the honest advice: start with a
+monolith. Keep it tidy inside, with clear
+
+30
+00:02:25,315 --> 00:02:30,359
+modules. Split out a service only when you
+have a real reason, like one part needing
+
+31
+00:02:30,359 --> 00:02:35,402
+very different scaling, or one team that
+keeps getting blocked.
+
+32
+00:02:36,252 --> 00:02:41,622
+Plenty of famous companies ran on a
+monolith for years. A messy distributed
+
+33
+00:02:41,622 --> 00:02:46,993
+system is far worse than a clean monolith.
+Microservices are a solution to a big
+
+34
+00:02:46,993 --> 00:02:52,363
+company's problems. Don't buy the solution
+before you have the problem.
+
+35
+00:02:53,213 --> 00:02:58,565
+There's a middle path too, called a
+modular monolith. One app, one deploy, but
+
+36
+00:02:58,565 --> 00:03:03,916
+the code is split into clear modules that
+only talk through small, well defined
+
+37
+00:03:03,916 --> 00:03:09,268
+doors. If you ever need to split one out
+later, the cut lines are already drawn.
+
+38
+00:03:12,318 --> 00:03:17,250
+Back to Asha's burning server. Option one
+is vertical scaling. Scale up. Same one
+
+39
+00:03:17,250 --> 00:03:22,182
+server, but bigger. More CPU cores, more
+memory.
+
+40
+00:03:22,782 --> 00:03:26,344
+The good part: nothing in your code
+changes. You click a bigger size in your
+
+41
+00:03:26,344 --> 00:03:29,906
+cloud dashboard, restart, and you're done.
+
+42
+00:03:30,631 --> 00:03:34,406
+The bad parts. Bigger machines get
+expensive fast. Double the power can cost
+
+43
+00:03:34,406 --> 00:03:38,182
+more than double the price. There's a
+ceiling, because the biggest machine is
+
+44
+00:03:38,182 --> 00:03:41,957
+only so big.
+
+45
+00:03:42,682 --> 00:03:47,120
+And it's still one machine. If it goes
+down for an update, or a hardware fault,
+
+46
+00:03:47,120 --> 00:03:51,558
+your whole shop is down. That's called a
+single point of failure.
+
+47
+00:03:52,283 --> 00:03:56,981
+Option two is horizontal scaling. Scale
+out. Instead of one big server, run
+
+48
+00:03:56,981 --> 00:04:01,680
+several normal sized copies of your app
+side by side.
+
+49
+00:04:02,405 --> 00:04:07,434
+Need more power? Add another copy. Traffic
+drops at night? Remove some. And if one
+
+50
+00:04:07,434 --> 00:04:12,464
+copy dies, the others keep serving. No
+single point of failure.
+
+51
+00:04:13,189 --> 00:04:17,145
+But your app has to be ready for it. It
+must be stateless. That means no copy
+
+52
+00:04:17,145 --> 00:04:21,101
+remembers anything important in its own
+memory.
+
+53
+00:04:21,951 --> 00:04:26,095
+Here's the classic bug. Asha logs in, and
+her session is saved in server one's
+
+54
+00:04:26,095 --> 00:04:30,240
+memory. Her next request lands on server
+two, which has never heard of her.
+
+55
+00:04:30,240 --> 00:04:34,384
+Suddenly she's logged out.
+
+56
+00:04:35,234 --> 00:04:40,098
+The fix: keep state outside the app.
+Sessions in Redis, or in a JWT token like
+
+57
+00:04:40,098 --> 00:04:44,961
+episode two. Uploaded files in object
+storage, not on the local disk. Then any
+
+58
+00:04:44,961 --> 00:04:49,825
+copy can answer any request.
+
+59
+00:04:50,675 --> 00:04:55,642
+In real life, people do both. Scale up a
+bit first, because it's easy. Then scale
+
+60
+00:04:55,642 --> 00:05:00,609
+out, when one machine isn't enough, or
+when you can't afford to go down.
+
+61
+00:05:01,459 --> 00:05:05,933
+A quick note on money. In the cloud, two
+medium servers often cost about the same
+
+62
+00:05:05,933 --> 00:05:10,407
+as one large one. Same money, but now you
+have a backup. That's a big reason
+
+63
+00:05:10,407 --> 00:05:14,881
+horizontal wins in the long run.
+
+64
+00:05:15,731 --> 00:05:20,169
+Try it yourself. Run your Express app
+twice, on ports three thousand and three
+
+65
+00:05:20,169 --> 00:05:24,607
+thousand one. Log in on one, then call the
+other. See if your session survives. If it
+
+66
+00:05:24,607 --> 00:05:29,045
+doesn't, move sessions to Redis.
+
+67
+00:05:32,845 --> 00:05:36,132
+Now, if Asha runs four copies of her app,
+who decides which copy gets each request?
+
+68
+00:05:36,132 --> 00:05:39,418
+A load balancer.
+
+69
+00:05:40,018 --> 00:05:45,834
+It sits in front, with one public address.
+Every request arrives there, and it passes
+
+70
+00:05:45,834 --> 00:05:51,650
+each one to a healthy server behind it. We
+met one last episode, inside Nginx.
+
+71
+00:05:52,375 --> 00:05:57,624
+How does it choose? The simplest way is
+round robin. Server one, server two,
+
+72
+00:05:57,624 --> 00:06:02,872
+server three, server four, then back to
+one. Like dealing cards around a table.
+
+73
+00:06:03,597 --> 00:06:07,444
+Round robin is fair when every request is
+about the same size. But if one request is
+
+74
+00:06:07,444 --> 00:06:11,291
+a quick product page and another is a
+giant report, some servers end up much
+
+75
+00:06:11,291 --> 00:06:15,138
+busier.
+
+76
+00:06:15,863 --> 00:06:19,871
+So there's least connections. Send the
+next request to whichever server is
+
+77
+00:06:19,871 --> 00:06:23,879
+handling the fewest right now. The busy
+ones get a break.
+
+78
+00:06:24,604 --> 00:06:29,992
+And there's hashing. Take something from
+the request, like the user's id or their
+
+79
+00:06:29,992 --> 00:06:35,381
+IP address, run it through a hash, and
+always send that user to the same server.
+
+80
+00:06:36,106 --> 00:06:40,540
+That's useful when a server keeps a warm
+cache for each user. Same user, same
+
+81
+00:06:40,540 --> 00:06:44,975
+server, cache stays warm. It's also called
+sticky sessions. But don't lean on it for
+
+82
+00:06:44,975 --> 00:06:49,409
+logins. Stateless is still the goal.
+
+83
+00:06:50,259 --> 00:06:54,376
+Load balancers also do health checks.
+Every few seconds, they call something
+
+84
+00:06:54,376 --> 00:06:58,493
+like slash health on each server. If a
+server stops answering, it's taken out of
+
+85
+00:06:58,493 --> 00:07:02,610
+the rotation, until it recovers.
+
+86
+00:07:03,460 --> 00:07:07,627
+That's how big sites deploy new code
+without going down. Take one server out,
+
+87
+00:07:07,627 --> 00:07:11,793
+update it, check its health, put it back.
+Then the next one. Users never notice.
+
+88
+00:07:11,793 --> 00:07:15,960
+That's called a rolling deploy.
+
+89
+00:07:16,810 --> 00:07:21,341
+And autoscaling ties it together. The
+cloud watches CPU. Above seventy percent
+
+90
+00:07:21,341 --> 00:07:25,872
+for a few minutes? Add two servers. Quiet
+for an hour? Remove some. Asha's Sunday
+
+91
+00:07:25,872 --> 00:07:30,403
+night just handles itself.
+
+92
+00:07:31,253 --> 00:07:35,918
+One more thing. The load balancer itself
+could become the single point of failure.
+
+93
+00:07:35,918 --> 00:07:40,582
+So cloud load balancers quietly run as
+several machines behind the scenes. You
+
+94
+00:07:40,582 --> 00:07:45,247
+see one address, but there's a whole team
+behind it.
+
+95
+00:07:48,297 --> 00:07:53,412
+Last part. What if you didn't run servers
+at all? That's the idea behind serverless.
+
+96
+00:07:54,012 --> 00:07:58,938
+The name is a small lie. There are
+servers. You just never see them. You
+
+97
+00:07:58,938 --> 00:08:03,865
+write a function, upload it, and the cloud
+runs it each time a request comes in.
+
+98
+00:08:04,590 --> 00:08:11,128
+Examples are AWS Lambda, Vercel functions,
+and Cloudflare Workers. One request, one
+
+99
+00:08:11,128 --> 00:08:17,667
+run of your function. A thousand requests
+at once? A thousand copies, automatically.
+
+100
+00:08:18,392 --> 00:08:23,535
+And you pay per request. Zero traffic,
+close to zero cost. For a side project or
+
+101
+00:08:23,535 --> 00:08:28,679
+a college fest site that's busy for two
+days a year, that's perfect.
+
+102
+00:08:29,404 --> 00:08:34,764
+The catches. First, cold starts. If your
+function hasn't run for a while, the first
+
+103
+00:08:34,764 --> 00:08:40,124
+request waits while the cloud wakes it up.
+That can add a noticeable delay.
+
+104
+00:08:40,849 --> 00:08:46,068
+Second, time limits. Functions are meant
+to be short. A long video conversion
+
+105
+00:08:46,068 --> 00:08:51,288
+doesn't fit. Third, there's no memory
+between runs. Every run starts fresh, so
+
+106
+00:08:51,288 --> 00:08:56,507
+state lives in a database or cache, just
+like stateless servers.
+
+107
+00:08:57,357 --> 00:09:00,797
+And at very high, steady traffic, paying
+per request can cost more than simply
+
+108
+00:09:00,797 --> 00:09:04,237
+running your own servers all day.
+
+109
+00:09:05,087 --> 00:09:09,684
+So, when does it fit? Spiky or low
+traffic, small separate jobs like sending
+
+110
+00:09:09,684 --> 00:09:14,282
+emails or resizing images, and webhooks.
+When does it not? Long running work,
+
+111
+00:09:14,282 --> 00:09:18,879
+WebSockets, and huge steady traffic.
+
+112
+00:09:19,729 --> 00:09:23,796
+Many real apps mix them. A normal server
+for the main API, and a few serverless
+
+113
+00:09:23,796 --> 00:09:27,862
+functions for the odd jobs around it.
+
+114
+00:09:28,712 --> 00:09:33,381
+Funny thing about serverless. Teams love
+it, right up until the first surprise
+
+115
+00:09:33,381 --> 00:09:38,051
+bill, from a function stuck in a loop,
+calling itself a million times overnight.
+
+116
+00:09:38,051 --> 00:09:42,720
+So always set a spending limit, and an
+alert. Always.
+
+117
+00:09:43,570 --> 00:09:47,598
+And a simple rule of thumb. If you can't
+guess how much traffic you'll get, start
+
+118
+00:09:47,598 --> 00:09:51,626
+small, with serverless or one small
+server. Measure for a few weeks. The
+
+119
+00:09:51,626 --> 00:09:55,654
+numbers will tell you which way to grow.
+
+120
+00:09:58,704 --> 00:10:02,180
+One. Vertical means a bigger box.
+Horizontal means more boxes. To scale out,
+
+121
+00:10:02,180 --> 00:10:05,655
+make your app stateless.
+
+122
+00:10:06,380 --> 00:10:10,330
+Two. A load balancer spreads requests with
+round robin, least connections or hashing,
+
+123
+00:10:10,330 --> 00:10:14,279
+and skips unhealthy servers.
+
+124
+00:10:15,004 --> 00:10:18,688
+Three. Serverless runs your function per
+request. Great for spiky work, careful
+
+125
+00:10:18,688 --> 00:10:22,372
+with cold starts and long jobs.
+
+126
+00:10:23,722 --> 00:10:26,450
+Your task. Run three copies of your
+Express app behind Nginx, with round
+
+127
+00:10:26,450 --> 00:10:29,178
+robin.
+
+128
+00:10:29,778 --> 00:10:33,010
+Then move sessions to Redis, add a slash
+health route, and kill one copy to watch
+
+129
+00:10:33,010 --> 00:10:36,242
+the others take over.
+
+130
+00:10:37,842 --> 00:10:42,335
+Next episode: scaling data: replication,
+sharding and caching.
+
+131
+00:10:42,935 --> 00:10:43,775
+See you soon.

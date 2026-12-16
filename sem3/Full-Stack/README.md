@@ -25,7 +25,7 @@ Frontend state and speed first, then the database layer, then real-time communic
 | 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | 11:04 | [Watch](ep15-webrtc.mp4) | [srt](subtitles/ep15-webrtc.srt) |
 | 16 | Database schema design: ER diagrams, keys, normalisation and query speed | 11:37 | [Watch](ep16-database-schema-design.mp4) | [srt](subtitles/ep16-database-schema-design.srt) |
 | 17 | What happens when you type a URL: DNS, TCP, TLS, HTTP and reverse proxies | 11:16 | [Watch](ep17-what-happens-when-you-type-a-url.mp4) | [srt](subtitles/ep17-what-happens-when-you-type-a-url.srt) |
-| 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | ~13 min | coming soon |  |
+| 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | 10:47 | [Watch](ep18-scaling-compute.mp4) | [srt](subtitles/ep18-scaling-compute.srt) |
 | 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | ~14 min | coming soon |  |
 | 20 | From 0 to 1 million users: scaling step by step | ~15 min | coming soon |  |
 | 21 | Queues, CDNs and the edge: async work and architectural trade-offs | ~15 min | coming soon |  |

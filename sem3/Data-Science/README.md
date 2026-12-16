@@ -23,7 +23,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 13 | XGBoost and LightGBM: boosting for real-world data | 12:41 | [Watch](ep13-xgboost-and-lightgbm.mp4) | [srt](subtitles/ep13-xgboost-and-lightgbm.srt) |
 | 14 | Voting, stacking and blending: combining different models | 12:07 | [Watch](ep14-voting-stacking-and-blending.mp4) | [srt](subtitles/ep14-voting-stacking-and-blending.srt) |
 | 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
-| 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | ~15 min | coming soon |  |
+| 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | 12:22 | [Watch](ep16-k-means.mp4) | [srt](subtitles/ep16-k-means.srt) |
 | 17 | Hierarchical clustering and DBSCAN | ~14 min | coming soon |  |
 | 18 | Gaussian mixture models and cluster validation | ~13 min | coming soon |  |
 | 19 | PCA and SVD in practice: scree plots and reconstruction error | ~13 min | coming soon |  |

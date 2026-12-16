@@ -1,0 +1,834 @@
+1
+00:00:00,600 --> 00:00:04,872
+Ishaan runs a grocery delivery startup. He
+can afford three small warehouses in the
+
+2
+00:00:04,872 --> 00:00:09,144
+city, and he wants them close to his
+customers.
+
+3
+00:00:09,619 --> 00:00:13,851
+Here's every customer's house on a map.
+Where should the three warehouses go?
+
+4
+00:00:14,451 --> 00:00:17,430
+Put them in the wrong place, and every
+delivery takes forty minutes, and the ice
+
+5
+00:00:17,430 --> 00:00:20,409
+cream arrives as soup.
+
+6
+00:00:21,009 --> 00:00:25,725
+Try this. Drop three pins anywhere.
+Seriously, anywhere. Even in the lake.
+
+7
+00:00:26,325 --> 00:00:31,154
+Every house joins its nearest pin. Now
+each pin has a little team of houses.
+
+8
+00:00:31,754 --> 00:00:34,445
+Move each pin to the middle of its team.
+Then let every house pick its nearest pin
+
+9
+00:00:34,445 --> 00:00:37,136
+again.
+
+10
+00:00:37,736 --> 00:00:41,113
+Repeat. After a few rounds, the pins stop
+moving, and they've landed right in the
+
+11
+00:00:41,113 --> 00:00:44,490
+middle of three neighbourhoods.
+
+12
+00:00:45,090 --> 00:00:49,995
+No maths degree needed. Just distances and
+averages, done over and over.
+
+13
+00:00:50,595 --> 00:00:54,552
+That's K-Means. The whole algorithm. You
+can write it in about four lines, and it's
+
+14
+00:00:54,552 --> 00:00:58,510
+one of the most used tools in data
+science.
+
+15
+00:00:59,110 --> 00:01:01,604
+The hard part isn't the loop. It's
+choosing where to start, and how many pins
+
+16
+00:01:01,604 --> 00:01:04,099
+to drop.
+
+17
+00:01:05,599 --> 00:01:09,876
+Last time, in episode 15, you met
+unsupervised learning, and saw how the
+
+18
+00:01:09,876 --> 00:01:14,154
+curse of dimensionality makes distances
+meaningless.
+
+19
+00:01:14,754 --> 00:01:17,773
+Today, we group data into clusters with
+K-Means.
+
+20
+00:01:18,873 --> 00:01:21,432
+By the end, you'll know the K-Means loop,
+why it always stops, and where it quietly
+
+21
+00:01:21,432 --> 00:01:23,990
+fails.
+
+22
+00:01:24,465 --> 00:01:29,051
+Then you'll learn K-Means++, a smarter way
+to drop the first pins, and two ways to
+
+23
+00:01:29,051 --> 00:01:33,637
+choose how many clusters: the elbow and
+the silhouette.
+
+24
+00:01:37,187 --> 00:01:41,330
+Let's give things their real names. A
+cluster is a group of points. The pin is
+
+25
+00:01:41,330 --> 00:01:45,472
+called a centroid. It's the centre of its
+cluster.
+
+26
+00:01:46,072 --> 00:01:49,492
+And K is how many clusters you want. Three
+warehouses, K equals three. You choose K
+
+27
+00:01:49,492 --> 00:01:52,913
+before you start.
+
+28
+00:01:53,513 --> 00:01:56,710
+Step one: assign. For every point, measure
+the distance to each centroid, and join
+
+29
+00:01:56,710 --> 00:01:59,908
+the nearest one.
+
+30
+00:02:00,508 --> 00:02:04,722
+That's the same straight-line distance
+from episode seven. Nothing new.
+
+31
+00:02:05,322 --> 00:02:09,930
+Step two: update. Move each centroid to
+the average of its points. Average of the
+
+32
+00:02:09,930 --> 00:02:14,538
+x values, average of the y values. That's
+the middle.
+
+33
+00:02:15,138 --> 00:02:19,374
+Say a cluster has three houses at x equals
+one, two and six. The centroid moves to x
+
+34
+00:02:19,374 --> 00:02:23,609
+equals three. Do the same for y.
+
+35
+00:02:24,209 --> 00:02:28,457
+Picture every house pulling on its pin
+with a rope. The pin settles where all the
+
+36
+00:02:28,457 --> 00:02:32,705
+pulls balance out. That balance point is
+the average.
+
+37
+00:02:33,305 --> 00:02:36,814
+Step three: repeat steps one and two,
+until nobody changes team. That's it.
+
+38
+00:02:36,814 --> 00:02:40,322
+Assign, update, repeat.
+
+39
+00:02:40,922 --> 00:02:44,094
+Watch it on our map. Round one, the pins
+are bad. A few houses switch teams, and
+
+40
+00:02:44,094 --> 00:02:47,265
+the pins slide.
+
+41
+00:02:47,865 --> 00:02:51,630
+Round two, fewer houses switch. Round
+three, nobody switches. The pins sit
+
+42
+00:02:51,630 --> 00:02:55,394
+still. We say it has converged.
+
+43
+00:02:55,994 --> 00:03:00,800
+Real data usually takes somewhere between
+five and a few dozen rounds. Each round is
+
+44
+00:03:00,800 --> 00:03:05,606
+cheap, so K-Means is fast, even on
+millions of points.
+
+45
+00:03:06,206 --> 00:03:09,710
+Here's how we score a clustering. For
+every point, take its distance to its
+
+46
+00:03:09,710 --> 00:03:13,214
+centroid, square it, and add them all up.
+
+47
+00:03:13,814 --> 00:03:16,630
+Squaring makes far points count much more.
+A point twice as far adds four times as
+
+48
+00:03:16,630 --> 00:03:19,446
+much.
+
+49
+00:03:20,046 --> 00:03:23,580
+That total is called inertia. Small
+inertia means points sit close to their
+
+50
+00:03:23,580 --> 00:03:27,113
+centres. Tight, happy teams.
+
+51
+00:03:27,713 --> 00:03:31,826
+In code, it really is about four lines.
+Pick K starting points, then loop: assign,
+
+52
+00:03:31,826 --> 00:03:35,940
+update, stop when nothing changes.
+
+53
+00:03:36,540 --> 00:03:40,462
+And a bonus. When it's done, the centroids
+themselves are useful. For Ishaan, they're
+
+54
+00:03:40,462 --> 00:03:44,385
+literally the three warehouse addresses.
+
+55
+00:03:47,685 --> 00:03:50,546
+Why does it always stop? Because each step
+can only make inertia smaller, or leave it
+
+56
+00:03:50,546 --> 00:03:53,408
+the same.
+
+57
+00:03:54,008 --> 00:03:58,460
+When a point joins its nearest centroid,
+its distance can only shrink. And the
+
+58
+00:03:58,460 --> 00:04:02,911
+average is the spot that's closest to
+everyone, overall.
+
+59
+00:04:03,511 --> 00:04:07,460
+Inertia keeps going down, and there are
+only so many ways to split the points. So
+
+60
+00:04:07,460 --> 00:04:11,410
+eventually it can't improve, and it stops.
+
+61
+00:04:12,010 --> 00:04:15,976
+But stopping isn't the same as winning. It
+stops at the best answer near where it
+
+62
+00:04:15,976 --> 00:04:19,943
+started, not always the best answer
+overall.
+
+63
+00:04:20,543 --> 00:04:23,061
+Like climbing down a hill in fog. You
+reach a valley. Maybe not the lowest
+
+64
+00:04:23,061 --> 00:04:25,579
+valley.
+
+65
+00:04:26,179 --> 00:04:29,663
+That's why the starting pins matter so
+much. Hold that thought.
+
+66
+00:04:30,263 --> 00:04:35,748
+Now the weaknesses. One: you have to pick
+K yourself. The algorithm won't tell you.
+
+67
+00:04:36,348 --> 00:04:40,878
+Two: it assumes clusters are round blobs,
+of roughly similar size.
+
+68
+00:04:41,478 --> 00:04:45,134
+Give it two moon shapes, curled into each
+other, and it slices straight down the
+
+69
+00:04:45,134 --> 00:04:48,790
+middle. Every cluster gets a straight
+border.
+
+70
+00:04:49,390 --> 00:04:53,480
+And sizes. Put a huge crowd next to a tiny
+group, and K-Means steals points from the
+
+71
+00:04:53,480 --> 00:04:57,571
+big one, to make the teams more even.
+
+72
+00:04:58,171 --> 00:05:01,331
+Three: one far away outlier drags its
+centroid towards it, because averages are
+
+73
+00:05:01,331 --> 00:05:04,491
+easily pulled.
+
+74
+00:05:05,091 --> 00:05:07,778
+One billionaire walks into a café, and the
+average customer is suddenly a
+
+75
+00:05:07,778 --> 00:05:10,464
+millionaire.
+
+76
+00:05:11,064 --> 00:05:16,124
+And four: it uses distance, so scale your
+columns first. Otherwise salary in rupees
+
+77
+00:05:16,124 --> 00:05:21,183
+bullies age in years. Same lesson as last
+episode.
+
+78
+00:05:21,783 --> 00:05:25,012
+Weaknesses aside, it's still the first
+thing everyone tries. Fast, simple, and
+
+79
+00:05:25,012 --> 00:05:28,240
+usually good enough.
+
+80
+00:05:31,540 --> 00:05:35,845
+Let's talk about where you start. Watch
+what happens with an unlucky start.
+
+81
+00:05:36,445 --> 00:05:41,155
+Two pins land in the same blob, and no pin
+lands near the blob on the right.
+
+82
+00:05:41,755 --> 00:05:45,952
+Run the loop. The two pins split one blob
+between them, and one lonely pin has to
+
+83
+00:05:45,952 --> 00:05:50,150
+cover two blobs. And then it stops. Stuck.
+
+84
+00:05:50,750 --> 00:05:53,564
+Like two waiters fighting over one table,
+while the other half of the restaurant
+
+85
+00:05:53,564 --> 00:05:56,378
+waves for menus.
+
+86
+00:05:56,978 --> 00:06:00,060
+I tried this. Twenty runs, each with
+random starting pins, on data with four
+
+87
+00:06:00,060 --> 00:06:03,143
+clear blobs.
+
+88
+00:06:03,743 --> 00:06:08,135
+Eleven of the twenty got stuck. The best
+run had inertia eleven hundred. The worst,
+
+89
+00:06:08,135 --> 00:06:12,527
+fourteen thousand. Same data, same K.
+
+90
+00:06:13,127 --> 00:06:18,133
+The fix is called K-Means++. It's a
+smarter way to drop the first pins.
+
+91
+00:06:18,733 --> 00:06:22,867
+Pick the first centroid at random, from
+your points. Then, for every point,
+
+92
+00:06:22,867 --> 00:06:27,001
+measure how far it is from the nearest
+centroid so far.
+
+93
+00:06:27,601 --> 00:06:31,268
+Pick the next centroid at random, but far
+points get a much bigger chance. Their
+
+94
+00:06:31,268 --> 00:06:34,936
+chance grows with distance, squared.
+
+95
+00:06:35,536 --> 00:06:38,410
+Distance squared matters. A point twice as
+far away is four times as likely to be
+
+96
+00:06:38,410 --> 00:06:41,285
+picked.
+
+97
+00:06:41,885 --> 00:06:46,062
+So the next pin almost always lands in a
+blob that has no pin yet.
+
+98
+00:06:46,662 --> 00:06:50,430
+Repeat until you have K centroids. Then
+run the normal loop.
+
+99
+00:06:51,030 --> 00:06:54,828
+Same twenty runs, with K-Means++. Zero got
+stuck. Every single one found inertia
+
+100
+00:06:54,828 --> 00:06:58,626
+eleven hundred.
+
+101
+00:06:59,226 --> 00:07:04,424
+It's the default in sklearn, and sklearn
+also runs the whole thing several times,
+
+102
+00:07:04,424 --> 00:07:09,621
+with different starts, and keeps the best.
+That's the n_init setting.
+
+103
+00:07:10,221 --> 00:07:13,176
+So in practice, stuck runs are rare. But
+now you know why they happen, and why the
+
+104
+00:07:13,176 --> 00:07:16,131
+fix works.
+
+105
+00:07:19,431 --> 00:07:21,872
+Now the big question. How many clusters?
+
+106
+00:07:22,472 --> 00:07:25,592
+First idea: try K equals one, two, three,
+and so on, and compare inertia. Lowest
+
+107
+00:07:25,592 --> 00:07:28,712
+wins?
+
+108
+00:07:29,312 --> 00:07:34,529
+Not so fast. Inertia always drops when you
+add clusters. Give every point its own
+
+109
+00:07:34,529 --> 00:07:39,746
+cluster, and inertia is zero. Perfect
+score, useless answer.
+
+110
+00:07:40,346 --> 00:07:45,355
+Six hundred warehouses, one per house.
+Ishaan's investors would like a word.
+
+111
+00:07:45,955 --> 00:07:50,178
+So look at how fast it drops. Here's our
+four blob data. K equals one: forty four
+
+112
+00:07:50,178 --> 00:07:54,400
+thousand. Two: eighteen thousand.
+
+113
+00:07:55,000 --> 00:07:58,295
+To get these numbers, you just run K-Means
+once for each K, and write down the
+
+114
+00:07:58,295 --> 00:08:01,590
+inertia. A small loop.
+
+115
+00:08:02,190 --> 00:08:07,484
+Three: about five thousand. Four: eleven
+hundred. Big drops, every time.
+
+116
+00:08:08,084 --> 00:08:11,251
+Then five: one thousand and twenty. Six:
+nine hundred. Seven: eight hundred. Tiny
+
+117
+00:08:11,251 --> 00:08:14,418
+drops.
+
+118
+00:08:15,018 --> 00:08:18,690
+Plot it, and the line bends sharply at
+four, like an arm at the elbow. That bend
+
+119
+00:08:18,690 --> 00:08:22,362
+is your answer. Four clusters.
+
+120
+00:08:22,962 --> 00:08:26,310
+Before the elbow, each new cluster splits
+a real group. After it, you're just
+
+121
+00:08:26,310 --> 00:08:29,659
+chopping good groups into pieces.
+
+122
+00:08:30,259 --> 00:08:33,602
+Like cutting a pizza. Up to a point, more
+slices help everyone. After that, you're
+
+123
+00:08:33,602 --> 00:08:36,944
+just making crumbs.
+
+124
+00:08:37,544 --> 00:08:41,942
+The catch: on real data, the elbow is
+often a gentle curve, and two people can
+
+125
+00:08:41,942 --> 00:08:46,339
+point at different spots. So we want a
+second opinion.
+
+126
+00:08:49,639 --> 00:08:52,830
+The silhouette score asks each point one
+question. Do you fit your own cluster
+
+127
+00:08:52,830 --> 00:08:56,022
+better than the next nearest one?
+
+128
+00:08:56,622 --> 00:09:00,155
+Take one point. Call its average distance
+to the points in its own cluster, a. Small
+
+129
+00:09:00,155 --> 00:09:03,688
+a means it's snug at home.
+
+130
+00:09:04,288 --> 00:09:08,360
+Now find the nearest other cluster, and
+call the average distance to those points,
+
+131
+00:09:08,360 --> 00:09:12,431
+b. Big b means the neighbours are far
+away.
+
+132
+00:09:13,031 --> 00:09:17,459
+Silhouette is b minus a, divided by
+whichever of the two is bigger.
+
+133
+00:09:18,059 --> 00:09:21,786
+Say a is one and b is four. Four minus one
+is three, divided by four. Point seventy
+
+134
+00:09:21,786 --> 00:09:25,512
+five. Comfortable.
+
+135
+00:09:26,112 --> 00:09:31,019
+The score goes from minus one to one. Near
+one: right at home. Near zero: sitting on
+
+136
+00:09:31,019 --> 00:09:35,926
+the border. Below zero: probably in the
+wrong cluster.
+
+137
+00:09:36,526 --> 00:09:39,032
+A point at minus point three is like
+sitting at the wrong family's table at a
+
+138
+00:09:39,032 --> 00:09:41,537
+wedding.
+
+139
+00:09:42,137 --> 00:09:46,311
+Average it over every point, and you get
+one score for the whole clustering.
+
+140
+00:09:46,911 --> 00:09:51,444
+One warning. It needs the distance between
+every pair of points, so on huge data,
+
+141
+00:09:51,444 --> 00:09:55,977
+compute it on a random sample, like ten
+thousand rows.
+
+142
+00:09:56,577 --> 00:10:00,130
+Our four blobs. K of two scores point five
+nine. Three: point seven six. Four: point
+
+143
+00:10:00,130 --> 00:10:03,684
+eight one.
+
+144
+00:10:04,284 --> 00:10:07,158
+Then five drops to point six eight, six to
+point five eight, seven to point four
+
+145
+00:10:07,158 --> 00:10:10,033
+five.
+
+146
+00:10:10,633 --> 00:10:13,726
+The peak is at four. The elbow said four,
+the silhouette says four. When they agree,
+
+147
+00:10:13,726 --> 00:10:16,818
+you can relax.
+
+148
+00:10:17,418 --> 00:10:21,942
+When they disagree, think about the actual
+problem. Ishaan can afford three
+
+149
+00:10:21,942 --> 00:10:26,465
+warehouses, so maybe the answer is three,
+whatever the chart says.
+
+150
+00:10:27,065 --> 00:10:31,513
+The charts advise. You decide. The numbers
+don't know Ishaan's budget.
+
+151
+00:10:32,613 --> 00:10:35,548
+Your turn. Make four blobs of six hundred
+points, and import K-Means and the
+
+152
+00:10:35,548 --> 00:10:38,482
+silhouette score.
+
+153
+00:10:39,082 --> 00:10:42,186
+Loop K from two to seven. For each one,
+fit K-Means and print K, the inertia and
+
+154
+00:10:42,186 --> 00:10:45,291
+the silhouette.
+
+155
+00:10:45,891 --> 00:10:51,169
+I set n_init to ten, so each K gets ten
+different starts, and the best one wins.
+
+156
+00:10:51,769 --> 00:10:54,956
+Inertia keeps falling, but the big drops
+stop after four. Silhouette peaks at four,
+
+157
+00:10:54,956 --> 00:10:58,143
+point eight one.
+
+158
+00:10:58,743 --> 00:11:01,956
+Notice inertia from four to seven barely
+moves. That flat part is the forearm,
+
+159
+00:11:01,956 --> 00:11:05,170
+after the elbow.
+
+160
+00:11:05,770 --> 00:11:09,243
+Now the stuck starts. Run twenty times
+with random starting pins, one try each,
+
+161
+00:11:09,243 --> 00:11:12,715
+and keep every inertia.
+
+162
+00:11:13,315 --> 00:11:16,488
+Best eleven hundred and twenty seven,
+worst fourteen thousand one hundred and
+
+163
+00:11:16,488 --> 00:11:19,661
+fifty six. Same data.
+
+164
+00:11:20,261 --> 00:11:23,580
+Same data, same K, and one run is more
+than twelve times worse. All because of
+
+165
+00:11:23,580 --> 00:11:26,899
+where the pins started.
+
+166
+00:11:27,499 --> 00:11:31,202
+Your turn: change init to k-means++, and
+run the same twenty. Then try your own
+
+167
+00:11:31,202 --> 00:11:34,905
+data with three blobs.
+
+168
+00:11:38,455 --> 00:11:39,345
+Quick recap.
+
+169
+00:11:39,820 --> 00:11:44,011
+K-Means repeats two steps: join the
+nearest centroid, then move each centroid
+
+170
+00:11:44,011 --> 00:11:48,201
+to the middle of its points, until nothing
+changes.
+
+171
+00:11:48,801 --> 00:11:52,228
+Random starts can get stuck. K-Means++
+spreads the first centroids out, so they
+
+172
+00:11:52,228 --> 00:11:55,654
+land in different groups.
+
+173
+00:11:56,254 --> 00:11:58,806
+Choose K where the inertia curve bends,
+the elbow, and where the silhouette score
+
+174
+00:11:58,806 --> 00:12:01,358
+peaks.
+
+175
+00:12:01,958 --> 00:12:02,976
+Here's your task.
+
+176
+00:12:03,951 --> 00:12:07,378
+Make two moon shapes with make_moons,
+cluster them with K-Means, and plot the
+
+177
+00:12:07,378 --> 00:12:10,804
+result. Notice the straight border.
+
+178
+00:12:11,654 --> 00:12:17,114
+Next episode: hierarchical clustering and
+DBSCAN: clusters of any shape.
+
+179
+00:12:17,714 --> 00:12:18,553
+See you soon.
