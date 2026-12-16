@@ -16,7 +16,7 @@ Statistics tells you whether a pattern is real. Calculus tells a model which way
 | 6 | Partial derivatives and the gradient: which way is uphill | 6:55 | [Watch](ep06-partial-derivatives-and-the-gradient.mp4) | [srt](subtitles/ep06-partial-derivatives-and-the-gradient.srt) |
 | 7 | The Jacobian and the Hessian: many outputs and curvature | 6:38 | [Watch](ep07-the-jacobian-and-the-hessian.mp4) | [srt](subtitles/ep07-the-jacobian-and-the-hessian.srt) |
 | 8 | Integration for ML: area, expectations and the Gaussian integral | 6:48 | [Watch](ep08-integration-for-ml.mp4) | [srt](subtitles/ep08-integration-for-ml.srt) |
-| 9 | Chain rule and backpropagation: how neural networks learn | ~15 min | coming soon |  |
+| 9 | Chain rule and backpropagation: how neural networks learn | 6:33 | [Watch](ep09-chain-rule-and-backpropagation.mp4) | [srt](subtitles/ep09-chain-rule-and-backpropagation.srt) |
 | 10 | LU and QR decomposition: breaking matrices into easy parts | ~14 min | coming soon |  |
 | 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | ~15 min | coming soon |  |
 | 12 | PCA step by step: squeezing data without losing the story | ~14 min | coming soon |  |

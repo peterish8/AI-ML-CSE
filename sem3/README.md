@@ -18,7 +18,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 21 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
-| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 8 |
+| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 9 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
 
@@ -104,7 +104,7 @@ Fifteen episodes that start from 'what is a distribution' and end at the loss fu
 | 6 | Partial derivatives and the gradient: which way is uphill | 6:55 | [Watch](Maths-for-AI-ML-II/ep06-partial-derivatives-and-the-gradient.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep06-partial-derivatives-and-the-gradient.srt) |
 | 7 | The Jacobian and the Hessian: many outputs and curvature | 6:38 | [Watch](Maths-for-AI-ML-II/ep07-the-jacobian-and-the-hessian.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep07-the-jacobian-and-the-hessian.srt) |
 | 8 | Integration for ML: area, expectations and the Gaussian integral | 6:48 | [Watch](Maths-for-AI-ML-II/ep08-integration-for-ml.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep08-integration-for-ml.srt) |
-| 9 | Chain rule and backpropagation: how neural networks learn | ~15 min | coming soon |  |
+| 9 | Chain rule and backpropagation: how neural networks learn | 6:33 | [Watch](Maths-for-AI-ML-II/ep09-chain-rule-and-backpropagation.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep09-chain-rule-and-backpropagation.srt) |
 | 10 | LU and QR decomposition: breaking matrices into easy parts | ~14 min | coming soon |  |
 | 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | ~15 min | coming soon |  |
 | 12 | PCA step by step: squeezing data without losing the story | ~14 min | coming soon |  |
