@@ -18,7 +18,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 19 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
-| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 1 |
+| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 2 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
 
@@ -97,7 +97,7 @@ Fifteen episodes that start from 'what is a distribution' and end at the loss fu
 | # | Episode | Length | Video | Subtitles |
 |---|---|---|---|---|
 | 1 | Distributions in real data: normal, binomial and Poisson | 12:30 | [Watch](Maths-for-AI-ML-II/ep01-distributions-in-real-data.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep01-distributions-in-real-data.srt) |
-| 2 | Sampling, standard error, the CLT and confidence intervals | ~15 min | coming soon |  |
+| 2 | Sampling, standard error, the CLT and confidence intervals | 10:56 | [Watch](Maths-for-AI-ML-II/ep02-sampling-standard-error-the-clt.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep02-sampling-standard-error-the-clt.srt) |
 | 3 | Hypothesis testing from zero: null, p-value, errors and the z-test | ~14 min | coming soon |  |
 | 4 | t-tests: one-sample and two-sample, with worked examples | ~13 min | coming soon |  |
 | 5 | Chi-square and ANOVA: testing categories and many groups | ~15 min | coming soon |  |

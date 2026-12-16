@@ -1,0 +1,714 @@
+1
+00:00:00,600 --> 00:00:05,070
+Your college canteen wants to know if
+students like the new menu. There are five
+
+2
+00:00:05,070 --> 00:00:09,541
+thousand students, and nobody is asking
+all five thousand.
+
+3
+00:00:10,141 --> 00:00:14,653
+So you ask a hundred. Sixty two of them
+say yes. Sixty two percent.
+
+4
+00:00:15,253 --> 00:00:17,899
+Here's the question. Can you now say that
+sixty two percent of all five thousand
+
+5
+00:00:17,899 --> 00:00:20,545
+like it?
+
+6
+00:00:21,145 --> 00:00:26,254
+Not exactly. Ask a different hundred, and
+you might get fifty eight. Or sixty five.
+
+7
+00:00:26,854 --> 00:00:30,870
+But you can say something better.
+Somewhere between fifty two and seventy
+
+8
+00:00:30,870 --> 00:00:34,887
+two percent, and be ninety five percent
+confident about it.
+
+9
+00:00:35,487 --> 00:00:39,808
+That margin isn't a guess. It comes from
+one of the most surprising results in all
+
+10
+00:00:39,808 --> 00:00:44,130
+of maths. And by the end of today, you'll
+build it yourself.
+
+11
+00:00:45,630 --> 00:00:52,036
+Last time, in episode 1, you met binomial
+for yes-or-no counts, Poisson for rare
+
+12
+00:00:52,036 --> 00:00:58,442
+events, and the normal bell curve with its
+68-95-99.7 rule.
+
+13
+00:00:59,042 --> 00:01:03,304
+Today, we learn how a small sample can
+tell you about a whole population.
+
+14
+00:01:04,404 --> 00:01:07,492
+By the end, you'll know the difference
+between a population and a sample, and why
+
+15
+00:01:07,492 --> 00:01:10,581
+sample averages wobble.
+
+16
+00:01:11,056 --> 00:01:14,553
+You'll know what standard error is, what
+the central limit theorem says, and how to
+
+17
+00:01:14,553 --> 00:01:18,049
+build and read a confidence interval.
+
+18
+00:01:21,599 --> 00:01:24,854
+First, two words. The population is
+everyone you care about. Here, all five
+
+19
+00:01:24,854 --> 00:01:28,110
+thousand students.
+
+20
+00:01:28,710 --> 00:01:31,373
+A sample is the small group you actually
+measure. A hundred students, picked at
+
+21
+00:01:31,373 --> 00:01:34,036
+random.
+
+22
+00:01:34,636 --> 00:01:39,230
+Random matters. If you only ask people
+standing at the canteen, you're asking
+
+23
+00:01:39,230 --> 00:01:43,825
+people who already eat there. That's not a
+sample. That's a fan club.
+
+24
+00:01:44,425 --> 00:01:48,312
+Let's switch to something we can measure.
+Heights again. Say the true average height
+
+25
+00:01:48,312 --> 00:01:52,199
+of all five thousand students is one sixty
+five centimetres, with a standard
+
+26
+00:01:52,199 --> 00:01:56,086
+deviation of seven.
+
+27
+00:01:56,686 --> 00:01:59,476
+In real life, you don't know that number.
+That's the whole point. You only ever see
+
+28
+00:01:59,476 --> 00:02:02,266
+your sample.
+
+29
+00:02:02,866 --> 00:02:05,946
+So pick twenty five students at random,
+and average their heights. You get one
+
+30
+00:02:05,946 --> 00:02:09,026
+sixty three point nine.
+
+31
+00:02:09,626 --> 00:02:14,235
+Pick another twenty five. One sixty three
+point seven. Another. One sixty five point
+
+32
+00:02:14,235 --> 00:02:18,844
+two. Another. One sixty seven point six.
+
+33
+00:02:19,444 --> 00:02:22,621
+Every sample gives a slightly different
+average. None of them is wrong. They just
+
+34
+00:02:22,621 --> 00:02:25,798
+wobble around the truth.
+
+35
+00:02:26,398 --> 00:02:29,843
+And the big question for today is, how
+much do they wobble?
+
+36
+00:02:33,143 --> 00:02:37,597
+Let's find out by cheating. Imagine we
+could repeat the survey a thousand times,
+
+37
+00:02:37,597 --> 00:02:42,051
+twenty five students each time, and keep
+every average.
+
+38
+00:02:42,651 --> 00:02:46,766
+Each average becomes one block in a
+histogram. Watch them pile up.
+
+39
+00:02:47,366 --> 00:02:51,236
+They pile up in a bell, centred right on
+one sixty five. This pile has a name. The
+
+40
+00:02:51,236 --> 00:02:55,105
+sampling distribution of the mean.
+
+41
+00:02:55,705 --> 00:02:59,650
+Notice how narrow it is. Single students
+range from about one fifty one to one
+
+42
+00:02:59,650 --> 00:03:03,595
+seventy nine. But the averages stay
+between about one sixty two and one sixty
+
+43
+00:03:03,595 --> 00:03:07,540
+eight.
+
+44
+00:03:08,140 --> 00:03:11,877
+That's because in an average, a tall
+student and a short student cancel each
+
+45
+00:03:11,877 --> 00:03:15,614
+other out a bit. Extremes get diluted.
+
+46
+00:03:16,214 --> 00:03:20,366
+The spread of this pile is so important it
+gets its own name. The standard error.
+
+47
+00:03:20,366 --> 00:03:24,518
+It's the standard deviation of the sample
+average.
+
+48
+00:03:25,118 --> 00:03:28,362
+And there's a beautiful formula for it.
+Standard error equals sigma, divided by
+
+49
+00:03:28,362 --> 00:03:31,607
+the square root of n.
+
+50
+00:03:32,207 --> 00:03:37,565
+Sigma is the spread of single heights,
+seven. n is the sample size, twenty five.
+
+51
+00:03:38,040 --> 00:03:41,644
+The square root of twenty five is five. So
+the standard error is seven over five. One
+
+52
+00:03:41,644 --> 00:03:45,248
+point four centimetres.
+
+53
+00:03:45,848 --> 00:03:49,474
+Now watch what happens as n grows. With a
+hundred students, root n is ten. The
+
+54
+00:03:49,474 --> 00:03:53,099
+standard error is point seven.
+
+55
+00:03:53,699 --> 00:03:58,502
+With four hundred, root n is twenty. The
+standard error is point three five.
+
+56
+00:03:59,102 --> 00:04:02,432
+See the pattern? Four times the data only
+halves the wobble. To halve your error,
+
+57
+00:04:02,432 --> 00:04:05,762
+you need four times the work.
+
+58
+00:04:06,362 --> 00:04:10,502
+That's why surveys of a thousand people
+are common, and surveys of a million are
+
+59
+00:04:10,502 --> 00:04:14,643
+rare. The extra precision just costs too
+much.
+
+60
+00:04:17,943 --> 00:04:22,133
+Now the surprising part. Heights were
+already a bell curve, so of course the
+
+61
+00:04:22,133 --> 00:04:26,323
+averages made a bell. But what if the data
+is lopsided?
+
+62
+00:04:26,923 --> 00:04:31,083
+Here's a loaded dice. It lands on one
+forty percent of the time, on two twenty
+
+63
+00:04:31,083 --> 00:04:35,243
+five percent, and the big numbers hardly
+ever.
+
+64
+00:04:35,843 --> 00:04:39,834
+Its distribution looks nothing like a
+bell. It's a slide, high on the left and
+
+65
+00:04:39,834 --> 00:04:43,825
+falling away. Its mean is two point two
+nine.
+
+66
+00:04:44,425 --> 00:04:47,944
+Now, instead of one roll, roll it twice
+and take the average. Do that many times,
+
+67
+00:04:47,944 --> 00:04:51,463
+and plot those averages.
+
+68
+00:04:52,063 --> 00:04:54,940
+Already the slide has changed. Averages
+near the middle are now more common than
+
+69
+00:04:54,940 --> 00:04:57,817
+the extremes.
+
+70
+00:04:58,417 --> 00:05:01,459
+Average five rolls. The shape is growing a
+hump.
+
+71
+00:05:02,059 --> 00:05:05,626
+Average thirty rolls. And look. It's a
+bell. A smooth, nearly symmetric bell,
+
+72
+00:05:05,626 --> 00:05:09,193
+centred on two point two nine.
+
+73
+00:05:09,793 --> 00:05:13,479
+That's the Central Limit Theorem. Take
+averages of enough independent values, and
+
+74
+00:05:13,479 --> 00:05:17,165
+the averages follow a normal curve. Almost
+no matter what the original data looked
+
+75
+00:05:17,165 --> 00:05:20,851
+like.
+
+76
+00:05:21,451 --> 00:05:26,373
+And the width of that bell is exactly the
+standard error. Sigma over root n. Here,
+
+77
+00:05:26,373 --> 00:05:31,295
+one point four three over root thirty.
+About point two six.
+
+78
+00:05:31,895 --> 00:05:35,922
+This is why the normal curve is
+everywhere. Anything that's an average, or
+
+79
+00:05:35,922 --> 00:05:39,948
+a sum of lots of small things, ends up
+bell shaped.
+
+80
+00:05:40,548 --> 00:05:44,679
+How many is enough? A common rule of thumb
+is about thirty. Very lopsided data needs
+
+81
+00:05:44,679 --> 00:05:48,810
+more, but a loaded dice is fine.
+
+82
+00:05:52,110 --> 00:05:55,411
+Now we can finally put a margin on a
+number. Remember the sixty eight, ninety
+
+83
+00:05:55,411 --> 00:05:58,712
+five rule from last time?
+
+84
+00:05:59,312 --> 00:06:04,005
+About ninety five percent of a normal
+curve sits within two standard deviations
+
+85
+00:06:04,005 --> 00:06:08,698
+of the middle. More precisely, within one
+point nine six.
+
+86
+00:06:09,298 --> 00:06:12,478
+Our sample average follows a normal curve,
+centred on the truth, with spread equal to
+
+87
+00:06:12,478 --> 00:06:15,659
+the standard error.
+
+88
+00:06:16,134 --> 00:06:19,679
+So ninety five percent of the time, the
+sample average lands within one point nine
+
+89
+00:06:19,679 --> 00:06:23,224
+six standard errors of the truth.
+
+90
+00:06:23,824 --> 00:06:28,104
+Flip that around, and you get a confidence
+interval. The sample mean, plus or minus
+
+91
+00:06:28,104 --> 00:06:32,384
+one point nine six times the standard
+error.
+
+92
+00:06:32,984 --> 00:06:38,392
+Let's do one by hand. You ask thirty six
+students how long they slept last night.
+
+93
+00:06:38,392 --> 00:06:43,800
+The average is six point eight hours, and
+the standard deviation is one point two.
+
+94
+00:06:44,400 --> 00:06:47,978
+Step one, the standard error. One point
+two over root thirty six. Root thirty six
+
+95
+00:06:47,978 --> 00:06:51,557
+is six. So point two.
+
+96
+00:06:52,157 --> 00:06:55,088
+Step two, the margin. One point nine six
+times point two. That's about point three
+
+97
+00:06:55,088 --> 00:06:58,020
+nine.
+
+98
+00:06:58,620 --> 00:07:03,581
+Step three. Six point eight minus point
+three nine, and six point eight plus point
+
+99
+00:07:03,581 --> 00:07:08,542
+three nine. Six point four one to seven
+point one nine hours.
+
+100
+00:07:09,142 --> 00:07:12,982
+So we're ninety five percent confident the
+average sleep of all students is between
+
+101
+00:07:12,982 --> 00:07:16,821
+about six point four and seven point two
+hours. Which, for students, sounds
+
+102
+00:07:16,821 --> 00:07:20,661
+optimistic.
+
+103
+00:07:21,261 --> 00:07:25,984
+Now the canteen. For a yes or no question,
+the standard error of a percentage is the
+
+104
+00:07:25,984 --> 00:07:30,707
+square root of p times one minus p, over
+n.
+
+105
+00:07:31,307 --> 00:07:35,851
+Point six two times point three eight,
+divided by a hundred. Take the square
+
+106
+00:07:35,851 --> 00:07:40,395
+root. About point zero four nine. Almost
+five percent.
+
+107
+00:07:40,995 --> 00:07:45,968
+The margin, one point nine six times that,
+is about nine and a half percent.
+
+108
+00:07:46,443 --> 00:07:49,451
+So sixty two plus or minus nine and a
+half. Fifty two and a half to seventy one
+
+109
+00:07:49,451 --> 00:07:52,459
+and a half.
+
+110
+00:07:53,059 --> 00:07:57,266
+The whole interval is above fifty. So you
+can tell the canteen that a majority likes
+
+111
+00:07:57,266 --> 00:08:01,473
+it. You just can't promise exactly sixty
+two.
+
+112
+00:08:04,773 --> 00:08:09,260
+Now the tricky part. What does ninety five
+percent confident actually mean?
+
+113
+00:08:09,860 --> 00:08:14,449
+Let's repeat the sleep study twenty times.
+Twenty different samples, and each one
+
+114
+00:08:14,449 --> 00:08:19,038
+gives its own interval. The dotted line is
+the true average.
+
+115
+00:08:19,638 --> 00:08:21,970
+Most intervals cross the line. They caught
+the truth. But look at this one. It
+
+116
+00:08:21,970 --> 00:08:24,301
+missed.
+
+117
+00:08:24,901 --> 00:08:28,756
+Nineteen out of twenty caught it. That's
+what ninety five percent means. It's about
+
+118
+00:08:28,756 --> 00:08:32,612
+the method. Build intervals this way, and
+about ninety five out of every hundred
+
+119
+00:08:32,612 --> 00:08:36,467
+will catch the truth.
+
+120
+00:08:37,067 --> 00:08:41,340
+Think of throwing a ring at a peg. A good
+thrower lands ninety five percent of
+
+121
+00:08:41,340 --> 00:08:45,614
+throws. But any one throw either landed,
+or it didn't.
+
+122
+00:08:46,214 --> 00:08:49,046
+The truth doesn't move around. Your
+interval does.
+
+123
+00:08:49,646 --> 00:08:53,868
+Now the common wrong reading. Six point
+four to seven point two does not mean that
+
+124
+00:08:53,868 --> 00:08:58,090
+ninety five percent of students sleep that
+long.
+
+125
+00:08:58,690 --> 00:09:02,360
+The interval is about the average, not
+about single people. Plenty of students
+
+126
+00:09:02,360 --> 00:09:06,030
+sleep four hours, and plenty sleep ten.
+
+127
+00:09:06,630 --> 00:09:09,714
+And if you want a narrower interval, you
+already know the price. Four times the
+
+128
+00:09:09,714 --> 00:09:12,799
+students, for half the width.
+
+129
+00:09:13,899 --> 00:09:18,012
+Your turn. Open Python, and let's check
+all of this with numpy.
+
+130
+00:09:18,612 --> 00:09:22,402
+First, the loaded dice. Ten thousand rows
+of thirty rolls each, using these chances.
+
+131
+00:09:22,402 --> 00:09:26,192
+Then average each row.
+
+132
+00:09:26,792 --> 00:09:30,701
+The averages come out at two point two
+nine, with a spread of point two six.
+
+133
+00:09:30,701 --> 00:09:34,610
+Exactly the mean, and sigma over root n.
+
+134
+00:09:35,210 --> 00:09:38,346
+Draw a histogram of those averages with
+matplotlib, and you'll watch a bell appear
+
+135
+00:09:38,346 --> 00:09:41,483
+from a lopsided dice.
+
+136
+00:09:42,083 --> 00:09:46,675
+Next, ten thousand samples of thirty six
+heights. Build a ninety five percent
+
+137
+00:09:46,675 --> 00:09:51,267
+interval for each one, and count how many
+catch one sixty five.
+
+138
+00:09:51,867 --> 00:09:57,404
+You get about ninety four percent. A hair
+under ninety five, because we used each
+
+139
+00:09:57,404 --> 00:10:02,942
+sample's own standard deviation. Two
+episodes from now, the t test fixes that.
+
+140
+00:10:06,492 --> 00:10:07,382
+Quick recap.
+
+141
+00:10:07,857 --> 00:10:11,878
+Every sample gives a different average.
+Their spread is the standard error, sigma
+
+142
+00:10:11,878 --> 00:10:15,899
+over root n, and four times the data
+halves it.
+
+143
+00:10:16,499 --> 00:10:19,576
+The central limit theorem says averages
+become a bell curve, even when the data is
+
+144
+00:10:19,576 --> 00:10:22,654
+lopsided.
+
+145
+00:10:23,254 --> 00:10:28,382
+A ninety five percent confidence interval
+is the mean, plus or minus one point nine
+
+146
+00:10:28,382 --> 00:10:33,510
+six standard errors. And the ninety five
+percent is about the method.
+
+147
+00:10:34,110 --> 00:10:35,128
+Here's your task.
+
+148
+00:10:36,103 --> 00:10:40,636
+Ask thirty friends how many hours they
+slept last night. Find the mean and the
+
+149
+00:10:40,636 --> 00:10:45,168
+standard deviation, and build a ninety
+five percent interval.
+
+150
+00:10:46,018 --> 00:10:51,335
+Next episode: hypothesis testing: how to
+tell a real effect from plain luck.
+
+151
+00:10:51,935 --> 00:10:52,774
+See you soon.
