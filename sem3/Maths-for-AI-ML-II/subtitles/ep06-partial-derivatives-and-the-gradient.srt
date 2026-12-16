@@ -1,0 +1,450 @@
+1
+00:00:00,600 --> 00:00:04,172
+Picture this. You're on a hill, in thick
+fog. You want to get down to the valley,
+
+2
+00:00:04,172 --> 00:00:07,743
+but you can't see more than one step
+ahead.
+
+3
+00:00:08,218 --> 00:00:12,134
+So what do you do? You feel the ground
+under your feet. Which way does it slope
+
+4
+00:00:12,134 --> 00:00:16,049
+down? You take one step that way. Then you
+feel again.
+
+5
+00:00:16,649 --> 00:00:20,502
+That feeling of the slope has a name. The
+gradient. And believe it or not, it's
+
+6
+00:00:20,502 --> 00:00:24,354
+exactly how every neural network learns.
+
+7
+00:00:24,954 --> 00:00:28,762
+The model is the hiker. The fog is the
+fact that it can't see the best answer.
+
+8
+00:00:28,762 --> 00:00:32,569
+And the gradient tells it which way to
+step.
+
+9
+00:00:34,069 --> 00:00:38,172
+Last time, in episode 5, you tested a die
+and a club table with chi-square, and
+
+10
+00:00:38,172 --> 00:00:42,276
+compared three diets at once with ANOVA.
+
+11
+00:00:42,876 --> 00:00:47,233
+Today, we find which way is uphill on a
+surface with many directions.
+
+12
+00:00:48,333 --> 00:00:51,236
+By the end, you'll find partial
+derivatives by slicing a surface, and
+
+13
+00:00:51,236 --> 00:00:54,139
+stack them into the gradient.
+
+14
+00:00:54,614 --> 00:00:57,506
+Then you'll watch gradient descent walk
+downhill, step by step, and run it
+
+15
+00:00:57,506 --> 00:01:00,399
+yourself in Python.
+
+16
+00:01:03,949 --> 00:01:07,784
+First, a one minute refresher. A
+derivative is just a slope. How fast the
+
+17
+00:01:07,784 --> 00:01:11,619
+output changes when you nudge the input.
+
+18
+00:01:12,219 --> 00:01:16,747
+Take y equals x squared. At x equals
+three, the curve is climbing.
+
+19
+00:01:17,347 --> 00:01:20,478
+Zoom in close enough, and the curve looks
+like a straight line. The slope of that
+
+20
+00:01:20,478 --> 00:01:23,610
+line is the derivative.
+
+21
+00:01:24,210 --> 00:01:28,947
+The rule for x squared is two x. So at
+three, the slope is six. Nudge x by a tiny
+
+22
+00:01:28,947 --> 00:01:33,685
+bit, and y grows about six times that bit.
+
+23
+00:01:34,285 --> 00:01:37,423
+Positive slope, uphill. Negative slope,
+downhill. Zero, you're on flat ground.
+
+24
+00:01:37,423 --> 00:01:40,562
+That's all we need.
+
+25
+00:01:43,862 --> 00:01:47,646
+Real models don't have just one input.
+Even a tiny one has two. So the output
+
+26
+00:01:47,646 --> 00:01:51,430
+depends on x and y together.
+
+27
+00:01:52,030 --> 00:01:55,513
+Think of x as east, y as north, and the
+output as the height of the ground. Two
+
+28
+00:01:55,513 --> 00:01:58,996
+inputs make a landscape.
+
+29
+00:01:59,596 --> 00:02:02,622
+Drawing 3D on a chalkboard is hard, so
+we'll borrow a trick from hiking maps.
+
+30
+00:02:02,622 --> 00:02:05,648
+Contour lines.
+
+31
+00:02:06,248 --> 00:02:10,291
+Each ring joins points at the same height.
+Rings packed close together mean steep
+
+32
+00:02:10,291 --> 00:02:14,334
+ground. Rings far apart mean gentle
+ground.
+
+33
+00:02:14,934 --> 00:02:19,396
+Here's the catch. On a hill, the slope
+depends on which way you face. From this
+
+34
+00:02:19,396 --> 00:02:23,858
+spot, walking east is steep. Walking north
+is almost flat.
+
+35
+00:02:27,158 --> 00:02:30,880
+So we pick one direction at a time. That's
+a partial derivative.
+
+36
+00:02:31,480 --> 00:02:36,171
+Our example is f of x and y equals x
+squared y, plus three y. Let's stand at
+
+37
+00:02:36,171 --> 00:02:40,862
+the point x equals two, y equals one.
+
+38
+00:02:41,462 --> 00:02:44,811
+The height there is four times one, plus
+three. Seven.
+
+39
+00:02:45,411 --> 00:02:48,984
+First, walk only east. Freeze y at one.
+It's like slicing the landscape with a
+
+40
+00:02:48,984 --> 00:02:52,557
+knife, along the x direction.
+
+41
+00:02:53,157 --> 00:02:58,850
+With y stuck at one, f becomes x squared
+plus three. A plain old curve in x.
+
+42
+00:02:59,450 --> 00:03:02,933
+Its slope is two x. At x equals two,
+that's four. So the partial derivative
+
+43
+00:03:02,933 --> 00:03:06,416
+with respect to x is four.
+
+44
+00:03:07,016 --> 00:03:10,790
+The general rule. Treat y like a frozen
+number, and take the derivative of x
+
+45
+00:03:10,790 --> 00:03:14,565
+squared y. You get two x y.
+
+46
+00:03:15,165 --> 00:03:19,140
+Now walk only north. Freeze x at two. The
+function becomes four y plus three y.
+
+47
+00:03:19,140 --> 00:03:23,116
+Seven y. A straight line.
+
+48
+00:03:23,716 --> 00:03:28,115
+Its slope is seven. In general, freeze x,
+and the derivative in y is x squared plus
+
+49
+00:03:28,115 --> 00:03:32,514
+three. At x equals two, seven again.
+
+50
+00:03:33,114 --> 00:03:36,800
+That curly d symbol just means partial.
+Change one input, freeze the rest. Fancy
+
+51
+00:03:36,800 --> 00:03:40,487
+symbol, simple idea.
+
+52
+00:03:43,787 --> 00:03:49,224
+Now stack the two partials into one list.
+Four and seven. That list is the gradient.
+
+53
+00:03:49,824 --> 00:03:52,688
+We write it with an upside down triangle,
+called nabla. The gradient of f is four,
+
+54
+00:03:52,688 --> 00:03:55,551
+seven.
+
+55
+00:03:56,151 --> 00:04:00,410
+Here's the magic. Draw it as an arrow.
+Four steps east, seven steps north. That
+
+56
+00:04:00,410 --> 00:04:04,669
+arrow points in the direction of steepest
+climb.
+
+57
+00:04:05,269 --> 00:04:08,731
+Of all the ways you could walk, this one
+makes the height go up fastest. And the
+
+58
+00:04:08,731 --> 00:04:12,194
+arrow's length tells you how steep it is.
+
+59
+00:04:12,794 --> 00:04:16,227
+On a contour map, the gradient always
+crosses the rings at a right angle.
+
+60
+00:04:16,227 --> 00:04:19,660
+Straight up the hill, never sideways.
+
+61
+00:04:20,260 --> 00:04:23,308
+Why? Walking along a ring keeps your
+height the same. So the steepest way up
+
+62
+00:04:23,308 --> 00:04:26,355
+has to cut straight across.
+
+63
+00:04:26,955 --> 00:04:30,566
+And if the gradient points uphill, then
+minus the gradient points downhill. That's
+
+64
+00:04:30,566 --> 00:04:34,177
+the arrow our foggy hiker wants.
+
+65
+00:04:37,477 --> 00:04:40,688
+In machine learning, the landscape is the
+loss. How wrong the model is. Low ground
+
+66
+00:04:40,688 --> 00:04:43,900
+means a good model.
+
+67
+00:04:44,500 --> 00:04:47,772
+Take the simplest bowl. Loss equals x
+squared plus y squared. The bottom is at
+
+68
+00:04:47,772 --> 00:04:51,043
+zero, zero.
+
+69
+00:04:51,643 --> 00:04:56,769
+Its gradient is two x, two y. We start at
+three, two, where the loss is thirteen.
+
+70
+00:04:57,369 --> 00:05:02,844
+The update rule. New position equals old
+position, minus a small step size times
+
+71
+00:05:02,844 --> 00:05:08,319
+the gradient. The step size is called the
+learning rate. Let's use point one.
+
+72
+00:05:08,919 --> 00:05:13,744
+The gradient at three, two is six, four.
+Times point one is point six, point four.
+
+73
+00:05:13,744 --> 00:05:18,570
+Subtract, and we land at two point four,
+one point six.
+
+74
+00:05:19,170 --> 00:05:23,007
+Repeat. Each step shrinks both numbers by
+twenty percent. After ten steps, we're at
+
+75
+00:05:23,007 --> 00:05:26,844
+about point three two, point two one. The
+loss dropped from thirteen to point one
+
+76
+00:05:26,844 --> 00:05:30,681
+five.
+
+77
+00:05:31,281 --> 00:05:35,831
+Notice the steps get smaller near the
+bottom. The ground flattens, so the
+
+78
+00:05:35,831 --> 00:05:40,381
+gradient shrinks, so the steps shrink.
+Nobody told it to slow down.
+
+79
+00:05:40,981 --> 00:05:44,541
+Pick a learning rate that's too big, and
+you leap right over the valley. Too small,
+
+80
+00:05:44,541 --> 00:05:48,101
+and you'll still be walking next semester.
+
+81
+00:05:49,201 --> 00:05:54,294
+Your turn. Open Python, and write the
+function x squared y, plus three y.
+
+82
+00:05:54,894 --> 00:05:58,376
+To get a partial without any calculus,
+nudge one input a tiny bit up and down,
+
+83
+00:05:58,376 --> 00:06:01,857
+and see how much f changes.
+
+84
+00:06:02,457 --> 00:06:05,193
+Print both. Four and seven, just like by
+hand.
+
+85
+00:06:05,793 --> 00:06:08,557
+Now the descent. Start at three, two, and
+loop ten times, stepping against the
+
+86
+00:06:08,557 --> 00:06:11,321
+gradient.
+
+87
+00:06:11,921 --> 00:06:16,160
+Point three two, and point two one. That's
+your first gradient descent.
+
+88
+00:06:19,710 --> 00:06:20,600
+Quick recap.
+
+89
+00:06:21,075 --> 00:06:25,708
+A partial derivative is the slope along
+one input, with the others frozen.
+
+90
+00:06:26,308 --> 00:06:29,236
+The gradient stacks all the partials into
+one vector.
+
+91
+00:06:29,836 --> 00:06:33,263
+It points uphill, so minus the gradient
+points downhill.
+
+92
+00:06:33,863 --> 00:06:34,880
+Here's your task.
+
+93
+00:06:35,855 --> 00:06:39,716
+Find the gradient of x squared plus x y,
+at the point one, two, by hand. Then check
+
+94
+00:06:39,716 --> 00:06:43,577
+it in Python with the nudge trick.
+
+95
+00:06:44,427 --> 00:06:47,616
+Next episode: the Jacobian and the
+Hessian: slopes for many outputs, and how
+
+96
+00:06:47,616 --> 00:06:50,805
+the surface curves.
+
+97
+00:06:51,405 --> 00:06:52,244
+See you soon.

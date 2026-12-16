@@ -18,7 +18,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 21 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
-| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 5 |
+| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 6 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
 
@@ -101,7 +101,7 @@ Fifteen episodes that start from 'what is a distribution' and end at the loss fu
 | 3 | Hypothesis testing from zero: null, p-value, errors and the z-test | 9:49 | [Watch](Maths-for-AI-ML-II/ep03-hypothesis-testing-from-zero.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep03-hypothesis-testing-from-zero.srt) |
 | 4 | t-tests: one-sample and two-sample, with worked examples | 7:51 | [Watch](Maths-for-AI-ML-II/ep04-t-tests.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep04-t-tests.srt) |
 | 5 | Chi-square and ANOVA: testing categories and many groups | 7:38 | [Watch](Maths-for-AI-ML-II/ep05-chi-square-and-anova.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep05-chi-square-and-anova.srt) |
-| 6 | Partial derivatives and the gradient: which way is uphill | ~13 min | coming soon |  |
+| 6 | Partial derivatives and the gradient: which way is uphill | 6:55 | [Watch](Maths-for-AI-ML-II/ep06-partial-derivatives-and-the-gradient.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep06-partial-derivatives-and-the-gradient.srt) |
 | 7 | The Jacobian and the Hessian: many outputs and curvature | ~13 min | coming soon |  |
 | 8 | Integration for ML: area, expectations and the Gaussian integral | ~15 min | coming soon |  |
 | 9 | Chain rule and backpropagation: how neural networks learn | ~15 min | coming soon |  |
