@@ -1,0 +1,652 @@
+1
+00:00:00,600 --> 00:00:04,882
+Your friend hands you a coin and says it's
+perfectly fair. Trust me, they say.
+
+2
+00:00:05,482 --> 00:00:09,169
+So you flip it a hundred times. And you
+get sixty three heads.
+
+3
+00:00:09,769 --> 00:00:12,791
+Now what? A fair coin should give about
+fifty. Is your friend lying, or did you
+
+4
+00:00:12,791 --> 00:00:15,813
+just get unlucky?
+
+5
+00:00:16,413 --> 00:00:19,508
+You could argue about it all evening. Or
+you could use a rule that people have
+
+6
+00:00:19,508 --> 00:00:22,604
+agreed on for a hundred years.
+
+7
+00:00:23,204 --> 00:00:27,294
+That rule is called hypothesis testing.
+And by the end of this video, you'll catch
+
+8
+00:00:27,294 --> 00:00:31,383
+this coin red handed, with one line of
+maths.
+
+9
+00:00:32,883 --> 00:00:38,981
+Last time, in episode 2, you saw averages
+turn into a bell curve, and built a 95
+
+10
+00:00:38,981 --> 00:00:45,079
+percent confidence interval with plus or
+minus 1.96 standard errors.
+
+11
+00:00:45,679 --> 00:00:48,695
+Today, we learn how to tell a real effect
+from luck.
+
+12
+00:00:49,795 --> 00:00:53,054
+By the end, you'll know how to write a
+null and an alternative hypothesis, and
+
+13
+00:00:53,054 --> 00:00:56,312
+what a p-value really means.
+
+14
+00:00:56,787 --> 00:00:59,336
+You'll know the two ways a test can be
+wrong, and you'll run a full z-test, step
+
+15
+00:00:59,336 --> 00:01:01,886
+by step.
+
+16
+00:01:05,436 --> 00:01:08,861
+Hypothesis testing works exactly like a
+courtroom.
+
+17
+00:01:09,336 --> 00:01:12,828
+In court, the accused is innocent until
+proven guilty. The judge starts by
+
+18
+00:01:12,828 --> 00:01:16,320
+assuming nothing bad happened.
+
+19
+00:01:16,920 --> 00:01:21,476
+In statistics, that starting assumption is
+called the null hypothesis. We write it H
+
+20
+00:01:21,476 --> 00:01:26,032
+nought. It always says, nothing special is
+going on.
+
+21
+00:01:26,632 --> 00:01:30,197
+For our coin, the null hypothesis is, the
+coin is fair. The chance of heads, p, is
+
+22
+00:01:30,197 --> 00:01:33,762
+exactly one half.
+
+23
+00:01:34,362 --> 00:01:38,909
+The other side is the alternative
+hypothesis, H one. It's the claim you
+
+24
+00:01:38,909 --> 00:01:43,456
+suspect. Here, the coin is biased. p is
+not one half.
+
+25
+00:01:44,056 --> 00:01:47,256
+Now the important bit. The burden of proof
+is on the evidence. We don't try to prove
+
+26
+00:01:47,256 --> 00:01:50,456
+the coin is fair.
+
+27
+00:01:50,931 --> 00:01:53,495
+We assume it, and then ask whether the
+data is strange enough to throw that
+
+28
+00:01:53,495 --> 00:01:56,059
+assumption out.
+
+29
+00:01:56,659 --> 00:02:00,453
+And there are only two verdicts. Guilty,
+which means reject the null. Or not
+
+30
+00:02:00,453 --> 00:02:04,247
+guilty, which means we fail to reject it.
+
+31
+00:02:04,847 --> 00:02:08,580
+Notice the court never says innocent. It
+only says, we couldn't prove it. Keep that
+
+32
+00:02:08,580 --> 00:02:12,313
+in mind. It comes back at the end.
+
+33
+00:02:15,613 --> 00:02:18,904
+So how strange is sixty three heads? Let's
+pretend the null is true, and see what a
+
+34
+00:02:18,904 --> 00:02:22,194
+fair coin usually does.
+
+35
+00:02:22,794 --> 00:02:27,071
+Flip a fair coin a hundred times, over and
+over, and count the heads each time. The
+
+36
+00:02:27,071 --> 00:02:31,348
+counts pile up into a bell, centred on
+fifty.
+
+37
+00:02:31,948 --> 00:02:36,420
+How wide is the bell? From last episode,
+the standard error. For a count, it's the
+
+38
+00:02:36,420 --> 00:02:40,891
+square root of n, times p, times one minus
+p.
+
+39
+00:02:41,366 --> 00:02:46,045
+A hundred times a half times a half is
+twenty five. The square root is five. So a
+
+40
+00:02:46,045 --> 00:02:50,723
+fair coin usually lands within about five
+heads of fifty.
+
+41
+00:02:51,323 --> 00:02:53,990
+Now put our sixty three on the picture.
+It's way out here, in the thin part of the
+
+42
+00:02:53,990 --> 00:02:56,657
+tail.
+
+43
+00:02:57,257 --> 00:03:01,140
+How far out? Sixty three minus fifty is
+thirteen. Divide by the standard error,
+
+44
+00:03:01,140 --> 00:03:05,023
+five, and you get two point six.
+
+45
+00:03:05,623 --> 00:03:10,328
+That number is called the test statistic.
+Here it's a z score. Our result sits two
+
+46
+00:03:10,328 --> 00:03:15,034
+point six standard errors away from what a
+fair coin expects.
+
+47
+00:03:15,634 --> 00:03:19,004
+Now the key question. If the coin really
+were fair, how often would we see
+
+48
+00:03:19,004 --> 00:03:22,374
+something at least this far from fifty?
+
+49
+00:03:22,974 --> 00:03:28,074
+That means sixty three or more heads, or
+thirty seven or fewer. Shade both tails.
+
+50
+00:03:28,674 --> 00:03:32,075
+The shaded area is about point zero zero
+nine. Less than one percent. That number
+
+51
+00:03:32,075 --> 00:03:35,476
+is the p-value.
+
+52
+00:03:36,076 --> 00:03:39,209
+In plain words, a fair coin would do
+something this extreme about once in every
+
+53
+00:03:39,209 --> 00:03:42,342
+hundred and seven tries.
+
+54
+00:03:42,942 --> 00:03:47,579
+So either you just watched a one in a
+hundred event, or your friend's coin isn't
+
+55
+00:03:47,579 --> 00:03:52,215
+fair. Statistics doesn't know your friend.
+But it does lean one way.
+
+56
+00:03:52,815 --> 00:03:56,759
+One warning. The p-value is not the chance
+that the null is true.
+
+57
+00:03:57,234 --> 00:04:00,558
+It's the chance of data this strange, if
+the null were true. Small difference in
+
+58
+00:04:00,558 --> 00:04:03,881
+words, big difference in meaning.
+
+59
+00:04:07,181 --> 00:04:09,854
+But how small is small enough? We need a
+line, and we need to draw it before we
+
+60
+00:04:09,854 --> 00:04:12,527
+look at the data.
+
+61
+00:04:13,127 --> 00:04:16,567
+That line is called the significance
+level, alpha. The usual choice is point
+
+62
+00:04:16,567 --> 00:04:20,006
+zero five. Five percent.
+
+63
+00:04:20,606 --> 00:04:23,350
+The rule is simple. If the p-value is
+below alpha, reject the null. If not,
+
+64
+00:04:23,350 --> 00:04:26,095
+don't.
+
+65
+00:04:26,695 --> 00:04:30,071
+But any rule can make mistakes. Think of a
+fire alarm.
+
+66
+00:04:30,546 --> 00:04:34,720
+There are four things that can happen. A
+fire, and the alarm rings. Good. No fire,
+
+67
+00:04:34,720 --> 00:04:38,894
+and the alarm stays quiet. Also good.
+
+68
+00:04:39,494 --> 00:04:43,619
+No fire, but the alarm rings anyway. Your
+toast burned. That's a false alarm, and in
+
+69
+00:04:43,619 --> 00:04:47,743
+statistics it's called a Type one error.
+
+70
+00:04:48,343 --> 00:04:51,568
+And the worst one. A real fire, and the
+alarm stays silent. A missed fire. That's
+
+71
+00:04:51,568 --> 00:04:54,792
+a Type two error.
+
+72
+00:04:55,392 --> 00:04:59,064
+In the courtroom, a Type one error is
+jailing an innocent person. A Type two
+
+73
+00:04:59,064 --> 00:05:02,737
+error is letting a guilty one walk free.
+
+74
+00:05:03,337 --> 00:05:08,266
+Here's what alpha really is. It's your
+false alarm rate. With alpha at five
+
+75
+00:05:08,266 --> 00:05:13,195
+percent, a fair coin gets wrongly accused
+about one time in twenty.
+
+76
+00:05:13,795 --> 00:05:18,938
+You could make alpha tiny, to avoid false
+alarms. But then the alarm gets lazy, and
+
+77
+00:05:18,938 --> 00:05:24,081
+you miss more real fires. The two errors
+pull against each other.
+
+78
+00:05:24,681 --> 00:05:27,877
+The one thing that cuts both at once is
+more data. A bigger sample is like a
+
+79
+00:05:27,877 --> 00:05:31,073
+better smoke detector.
+
+80
+00:05:34,373 --> 00:05:38,225
+Let's put it all together. This is the
+z-test, in five steps.
+
+81
+00:05:38,700 --> 00:05:42,035
+Step one, write the hypotheses. H nought,
+p equals one half. H one, p is not one
+
+82
+00:05:42,035 --> 00:05:45,371
+half.
+
+83
+00:05:45,971 --> 00:05:49,570
+Step two, pick alpha before you look.
+Point zero five.
+
+84
+00:05:50,170 --> 00:05:55,488
+Step three, the test statistic. Observed
+minus expected, over the standard error.
+
+85
+00:05:55,488 --> 00:06:00,806
+Sixty three minus fifty, over five. z
+equals two point six.
+
+86
+00:06:01,406 --> 00:06:04,853
+Step four, the p-value. The area beyond
+two point six on both sides. About point
+
+87
+00:06:04,853 --> 00:06:08,300
+zero zero nine.
+
+88
+00:06:08,900 --> 00:06:13,879
+Step five, decide. Point zero zero nine is
+less than point zero five. So we reject
+
+89
+00:06:13,879 --> 00:06:18,858
+the null. The evidence says this coin is
+biased.
+
+90
+00:06:19,458 --> 00:06:24,648
+Now, why did we shade both tails? Because
+our alternative said p is not one half.
+
+91
+00:06:24,648 --> 00:06:29,838
+Too many heads or too few would both be
+suspicious. That's a two tailed test.
+
+92
+00:06:30,438 --> 00:06:35,390
+With alpha at five percent, two tails
+split it, two and a half percent each
+
+93
+00:06:35,390 --> 00:06:40,343
+side. So the cut off is a z of one point
+nine six. Familiar number, right?
+
+94
+00:06:40,943 --> 00:06:45,159
+But say that before flipping, you already
+suspected the coin favours heads.
+
+95
+00:06:45,634 --> 00:06:49,164
+Then only the right tail counts. That's a
+one tailed test, and the cut off drops to
+
+96
+00:06:49,164 --> 00:06:52,693
+one point six four five.
+
+97
+00:06:53,293 --> 00:06:57,262
+The p-value halves too, to about point
+zero zero four seven.
+
+98
+00:06:57,862 --> 00:07:01,765
+But you must choose one or two tails
+before you see the data. Choosing after
+
+99
+00:07:01,765 --> 00:07:05,668
+you've peeked is like painting the target
+around your arrow.
+
+100
+00:07:08,968 --> 00:07:11,627
+Last part. How do you say the answer out
+loud?
+
+101
+00:07:12,102 --> 00:07:16,258
+With sixty three heads, the p-value is
+below alpha. We reject the null
+
+102
+00:07:16,258 --> 00:07:20,414
+hypothesis. The coin is very likely
+biased.
+
+103
+00:07:21,014 --> 00:07:24,610
+Now imagine you'd got fifty five heads
+instead. z is fifty five minus fifty, over
+
+104
+00:07:24,610 --> 00:07:28,205
+five. Just one.
+
+105
+00:07:28,805 --> 00:07:32,008
+The p-value is about point three two. Way
+above point zero five. So we fail to
+
+106
+00:07:32,008 --> 00:07:35,212
+reject the null.
+
+107
+00:07:35,812 --> 00:07:40,273
+And here's the trap. Fail to reject does
+not mean the coin is fair. It means we
+
+108
+00:07:40,273 --> 00:07:44,734
+didn't find enough evidence. Not guilty,
+not innocent.
+
+109
+00:07:45,334 --> 00:07:49,439
+Suppose the coin actually lands heads
+fifty two percent of the time.
+
+110
+00:07:49,914 --> 00:07:53,905
+A hundred flips would catch that only
+about one time in fifteen. The bias is
+
+111
+00:07:53,905 --> 00:07:57,896
+real, but the test is too weak to see it.
+
+112
+00:07:58,496 --> 00:08:01,448
+That's why we never say we accept the
+null. Absence of evidence is not evidence
+
+113
+00:08:01,448 --> 00:08:04,401
+of absence.
+
+114
+00:08:05,001 --> 00:08:07,775
+Same as last week, when you couldn't find
+your keys. Not finding them didn't prove
+
+115
+00:08:07,775 --> 00:08:10,549
+they'd vanished.
+
+116
+00:08:11,649 --> 00:08:15,676
+Your turn. Open Python, and let's test the
+coin with scipy.
+
+117
+00:08:16,276 --> 00:08:20,249
+Type in the heads and the number of flips.
+Work out the standard error, then z, and
+
+118
+00:08:20,249 --> 00:08:24,222
+the two tailed p-value from the normal
+curve.
+
+119
+00:08:24,822 --> 00:08:30,238
+You get two point six, and point zero zero
+nine three. Same as we did by hand.
+
+120
+00:08:30,838 --> 00:08:35,678
+Scipy also has an exact test for coins,
+called binomtest. It skips the bell and
+
+121
+00:08:35,678 --> 00:08:40,517
+counts the real chances. It says point
+zero one two.
+
+122
+00:08:41,117 --> 00:08:44,071
+A little different, because the bell is
+only an approximation. Both say about one
+
+123
+00:08:44,071 --> 00:08:47,024
+percent.
+
+124
+00:08:47,624 --> 00:08:51,702
+Finally, simulate a hundred thousand fair
+coins, and count how often they land
+
+125
+00:08:51,702 --> 00:08:55,779
+thirteen or more away from fifty. Point
+zero one two again. The maths and the
+
+126
+00:08:55,779 --> 00:08:59,857
+simulation agree.
+
+127
+00:09:03,407 --> 00:09:04,297
+Quick recap.
+
+128
+00:09:04,772 --> 00:09:08,034
+The null hypothesis says nothing special
+is happening. We assume it, then look for
+
+129
+00:09:08,034 --> 00:09:11,296
+evidence against it.
+
+130
+00:09:11,896 --> 00:09:15,205
+The p-value is how surprising your data
+would be, if the null were true. Below
+
+131
+00:09:15,205 --> 00:09:18,514
+alpha, you reject the null.
+
+132
+00:09:19,114 --> 00:09:22,185
+A Type one error is a false alarm. A Type
+two error is a missed fire. More data cuts
+
+133
+00:09:22,185 --> 00:09:25,256
+both.
+
+134
+00:09:25,856 --> 00:09:26,874
+Here's your task.
+
+135
+00:09:27,849 --> 00:09:31,644
+Flip a real coin fifty times and count the
+heads. Work out z, which is heads minus
+
+136
+00:09:31,644 --> 00:09:35,440
+twenty five, over three point five four.
+Then get the p-value, and give your
+
+137
+00:09:35,440 --> 00:09:39,235
+verdict.
+
+138
+00:09:40,085 --> 00:09:44,577
+Next episode: t-tests: comparing means
+when your sample is small.
+
+139
+00:09:45,177 --> 00:09:46,016
+See you soon.

@@ -10,7 +10,7 @@ Statistics tells you whether a pattern is real. Calculus tells a model which way
 |---|---|---|---|---|
 | 1 | Distributions in real data: normal, binomial and Poisson | 12:30 | [Watch](ep01-distributions-in-real-data.mp4) | [srt](subtitles/ep01-distributions-in-real-data.srt) |
 | 2 | Sampling, standard error, the CLT and confidence intervals | 10:56 | [Watch](ep02-sampling-standard-error-the-clt.mp4) | [srt](subtitles/ep02-sampling-standard-error-the-clt.srt) |
-| 3 | Hypothesis testing from zero: null, p-value, errors and the z-test | ~14 min | coming soon |  |
+| 3 | Hypothesis testing from zero: null, p-value, errors and the z-test | 9:49 | [Watch](ep03-hypothesis-testing-from-zero.mp4) | [srt](subtitles/ep03-hypothesis-testing-from-zero.srt) |
 | 4 | t-tests: one-sample and two-sample, with worked examples | ~13 min | coming soon |  |
 | 5 | Chi-square and ANOVA: testing categories and many groups | ~15 min | coming soon |  |
 | 6 | Partial derivatives and the gradient: which way is uphill | ~13 min | coming soon |  |
