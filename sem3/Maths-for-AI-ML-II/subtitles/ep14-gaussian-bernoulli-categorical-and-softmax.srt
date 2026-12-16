@@ -1,0 +1,394 @@
+1
+00:00:00,600 --> 00:00:04,167
+Your phone looks at a photo and says,
+ninety two percent cat.
+
+2
+00:00:04,767 --> 00:00:07,706
+Where does that number come from? The
+network never saw a percentage. It only
+
+3
+00:00:07,706 --> 00:00:10,646
+spits out raw scores.
+
+4
+00:00:11,246 --> 00:00:15,311
+Today we turn raw scores into honest
+probabilities, with three distributions
+
+5
+00:00:15,311 --> 00:00:19,377
+and one tiny formula called softmax.
+
+6
+00:00:20,877 --> 00:00:25,545
+Last time, in episode 13, you compared
+learning rate schedules, walked a loss
+
+7
+00:00:25,545 --> 00:00:30,214
+landscape with saddle points, and clipped
+exploding gradients.
+
+8
+00:00:30,814 --> 00:00:34,563
+Today, we see how a model's raw scores
+become probabilities.
+
+9
+00:00:35,663 --> 00:00:39,128
+By the end, you'll read the Gaussian
+formula without fear, and see why a two
+
+10
+00:00:39,128 --> 00:00:42,594
+variable Gaussian is a tilted ellipse.
+
+11
+00:00:43,069 --> 00:00:46,006
+You'll turn scores into probabilities with
+the sigmoid and softmax, and control them
+
+12
+00:00:46,006 --> 00:00:48,943
+with temperature.
+
+13
+00:00:52,493 --> 00:00:55,691
+First, an old friend from episode one. The
+Gaussian, or normal distribution. The bell
+
+14
+00:00:55,691 --> 00:00:58,889
+curve.
+
+15
+00:00:59,489 --> 00:01:03,960
+Two numbers describe it completely. The
+mean, mu, says where the middle is. The
+
+16
+00:01:03,960 --> 00:01:08,430
+standard deviation, sigma, says how wide
+it is.
+
+17
+00:01:09,030 --> 00:01:12,626
+Here's the formula. Scary looking, but
+read it like this. The further x is from
+
+18
+00:01:12,626 --> 00:01:16,221
+the mean, the faster the height drops.
+
+19
+00:01:16,696 --> 00:01:21,239
+The distance is squared, so both sides
+drop the same way. It's symmetric.
+
+20
+00:01:21,839 --> 00:01:25,671
+Slide mu, and the bell moves. Grow sigma,
+and it gets wider and shorter, because the
+
+21
+00:01:25,671 --> 00:01:29,503
+total area always stays one.
+
+22
+00:01:30,103 --> 00:01:33,851
+A neat property. Add two independent
+Gaussians, and you get another Gaussian.
+
+23
+00:01:33,851 --> 00:01:37,599
+The means add, and the variances add.
+
+24
+00:01:38,198 --> 00:01:41,684
+Mean one, variance four, plus mean two,
+variance nine, gives mean three and
+
+25
+00:01:41,684 --> 00:01:45,171
+variance thirteen. Still a bell.
+
+26
+00:01:48,471 --> 00:01:53,059
+Now two variables at once, like height and
+weight. Instead of a bell, we get a hill.
+
+27
+00:01:53,059 --> 00:01:57,647
+From above, its contour lines are circles
+or ellipses.
+
+28
+00:01:58,247 --> 00:02:02,254
+The mean is now a vector, the centre of
+the hill. And the spread is a covariance
+
+29
+00:02:02,254 --> 00:02:06,261
+matrix, just like in the PCA episode.
+
+30
+00:02:06,861 --> 00:02:12,479
+Identity covariance. Variance one each
+way, and no covariance. Perfect circles.
+
+31
+00:02:13,079 --> 00:02:16,178
+Make the x variance two, and the y
+variance one half. The circles stretch
+
+32
+00:02:16,178 --> 00:02:19,277
+into a wide ellipse.
+
+33
+00:02:19,877 --> 00:02:23,892
+Now add covariance. Turn it up to zero
+point eight, and the ellipse tilts. Taller
+
+34
+00:02:23,892 --> 00:02:27,907
+people tend to weigh more, so the hill
+leans.
+
+35
+00:02:28,507 --> 00:02:32,783
+The ellipse's axes are the eigenvectors of
+the covariance. Episodes eleven and
+
+36
+00:02:32,783 --> 00:02:37,059
+twelve, showing up again. They never
+really leave.
+
+37
+00:02:40,359 --> 00:02:45,880
+Back to model outputs. Spam, or not spam.
+That's a Bernoulli distribution. One
+
+38
+00:02:45,880 --> 00:02:51,400
+number p, the chance of a yes. The chance
+of a no is one minus p.
+
+39
+00:02:52,000 --> 00:02:57,200
+But the network's last layer spits out any
+number, like two, or minus seven. That raw
+
+40
+00:02:57,200 --> 00:03:02,399
+score is called a logit. We need to squash
+it between zero and one.
+
+41
+00:03:02,999 --> 00:03:09,003
+That's the sigmoid. One over one plus e to
+the minus z. Big positive z gives almost
+
+42
+00:03:09,003 --> 00:03:15,007
+one. Big negative z gives almost zero. And
+zero gives exactly a half.
+
+43
+00:03:15,607 --> 00:03:20,310
+Logit two becomes zero point eight eight.
+So this email is eighty eight percent
+
+44
+00:03:20,310 --> 00:03:25,013
+spam. Logit minus two becomes zero point
+one two.
+
+45
+00:03:25,613 --> 00:03:30,376
+So the sigmoid is a translator. Scores go
+in, probabilities come out.
+
+46
+00:03:33,676 --> 00:03:38,399
+Now more than two choices. Cat, dog, or
+bird. That's a categorical distribution.
+
+47
+00:03:38,399 --> 00:03:43,122
+One probability per class, and they must
+add up to one.
+
+48
+00:03:43,722 --> 00:03:46,879
+The true answer is written as a one hot
+vector. A one for the right class, and
+
+49
+00:03:46,879 --> 00:03:50,036
+zeros everywhere else.
+
+50
+00:03:50,636 --> 00:03:55,390
+Cat is one, zero, zero. Dog is zero, one,
+zero. Bird is zero, zero, one. Exactly one
+
+51
+00:03:55,390 --> 00:04:00,143
+light is on. Hence, one hot.
+
+52
+00:04:00,743 --> 00:04:04,216
+So the model's job is to output three
+probabilities that land as close as
+
+53
+00:04:04,216 --> 00:04:07,690
+possible to that one hot label.
+
+54
+00:04:10,990 --> 00:04:14,331
+Softmax does it in two moves. Here are
+three logits. Cat two, dog one, bird zero
+
+55
+00:04:14,331 --> 00:04:17,672
+point one.
+
+56
+00:04:18,272 --> 00:04:23,525
+Move one, exponentiate. Take e to each
+score. Seven point three nine, two point
+
+57
+00:04:23,525 --> 00:04:28,778
+seven two, one point one one. Now
+everything is positive.
+
+58
+00:04:29,378 --> 00:04:35,285
+Move two, divide by the total, eleven
+point two one. Zero point six six, zero
+
+59
+00:04:35,285 --> 00:04:41,192
+point two four, zero point one. They add
+to one. Sixty six percent cat.
+
+60
+00:04:41,792 --> 00:04:46,746
+Exponentiating also stretches the gaps. A
+small lead in score becomes a big lead in
+
+61
+00:04:46,746 --> 00:04:51,699
+probability. That's the name. A soft
+version of max.
+
+62
+00:04:52,299 --> 00:04:57,696
+Now, temperature. Divide every logit by T
+first. At T equals zero point five, cat
+
+63
+00:04:57,696 --> 00:05:03,092
+jumps to zero point eight six. Sharp and
+confident.
+
+64
+00:05:03,692 --> 00:05:07,935
+At T equals two, it flattens out. Zero
+point five, zero point three, zero point
+
+65
+00:05:07,935 --> 00:05:12,178
+one nine. Relaxed and unsure.
+
+66
+00:05:12,778 --> 00:05:15,884
+That's the temperature slider on chatbots.
+Turn it up for poems. Turn it down for
+
+67
+00:05:15,884 --> 00:05:18,990
+your maths homework.
+
+68
+00:05:20,090 --> 00:05:25,906
+Your turn. Write softmax in two lines.
+Exponentiate, then divide by the sum.
+
+69
+00:05:26,506 --> 00:05:30,210
+Logits two, one, and zero point one. Zero
+point six six, zero point two four, zero
+
+70
+00:05:30,210 --> 00:05:33,915
+point one.
+
+71
+00:05:34,515 --> 00:05:38,612
+Now temperature zero point five, then two.
+Sharp, then flat.
+
+72
+00:05:39,212 --> 00:05:41,884
+Sigmoid of two. Zero point eight eight.
+
+73
+00:05:42,484 --> 00:05:45,650
+Last, add samples from two Gaussians. The
+mean comes out near three, and the
+
+74
+00:05:45,650 --> 00:05:48,816
+variance near thirteen.
+
+75
+00:05:52,366 --> 00:05:53,256
+Quick recap.
+
+76
+00:05:53,731 --> 00:05:58,205
+A multivariate Gaussian is a mean vector
+plus a covariance matrix.
+
+77
+00:05:58,805 --> 00:06:02,045
+Bernoulli for two classes. Categorical for
+many.
+
+78
+00:06:02,645 --> 00:06:06,597
+Softmax. e to each score, divided by the
+sum of them all.
+
+79
+00:06:07,197 --> 00:06:08,215
+Here's your task.
+
+80
+00:06:09,190 --> 00:06:13,174
+Softmax the logits one, two and three by
+hand. Check they add to one. Then try
+
+81
+00:06:13,174 --> 00:06:17,159
+temperature ten, and see what happens.
+
+82
+00:06:18,009 --> 00:06:21,293
+Next episode: entropy, cross-entropy and
+KL divergence: the losses behind deep
+
+83
+00:06:21,293 --> 00:06:24,577
+learning.
+
+84
+00:06:25,177 --> 00:06:26,016
+See you soon.

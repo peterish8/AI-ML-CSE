@@ -18,7 +18,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 21 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
-| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 13 |
+| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 14 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
 
@@ -109,7 +109,7 @@ Fifteen episodes that start from 'what is a distribution' and end at the loss fu
 | 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | 7:15 | [Watch](Maths-for-AI-ML-II/ep11-eigendecomposition-and-svd.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep11-eigendecomposition-and-svd.srt) |
 | 12 | PCA step by step: squeezing data without losing the story | 6:07 | [Watch](Maths-for-AI-ML-II/ep12-pca-step-by-step.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep12-pca-step-by-step.srt) |
 | 13 | Training that works: learning rates, saddle points and exploding gradients | 7:11 | [Watch](Maths-for-AI-ML-II/ep13-training-that-works.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep13-training-that-works.srt) |
-| 14 | Gaussian, Bernoulli, categorical and softmax: probability in model outputs | ~14 min | coming soon |  |
+| 14 | Gaussian, Bernoulli, categorical and softmax: probability in model outputs | 6:29 | [Watch](Maths-for-AI-ML-II/ep14-gaussian-bernoulli-categorical-and-softmax.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep14-gaussian-bernoulli-categorical-and-softmax.srt) |
 | 15 | Entropy, cross-entropy and KL divergence: the losses behind deep learning | ~15 min | coming soon |  |
 
 ## Go from Zero
