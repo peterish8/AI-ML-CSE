@@ -1,0 +1,387 @@
+1
+00:00:00,600 --> 00:00:05,029
+You've built a great AI script. You send
+it to your friends. Nobody runs it.
+
+2
+00:00:05,629 --> 00:00:09,305
+Nobody wants to install Python to try your
+idea. But send them a link with a chat
+
+3
+00:00:09,305 --> 00:00:12,981
+box, and everyone clicks it.
+
+4
+00:00:13,581 --> 00:00:17,966
+Today we take an idea all the way to an
+app people can actually use.
+
+5
+00:00:19,466 --> 00:00:23,907
+Last time, in episode 9, you built chains
+with LangChain and an automated workflow
+
+6
+00:00:23,907 --> 00:00:28,348
+with triggers and AI steps in a no-code
+tool.
+
+7
+00:00:28,948 --> 00:00:32,608
+Today, we turn an AI idea into an app
+people can use.
+
+8
+00:00:33,708 --> 00:00:36,358
+By the end, you'll build a web app in pure
+Python with Streamlit, and give your
+
+9
+00:00:36,358 --> 00:00:39,007
+chatbot a memory.
+
+10
+00:00:39,482 --> 00:00:41,780
+You'll also learn how to scope a
+prototype, and the build, demo, improve
+
+11
+00:00:41,780 --> 00:00:44,079
+loop.
+
+12
+00:00:47,629 --> 00:00:51,297
+Streamlit is a Python library that turns a
+script into a web page. No HTML, no
+
+13
+00:00:51,297 --> 00:00:54,965
+JavaScript.
+
+14
+00:00:55,565 --> 00:01:00,042
+st dot title puts a heading on the page.
+st dot text input gives you a box to type
+
+15
+00:01:00,042 --> 00:01:04,520
+in. st dot button gives you a button.
+
+16
+00:01:05,120 --> 00:01:09,364
+Run it with streamlit run app dot py, and
+it opens in your browser.
+
+17
+00:01:09,964 --> 00:01:14,283
+Now the one idea you must get. Every time
+someone clicks or types, Streamlit runs
+
+18
+00:01:14,283 --> 00:01:18,602
+your whole script again, from top to
+bottom.
+
+19
+00:01:19,202 --> 00:01:21,923
+That's what makes it simple. But it also
+means normal variables are wiped on every
+
+20
+00:01:21,923 --> 00:01:24,645
+click.
+
+21
+00:01:25,245 --> 00:01:28,736
+So Streamlit gives you session state. A
+little dictionary that survives the
+
+22
+00:01:28,736 --> 00:01:32,228
+reruns. That's where we'll keep the chat.
+
+23
+00:01:32,828 --> 00:01:37,340
+And for chat apps, there are two special
+pieces. Chat input, the box at the bottom.
+
+24
+00:01:37,340 --> 00:01:41,851
+And chat message, which draws one bubble
+with an avatar.
+
+25
+00:01:45,151 --> 00:01:48,198
+Now, memory. You'll remember from episode
+four, the model itself forgets everything
+
+26
+00:01:48,198 --> 00:01:51,245
+between calls.
+
+27
+00:01:51,845 --> 00:01:56,350
+Tell it, I'm Riya, then ask, what's my
+name? On its own, it has no idea.
+
+28
+00:01:56,950 --> 00:01:59,612
+Memory is just this: keep a list of every
+message, and send the whole list each
+
+29
+00:01:59,612 --> 00:02:02,274
+time.
+
+30
+00:02:02,874 --> 00:02:07,185
+Turn one sends two messages. Turn two
+sends four. Turn ten sends twenty. The
+
+31
+00:02:07,185 --> 00:02:11,496
+list grows, and so does your token bill.
+
+32
+00:02:12,096 --> 00:02:15,430
+For long chats, you trim. Keep the last
+ten or so messages, or replace old ones
+
+33
+00:02:15,430 --> 00:02:18,765
+with a short summary.
+
+34
+00:02:19,365 --> 00:02:23,553
+LangChain has the same idea in ready made
+pieces. A messages placeholder in the
+
+35
+00:02:23,553 --> 00:02:27,741
+template, where the history gets dropped
+in.
+
+36
+00:02:31,041 --> 00:02:35,245
+Let's put it together. A study buddy
+chatbot, in about twenty lines.
+
+37
+00:02:35,845 --> 00:02:38,604
+Title, then the client. If there's no
+history in session state yet, start an
+
+38
+00:02:38,604 --> 00:02:41,362
+empty list.
+
+39
+00:02:41,962 --> 00:02:45,138
+Then draw every old message as a bubble,
+because remember, the page is redrawn on
+
+40
+00:02:45,138 --> 00:02:48,315
+every rerun.
+
+41
+00:02:48,915 --> 00:02:51,678
+When the user types something, show it,
+add it to the history, and send the whole
+
+42
+00:02:51,678 --> 00:02:54,441
+history to Claude.
+
+43
+00:02:55,041 --> 00:02:58,456
+Join the text blocks, show the reply as a
+bubble, and save it to the history too.
+
+44
+00:02:58,456 --> 00:03:01,872
+That's a chatbot with memory.
+
+45
+00:03:02,472 --> 00:03:06,861
+To share it, push the code to GitHub and
+deploy it on Streamlit Community Cloud.
+
+46
+00:03:06,861 --> 00:03:11,250
+Put your key in the app's secrets
+settings, never in the code.
+
+47
+00:03:14,550 --> 00:03:17,985
+Code is the easy part. Most student
+projects fail before the first line,
+
+48
+00:03:17,985 --> 00:03:21,419
+because the idea is too vague.
+
+49
+00:03:22,019 --> 00:03:25,284
+So scope it first. Three questions. Who
+will use it? A first year student, the
+
+50
+00:03:25,284 --> 00:03:28,548
+night before an exam.
+
+51
+00:03:29,148 --> 00:03:32,798
+What's the one job? Answer questions from
+our syllabus PDF. Not also make
+
+52
+00:03:32,798 --> 00:03:36,448
+timetables, and order pizza.
+
+53
+00:03:37,048 --> 00:03:41,418
+And what does good look like? Write it as
+something you can check. Say, nine out of
+
+54
+00:03:41,418 --> 00:03:45,788
+ten test questions answered right, in
+under five seconds.
+
+55
+00:03:46,388 --> 00:03:50,640
+Then build the smallest version that does
+that one job. Ugly is fine.
+
+56
+00:03:53,940 --> 00:03:56,787
+Then you go round a loop. Build, demo,
+improve.
+
+57
+00:03:57,387 --> 00:04:00,186
+Demo it to three real users, and don't
+explain anything. Just watch where they
+
+58
+00:04:00,186 --> 00:04:02,986
+get stuck.
+
+59
+00:04:03,586 --> 00:04:06,913
+Keep a list of test questions, and run
+them after every change, so a fix in one
+
+60
+00:04:06,913 --> 00:04:10,240
+place doesn't break another.
+
+61
+00:04:10,840 --> 00:04:13,646
+Fix the biggest problem first, then demo
+again. Two or three rounds and it's a
+
+62
+00:04:13,646 --> 00:04:16,451
+different app.
+
+63
+00:04:17,551 --> 00:04:20,482
+Your turn. First, memory you can run right
+now, with LangChain's fake model, so no
+
+64
+00:04:20,482 --> 00:04:23,413
+key.
+
+65
+00:04:24,013 --> 00:04:26,700
+A template with a system line, a messages
+placeholder for history, and the new
+
+66
+00:04:26,700 --> 00:04:29,387
+question.
+
+67
+00:04:29,987 --> 00:04:34,010
+History is just a list. Each turn, we send
+the template filled with the history, then
+
+68
+00:04:34,010 --> 00:04:38,033
+add the question and the reply to the
+list.
+
+69
+00:04:38,633 --> 00:04:41,799
+Run it. Turn one sends two messages. Turn
+two sends four. That growing list is the
+
+70
+00:04:41,799 --> 00:04:44,966
+memory.
+
+71
+00:04:45,566 --> 00:04:50,376
+Second, the real app. pip install
+streamlit and anthropic, save the study
+
+72
+00:04:50,376 --> 00:04:55,187
+buddy code as app dot py, and run
+streamlit run app dot py.
+
+73
+00:04:55,787 --> 00:05:00,655
+Tell it your name, then ask what your name
+is. Then refresh the page, and watch the
+
+74
+00:05:00,655 --> 00:05:05,523
+memory disappear. Session state lives only
+as long as the tab.
+
+75
+00:05:09,073 --> 00:05:09,963
+Quick recap.
+
+76
+00:05:10,438 --> 00:05:13,327
+Streamlit turns a Python script into a web
+app.
+
+77
+00:05:13,927 --> 00:05:17,205
+Memory means sending the past messages
+every time.
+
+78
+00:05:17,805 --> 00:05:20,416
+Scope it, build it, demo it, and improve
+it.
+
+79
+00:05:21,016 --> 00:05:22,034
+Here's your task.
+
+80
+00:05:23,009 --> 00:05:27,429
+Pick one job for an AI app, write down who
+it's for and what good looks like.
+
+81
+00:05:27,904 --> 00:05:32,011
+Build the smallest version in Streamlit,
+and demo it to three friends.
+
+82
+00:05:32,861 --> 00:05:37,103
+Next episode: multi-agent systems and
+their design patterns.
+
+83
+00:05:37,703 --> 00:05:38,544
+See you soon.
