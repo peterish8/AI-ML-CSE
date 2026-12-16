@@ -1,0 +1,828 @@
+1
+00:00:00,600 --> 00:00:03,866
+Here are three things that look like they
+have nothing in common.
+
+2
+00:00:04,341 --> 00:00:08,571
+The heights of everyone in your class. The
+number of free throws your friend makes
+
+3
+00:00:08,571 --> 00:00:12,801
+out of ten. And how many WhatsApp messages
+you get in one hour.
+
+4
+00:00:13,401 --> 00:00:16,575
+Measure any of them again and again, draw
+a bar for how often each value shows up,
+
+5
+00:00:16,575 --> 00:00:19,750
+and a shape appears.
+
+6
+00:00:20,350 --> 00:00:24,238
+Heights make a smooth hill. Free throws
+make a lopsided hump. Messages make a hump
+
+7
+00:00:24,238 --> 00:00:28,126
+that leans to one side and trails off.
+
+8
+00:00:28,726 --> 00:00:32,739
+These three shapes have names. Normal,
+binomial, and Poisson. And between them,
+
+9
+00:00:32,739 --> 00:00:36,752
+they cover a huge amount of real data.
+
+10
+00:00:37,352 --> 00:00:41,183
+Machine learning leans on them all the
+time. When a model says it's ninety
+
+11
+00:00:41,183 --> 00:00:45,014
+percent sure, it's using one of these
+shapes underneath.
+
+12
+00:00:45,614 --> 00:00:49,494
+So today, no scary symbols first. We'll
+build each shape from a tiny example, and
+
+13
+00:00:49,494 --> 00:00:53,374
+you'll see where every formula comes from.
+
+14
+00:00:54,474 --> 00:00:57,064
+By the end, you'll know what a random
+variable is, and how to find its mean and
+
+15
+00:00:57,064 --> 00:00:59,654
+variance.
+
+16
+00:01:00,129 --> 00:01:03,866
+You'll know the binomial, Poisson and
+normal shapes, what each formula means,
+
+17
+00:01:03,866 --> 00:01:07,604
+and how to pick the right one for a
+dataset.
+
+18
+00:01:11,154 --> 00:01:14,928
+Let's start with one dice. Roll it, and
+you get a number from one to six. Each
+
+19
+00:01:14,928 --> 00:01:18,703
+face has the same chance, one in six.
+
+20
+00:01:19,303 --> 00:01:22,952
+A random variable is just a name for a
+number that comes out of a random event.
+
+21
+00:01:22,952 --> 00:01:26,600
+Here, X is the number on top.
+
+22
+00:01:27,200 --> 00:01:31,685
+Nothing fancy. It's a box that gets filled
+with a number when the dice lands.
+
+23
+00:01:32,285 --> 00:01:36,586
+If we draw a bar for each value, with
+height equal to its chance, all six bars
+
+24
+00:01:36,586 --> 00:01:40,886
+are the same height. That picture is the
+distribution.
+
+25
+00:01:41,486 --> 00:01:45,304
+A distribution is just a list of every
+possible value, and how likely each one
+
+26
+00:01:45,304 --> 00:01:49,121
+is. All the chances add up to one.
+
+27
+00:01:49,721 --> 00:01:52,352
+Now, the mean. If you rolled this dice
+forever and averaged the results, what
+
+28
+00:01:52,352 --> 00:01:54,984
+would you get?
+
+29
+00:01:55,584 --> 00:02:00,631
+Multiply each value by its chance, and
+add. One times a sixth, plus two times a
+
+30
+00:02:00,631 --> 00:02:05,677
+sixth, all the way to six times a sixth.
+That's three point five.
+
+31
+00:02:06,277 --> 00:02:10,392
+You can never roll a three point five. The
+mean doesn't have to be a value you can
+
+32
+00:02:10,392 --> 00:02:14,507
+actually get. It's the balance point of
+the bars.
+
+33
+00:02:15,107 --> 00:02:17,856
+Like the average family having two point
+three children. Nobody has point three of
+
+34
+00:02:17,856 --> 00:02:20,604
+a child.
+
+35
+00:02:21,204 --> 00:02:25,066
+The mean tells you the centre. But two
+dice could have the same centre and behave
+
+36
+00:02:25,066 --> 00:02:28,928
+very differently. So we also measure
+spread.
+
+37
+00:02:29,528 --> 00:02:33,784
+For each value, take its distance from the
+mean and square it. Then average those
+
+38
+00:02:33,784 --> 00:02:38,040
+squares, using the chances as weights.
+That's the variance.
+
+39
+00:02:38,640 --> 00:02:43,011
+For our dice, the squared distances are
+six point two five, two point two five,
+
+40
+00:02:43,011 --> 00:02:47,382
+point two five, and the same again on the
+other side.
+
+41
+00:02:47,982 --> 00:02:51,515
+Average them, and the variance is about
+two point nine two.
+
+42
+00:02:52,115 --> 00:02:56,788
+Squaring changed the units, so we take the
+square root to get back. The square root
+
+43
+00:02:56,788 --> 00:03:01,461
+of the variance is the standard deviation,
+about one point seven.
+
+44
+00:03:02,061 --> 00:03:07,372
+Roughly, a typical roll lands about one
+point seven away from three point five.
+
+45
+00:03:07,372 --> 00:03:12,683
+Mean for the centre, standard deviation
+for the spread. Hold on to those two.
+
+46
+00:03:15,983 --> 00:03:19,188
+Meet Riya. She makes seventy percent of
+her free throws. Today she takes ten
+
+47
+00:03:19,188 --> 00:03:22,393
+shots. How many will go in?
+
+48
+00:03:22,993 --> 00:03:27,342
+Each shot is a yes or a no. In, or out.
+The same chance every time, seventy
+
+49
+00:03:27,342 --> 00:03:31,690
+percent, and one shot doesn't change the
+next.
+
+50
+00:03:32,290 --> 00:03:35,498
+When you count the yeses in a fixed number
+of tries like this, the count follows the
+
+51
+00:03:35,498 --> 00:03:38,705
+binomial distribution.
+
+52
+00:03:39,305 --> 00:03:44,654
+Four things must be true. A fixed number
+of tries, n. Each try is yes or no. The
+
+53
+00:03:44,654 --> 00:03:50,004
+chance of yes, p, stays the same. And the
+tries don't affect each other.
+
+54
+00:03:50,604 --> 00:03:54,012
+Let's find the chance of exactly seven
+baskets. One way is: the first seven go
+
+55
+00:03:54,012 --> 00:03:57,420
+in, the last three miss.
+
+56
+00:03:58,020 --> 00:04:02,673
+Its chance is point seven, seven times,
+times point three, three times. Multiply
+
+57
+00:04:02,673 --> 00:04:07,326
+out, and that's about point zero zero two
+two.
+
+58
+00:04:07,926 --> 00:04:10,727
+But that's only one order. The misses
+could be shots one, five and nine. Or any
+
+59
+00:04:10,727 --> 00:04:13,528
+other three.
+
+60
+00:04:14,128 --> 00:04:17,034
+The number of ways to pick which three
+shots miss is ten choose three, which is
+
+61
+00:04:17,034 --> 00:04:19,940
+one hundred and twenty.
+
+62
+00:04:20,540 --> 00:04:24,674
+So the chance of exactly seven is one
+hundred and twenty times that tiny number.
+
+63
+00:04:24,674 --> 00:04:28,808
+About point two seven. Twenty seven
+percent.
+
+64
+00:04:29,408 --> 00:04:34,042
+That's the whole binomial formula. Count
+the orders, times p to the power of the
+
+65
+00:04:34,042 --> 00:04:38,675
+yeses, times one minus p to the power of
+the nos.
+
+66
+00:04:39,275 --> 00:04:43,490
+Do this for every count from zero to ten,
+and here's the shape. It peaks at seven,
+
+67
+00:04:43,490 --> 00:04:47,704
+and it's lopsided, with a long tail to the
+left.
+
+68
+00:04:48,304 --> 00:04:52,571
+Seven is also the mean. For a binomial,
+the mean is just n times p. Ten shots
+
+69
+00:04:52,571 --> 00:04:56,838
+times point seven. Seven baskets.
+
+70
+00:04:57,438 --> 00:05:02,035
+The variance is n times p times one minus
+p. That's two point one here, so the
+
+71
+00:05:02,035 --> 00:05:06,633
+standard deviation is about one point four
+five.
+
+72
+00:05:07,233 --> 00:05:12,347
+Now watch what p does. If Riya only made
+twenty percent, the hump slides left. At
+
+73
+00:05:12,347 --> 00:05:17,461
+fifty percent, it's perfectly balanced. At
+eighty, it leans right.
+
+74
+00:05:18,061 --> 00:05:21,884
+And the chance she makes all ten? Point
+seven to the power ten. About three
+
+75
+00:05:21,884 --> 00:05:25,706
+percent. Possible, but she'd remember that
+day.
+
+76
+00:05:29,006 --> 00:05:32,856
+Now your phone. On a normal evening, you
+get about three WhatsApp messages an hour.
+
+77
+00:05:32,856 --> 00:05:36,705
+Some hours zero, some hours six.
+
+78
+00:05:37,305 --> 00:05:41,945
+Here there's no fixed number of tries.
+Messages just arrive, one by one, at some
+
+79
+00:05:41,945 --> 00:05:46,585
+average rate. We're counting events in a
+window of time.
+
+80
+00:05:47,185 --> 00:05:51,351
+That's the Poisson distribution. It needs
+only one number, called lambda. The
+
+81
+00:05:51,351 --> 00:05:55,517
+average count per window. Here, lambda is
+three.
+
+82
+00:05:56,117 --> 00:06:00,285
+The formula looks strange, but it's short.
+Lambda to the power k, times e to the
+
+83
+00:06:00,285 --> 00:06:04,453
+minus lambda, divided by k factorial.
+
+84
+00:06:05,053 --> 00:06:09,391
+e is just a number, about two point seven
+one eight. It shows up whenever things
+
+85
+00:06:09,391 --> 00:06:13,729
+grow or shrink smoothly. Your calculator
+knows it.
+
+86
+00:06:14,329 --> 00:06:19,625
+Chance of a completely silent hour: k is
+zero. Three to the zero is one, zero
+
+87
+00:06:19,625 --> 00:06:24,921
+factorial is one. So it's just e to the
+minus three. Five percent.
+
+88
+00:06:25,522 --> 00:06:29,269
+Chance of exactly three: twenty seven,
+times e to the minus three, divided by
+
+89
+00:06:29,269 --> 00:06:33,016
+six. About twenty two percent.
+
+90
+00:06:33,616 --> 00:06:38,554
+Here's the full shape. It peaks around two
+and three, then trails off to the right.
+
+91
+00:06:38,554 --> 00:06:43,492
+It can never go below zero, because you
+can't get minus two messages.
+
+92
+00:06:44,092 --> 00:06:47,977
+And here's the special part. For a
+Poisson, the mean is lambda, and the
+
+93
+00:06:47,977 --> 00:06:51,862
+variance is also lambda. One number sets
+both.
+
+94
+00:06:52,462 --> 00:06:56,649
+Change lambda, and the shape changes. At
+one, it's squashed against zero. At eight,
+
+95
+00:06:56,649 --> 00:07:00,836
+it spreads out and starts looking like a
+hill.
+
+96
+00:07:01,436 --> 00:07:05,018
+Use Poisson when events are rare, happen
+one at a time, don't affect each other,
+
+97
+00:07:05,018 --> 00:07:08,599
+and come at a steady average rate.
+
+98
+00:07:09,199 --> 00:07:12,602
+Typos per page. Cars passing a gate per
+minute. Server errors per hour. Goals in a
+
+99
+00:07:12,602 --> 00:07:16,006
+football match.
+
+100
+00:07:16,606 --> 00:07:19,917
+And it tells you when something's off.
+Getting eight or more messages in an hour
+
+101
+00:07:19,917 --> 00:07:23,228
+has about a one percent chance.
+
+102
+00:07:23,828 --> 00:07:28,017
+So if your phone suddenly buzzes twelve
+times, it isn't bad luck. Someone in the
+
+103
+00:07:28,017 --> 00:07:32,206
+family group just discovered a new good
+morning image.
+
+104
+00:07:35,506 --> 00:07:40,562
+Now heights. Height isn't a count. It can
+be one sixty four point three, or one
+
+105
+00:07:40,562 --> 00:07:45,618
+sixty four point three two. It's a
+measurement, so it can take any value.
+
+106
+00:07:46,218 --> 00:07:49,582
+Say a big college has an average height of
+one sixty five centimetres, with a
+
+107
+00:07:49,582 --> 00:07:52,945
+standard deviation of seven.
+
+108
+00:07:53,545 --> 00:07:56,358
+Let's measure ten thousand students, one
+bar per centimetre, and watch the bars
+
+109
+00:07:56,358 --> 00:07:59,170
+build up.
+
+110
+00:07:59,770 --> 00:08:04,420
+A hill appears. Tall in the middle, and
+falling away evenly on both sides.
+
+111
+00:08:05,020 --> 00:08:09,082
+Make the bars thinner and thinner, and the
+tops become a smooth curve. That's the
+
+112
+00:08:09,082 --> 00:08:13,143
+normal distribution, also called the bell
+curve.
+
+113
+00:08:13,743 --> 00:08:18,104
+Two numbers describe it completely. The
+mean, mu, sets where the peak is. The
+
+114
+00:08:18,104 --> 00:08:22,464
+standard deviation, sigma, sets how wide
+it is.
+
+115
+00:08:23,064 --> 00:08:27,448
+Change mu, and the whole bell slides. Make
+sigma bigger, and it gets wider and
+
+116
+00:08:27,448 --> 00:08:31,832
+flatter. Make sigma smaller, and it gets
+tall and thin.
+
+117
+00:08:32,432 --> 00:08:35,892
+The area under the curve is always one, so
+if it gets wider, it has to get shorter.
+
+118
+00:08:35,892 --> 00:08:39,353
+Like squashing play dough.
+
+119
+00:08:39,953 --> 00:08:43,507
+Now the most useful rule in all of
+statistics. The sixty eight, ninety five,
+
+120
+00:08:43,507 --> 00:08:47,061
+ninety nine point seven rule.
+
+121
+00:08:47,661 --> 00:08:51,892
+About sixty eight percent of people are
+within one standard deviation of the mean.
+
+122
+00:08:51,892 --> 00:08:56,122
+One fifty eight to one seventy two
+centimetres.
+
+123
+00:08:56,722 --> 00:09:00,025
+About ninety five percent are within two
+standard deviations. One fifty one to one
+
+124
+00:09:00,025 --> 00:09:03,328
+seventy nine.
+
+125
+00:09:03,928 --> 00:09:07,297
+And ninety nine point seven percent are
+within three. One forty four to one eighty
+
+126
+00:09:07,297 --> 00:09:10,666
+six. Almost everyone.
+
+127
+00:09:11,266 --> 00:09:15,362
+So if someone walks in at two hundred and
+ten centimetres, that's more than six
+
+128
+00:09:15,362 --> 00:09:19,457
+standard deviations out. You'd stare.
+You'd be right to.
+
+129
+00:09:20,057 --> 00:09:23,644
+Why is the bell curve everywhere? Because
+height comes from many small things added
+
+130
+00:09:23,644 --> 00:09:27,230
+up. Lots of genes, food, sleep.
+
+131
+00:09:27,830 --> 00:09:31,412
+When many small random effects add up, you
+get a bell. That's a real theorem, and
+
+132
+00:09:31,412 --> 00:09:34,994
+it's the star of the next episode.
+
+133
+00:09:38,294 --> 00:09:41,653
+Time to put it together. Here's a quick
+way to pick the shape.
+
+134
+00:09:42,253 --> 00:09:45,486
+First question: are you counting, or
+measuring? Counts are whole numbers.
+
+135
+00:09:45,486 --> 00:09:48,720
+Measurements can be any value.
+
+136
+00:09:49,320 --> 00:09:53,090
+If you're measuring, like height, weight
+or time, start with the normal.
+
+137
+00:09:53,690 --> 00:09:58,056
+If you're counting, ask: is there a fixed
+number of tries? If yes, it's binomial. If
+
+138
+00:09:58,056 --> 00:10:02,421
+you're just counting events in a window,
+it's Poisson.
+
+139
+00:10:03,021 --> 00:10:06,570
+Let's test it. Exam marks of three hundred
+students. Measured, and built from lots of
+
+140
+00:10:06,570 --> 00:10:10,119
+small things. Normal.
+
+141
+00:10:10,719 --> 00:10:13,611
+Out of twenty bulbs in a box, how many are
+faulty? A count, out of a fixed twenty.
+
+142
+00:10:13,611 --> 00:10:16,503
+Binomial.
+
+143
+00:10:17,103 --> 00:10:20,287
+Faults found per kilometre of road. A
+count, no fixed number of tries, rare,
+
+144
+00:10:20,287 --> 00:10:23,472
+steady. Poisson.
+
+145
+00:10:24,072 --> 00:10:26,594
+Calls reaching a help desk per minute.
+Counting events in a window. Poisson
+
+146
+00:10:26,594 --> 00:10:29,116
+again.
+
+147
+00:10:29,716 --> 00:10:34,036
+One honest warning. Real data never
+follows a shape perfectly. These are
+
+148
+00:10:34,036 --> 00:10:38,356
+models. You pick the one that's close
+enough to be useful.
+
+149
+00:10:38,956 --> 00:10:44,067
+A quick check helps. For counts, if the
+variance is close to the mean, Poisson is
+
+150
+00:10:44,067 --> 00:10:49,178
+a good guess. If the variance is much
+bigger, the data is messier than Poisson.
+
+151
+00:10:50,278 --> 00:10:53,945
+Your turn. Open Python, and import numpy.
+We'll make fake data from each shape and
+
+152
+00:10:53,945 --> 00:10:57,611
+check the numbers we found.
+
+153
+00:10:58,211 --> 00:11:01,602
+First, ten thousand days of Riya taking
+ten shots, at seventy percent. Print the
+
+154
+00:11:01,602 --> 00:11:04,993
+mean and the variance.
+
+155
+00:11:05,593 --> 00:11:08,824
+You get about seven, and about two point
+one. Exactly n p, and n p times one minus
+
+156
+00:11:08,824 --> 00:11:12,055
+p.
+
+157
+00:11:12,655 --> 00:11:16,164
+Next, ten thousand hours of messages, with
+lambda three. The mean and variance both
+
+158
+00:11:16,164 --> 00:11:19,673
+come out close to three.
+
+159
+00:11:20,273 --> 00:11:24,722
+Last, ten thousand heights. Check what
+fraction sits within one standard
+
+160
+00:11:24,722 --> 00:11:29,171
+deviation. About sixty nine percent. Close
+to sixty eight.
+
+161
+00:11:29,771 --> 00:11:33,634
+Now play. Change p to point two, or lambda
+to eight, and draw a histogram with
+
+162
+00:11:33,634 --> 00:11:37,497
+matplotlib. Watch the shapes move.
+
+163
+00:11:41,047 --> 00:11:41,937
+Quick recap.
+
+164
+00:11:42,412 --> 00:11:47,123
+A random variable is a number from a
+random event. Its mean is the centre, and
+
+165
+00:11:47,123 --> 00:11:51,834
+its standard deviation is the typical
+distance from the centre.
+
+166
+00:11:52,434 --> 00:11:56,810
+Binomial counts yeses in n tries, with
+mean n p. Poisson counts events in a
+
+167
+00:11:56,810 --> 00:12:01,185
+window, with mean and variance both
+lambda.
+
+168
+00:12:01,785 --> 00:12:05,012
+The normal is the bell curve for
+measurements, with the sixty eight, ninety
+
+169
+00:12:05,012 --> 00:12:08,239
+five, ninety nine point seven rule.
+
+170
+00:12:08,839 --> 00:12:09,857
+Here's your task.
+
+171
+00:12:10,832 --> 00:12:14,479
+Count how many messages you get in each
+hour tomorrow. Find the mean and the
+
+172
+00:12:14,479 --> 00:12:18,127
+variance, and decide if Poisson fits.
+
+173
+00:12:18,977 --> 00:12:22,162
+Next episode: sampling, the central limit
+theorem, and how to put a margin of error
+
+174
+00:12:22,162 --> 00:12:25,348
+on any number.
+
+175
+00:12:25,948 --> 00:12:26,787
+See you soon.
