@@ -1,0 +1,778 @@
+1
+00:00:00,600 --> 00:00:05,482
+Over this series, you've met about twenty
+models. Every one of them came with knobs.
+
+2
+00:00:05,482 --> 00:00:10,364
+How deep can the tree grow? How many
+neighbours? How strong is the penalty?
+
+3
+00:00:10,964 --> 00:00:15,742
+So far, we mostly guessed. Try a value,
+look at the score, try another. That's a
+
+4
+00:00:15,742 --> 00:00:20,520
+fine way to spend ten minutes, and a
+terrible way to spend a weekend.
+
+5
+00:00:21,119 --> 00:00:24,627
+The good news: the computer can turn the
+knobs for you. Try lots of settings, score
+
+6
+00:00:24,627 --> 00:00:28,135
+each one fairly, and keep the best.
+
+7
+00:00:28,735 --> 00:00:32,721
+Today, we let the computer find the best
+settings for a model, with grid search,
+
+8
+00:00:32,721 --> 00:00:36,707
+random search, and a smarter search called
+Optuna.
+
+9
+00:00:38,207 --> 00:00:42,610
+Last time, in episode 22, you scored rules
+with support, confidence and lift, and
+
+10
+00:00:42,610 --> 00:00:47,012
+mined them with Apriori and FP-Growth.
+
+11
+00:00:47,612 --> 00:00:51,005
+Today, we let the computer find the best
+settings for a model.
+
+12
+00:00:52,105 --> 00:00:56,161
+By the end, you'll know the difference
+between a parameter and a hyperparameter,
+
+13
+00:00:56,161 --> 00:01:00,217
+and how cross validation gives every
+setting a fair score.
+
+14
+00:01:00,692 --> 00:01:03,726
+You'll run grid search and random search
+in scikit-learn, and see how Optuna learns
+
+15
+00:01:03,726 --> 00:01:06,760
+where to look next.
+
+16
+00:01:10,310 --> 00:01:14,683
+Meet Nisha. Nisha is building a decision
+tree that reads thirty measurements of a
+
+17
+00:01:14,683 --> 00:01:19,056
+tumour, and says whether it looks harmful
+or harmless.
+
+18
+00:01:19,656 --> 00:01:23,324
+It's the breast cancer dataset that comes
+with scikit-learn: five hundred and sixty
+
+19
+00:01:23,324 --> 00:01:26,992
+nine patients, real measurements.
+
+20
+00:01:27,592 --> 00:01:31,520
+She trains a tree with the default
+settings. On her test set, it gets ninety
+
+21
+00:01:31,520 --> 00:01:35,449
+percent right. Not bad. But can she do
+better?
+
+22
+00:01:36,049 --> 00:01:39,006
+Ninety percent sounds good, until you
+remember that one patient in ten gets the
+
+23
+00:01:39,006 --> 00:01:41,963
+wrong answer.
+
+24
+00:01:42,563 --> 00:01:45,715
+First, two words that sound alike. A
+parameter is something the model learns
+
+25
+00:01:45,715 --> 00:01:48,868
+from the data by itself.
+
+26
+00:01:49,468 --> 00:01:53,389
+The slope in linear regression. The
+question asked at each split of a tree.
+
+27
+00:01:53,389 --> 00:01:57,310
+Nobody types those in. Training finds
+them.
+
+28
+00:01:57,910 --> 00:02:01,231
+A tree with five levels can learn dozens
+of these split points. All parameters. All
+
+29
+00:02:01,231 --> 00:02:04,552
+found by training.
+
+30
+00:02:05,152 --> 00:02:08,437
+A hyperparameter is a setting you choose
+before training starts. The model can't
+
+31
+00:02:08,437 --> 00:02:11,722
+learn it. You have to pick it.
+
+32
+00:02:12,322 --> 00:02:17,025
+For a tree, two big ones: max depth, how
+many questions deep it can go, and min
+
+33
+00:02:17,025 --> 00:02:21,728
+samples leaf, the smallest group allowed
+at the end of a branch.
+
+34
+00:02:22,328 --> 00:02:26,033
+Other models have their own: k in k
+nearest neighbours, C in support vector
+
+35
+00:02:26,033 --> 00:02:29,738
+machines, alpha in ridge regression.
+
+36
+00:02:30,338 --> 00:02:35,790
+Think of baking a cake. The recipe tells
+you what to mix. The oven temperature and
+
+37
+00:02:35,790 --> 00:02:41,241
+the baking time are your hyperparameters.
+Same recipe, wrong oven, sad cake.
+
+38
+00:02:41,841 --> 00:02:46,947
+And remember the overfitting episode. Too
+deep, and the tree memorises the training
+
+39
+00:02:46,947 --> 00:02:52,053
+data. Too shallow, and it misses the
+pattern. The knobs decide which.
+
+40
+00:02:52,653 --> 00:02:56,950
+Nisha's default tree scored one hundred
+percent on training data and ninety on
+
+41
+00:02:56,950 --> 00:03:01,246
+test. Memorising. Somewhere there's a
+better setting.
+
+42
+00:03:01,846 --> 00:03:05,016
+That gap, one hundred against ninety, is
+the tree telling you it memorised. Tuning
+
+43
+00:03:05,016 --> 00:03:08,185
+is how we close it.
+
+44
+00:03:08,785 --> 00:03:11,921
+Tuning means searching for the
+hyperparameters that give the best score
+
+45
+00:03:11,921 --> 00:03:15,058
+on data the model hasn't seen.
+
+46
+00:03:18,358 --> 00:03:21,510
+Here's the first trap. Nisha could try a
+hundred settings, check each one on her
+
+47
+00:03:21,510 --> 00:03:24,661
+test set, and keep the winner.
+
+48
+00:03:25,261 --> 00:03:28,563
+But then the test set stops being a test.
+She has picked the setting that happens to
+
+49
+00:03:28,563 --> 00:03:31,865
+suit those exact patients.
+
+50
+00:03:32,465 --> 00:03:36,125
+It's like a student who sees the exam
+paper, then practises only those
+
+51
+00:03:36,125 --> 00:03:39,785
+questions. Full marks, and nothing
+learned.
+
+52
+00:03:40,385 --> 00:03:43,541
+The rule: the test set stays locked in a
+drawer until the very end. Tuning needs
+
+53
+00:03:43,541 --> 00:03:46,697
+its own fair score.
+
+54
+00:03:47,297 --> 00:03:50,603
+That's cross validation. Take the training
+data, and cut it into five equal slices,
+
+55
+00:03:50,603 --> 00:03:53,909
+called folds.
+
+56
+00:03:54,509 --> 00:03:58,970
+Round one: train on folds two to five, and
+test on fold one. Round two: train on the
+
+57
+00:03:58,970 --> 00:04:03,432
+rest, and test on fold two. And so on.
+
+58
+00:04:04,032 --> 00:04:07,826
+Every slice gets one turn as the test.
+Every row gets tested exactly once. Five
+
+59
+00:04:07,826 --> 00:04:11,621
+rounds, five scores.
+
+60
+00:04:12,221 --> 00:04:15,059
+For Nisha's default tree: ninety four,
+ninety four, eighty six, ninety two,
+
+61
+00:04:15,059 --> 00:04:17,897
+ninety seven.
+
+62
+00:04:18,497 --> 00:04:22,427
+Look at that eighty six. One unlucky
+slice. If she'd only tested on that one,
+
+63
+00:04:22,427 --> 00:04:26,357
+she'd think the tree was much worse than
+it is.
+
+64
+00:04:26,957 --> 00:04:30,553
+So we take the average: ninety two and a
+half percent. That's the cross validated
+
+65
+00:04:30,553 --> 00:04:34,149
+score, and it's far harder to fool.
+
+66
+00:04:34,749 --> 00:04:40,253
+And it needs no extra data. It just reuses
+the training set five times, cleverly.
+
+67
+00:04:40,853 --> 00:04:44,754
+This is called k fold cross validation,
+where k is the number of folds. Five and
+
+68
+00:04:44,754 --> 00:04:48,655
+ten are the usual choices.
+
+69
+00:04:49,255 --> 00:04:53,014
+The price: five folds means training the
+model five times for every setting. Keep
+
+70
+00:04:53,014 --> 00:04:56,772
+that in mind. It adds up fast.
+
+71
+00:04:57,872 --> 00:05:02,061
+Usually that is fine. A decision tree on
+five hundred rows trains in a blink. A big
+
+72
+00:05:02,061 --> 00:05:06,250
+neural network is a different story.
+
+73
+00:05:09,050 --> 00:05:12,715
+Now, the search itself. The simplest idea:
+list some values for each knob, and try
+
+74
+00:05:12,715 --> 00:05:16,380
+every combination.
+
+75
+00:05:16,980 --> 00:05:21,695
+Max depth: two, four, six or eight. Min
+samples leaf: one, five, ten or twenty.
+
+76
+00:05:21,695 --> 00:05:26,410
+Four times four: sixteen combinations.
+
+77
+00:05:27,010 --> 00:05:31,312
+That's grid search. Each dot on this grid
+is one setting, and each one gets a five
+
+78
+00:05:31,312 --> 00:05:35,614
+fold score. Sixteen settings, eighty
+trainings.
+
+79
+00:05:36,214 --> 00:05:41,374
+Scikit-learn does all of this with
+GridSearchCV. The CV stands for cross
+
+80
+00:05:41,374 --> 00:05:46,534
+validation. You hand it the model and the
+grid, and it hands back the best setting.
+
+81
+00:05:47,134 --> 00:05:50,345
+For Nisha, the winner is depth four, leaf
+five, with a cross validated score of
+
+82
+00:05:50,345 --> 00:05:53,555
+ninety four percent.
+
+83
+00:05:54,154 --> 00:05:57,586
+Because it tried every setting on the
+grid, nothing on the grid beat it. But
+
+84
+00:05:57,586 --> 00:06:01,017
+nothing between the dots was ever tried.
+
+85
+00:06:01,617 --> 00:06:05,386
+Here's the full map, every depth from one
+to ten, every leaf size from one to forty.
+
+86
+00:06:05,386 --> 00:06:09,156
+Brighter means a better score.
+
+87
+00:06:09,755 --> 00:06:14,042
+Big leaves on the right: the tree is too
+simple. Leaf size one on the left: it
+
+88
+00:06:14,042 --> 00:06:18,330
+memorises. The sweet spot sits around
+five.
+
+89
+00:06:18,930 --> 00:06:22,244
+And here's a surprise. Past depth four,
+the depth barely matters. The leaf size
+
+90
+00:06:22,244 --> 00:06:25,559
+does almost all the work.
+
+91
+00:06:26,159 --> 00:06:30,590
+Think of a recipe where the oven
+temperature matters a lot, and the colour
+
+92
+00:06:30,590 --> 00:06:35,021
+of the bowl doesn't. A grid spends just as
+long testing bowls.
+
+93
+00:06:35,621 --> 00:06:39,830
+That's a problem for grids. Our grid tried
+only four leaf sizes, so most of its
+
+94
+00:06:39,830 --> 00:06:44,038
+sixteen tries were spent on the knob that
+didn't matter.
+
+95
+00:06:44,638 --> 00:06:50,244
+Now add more knobs. Five knobs with five
+values each is over three thousand
+
+96
+00:06:50,244 --> 00:06:55,849
+combinations. Times five folds. Grid
+search gets very slow, very fast.
+
+97
+00:06:56,449 --> 00:06:59,073
+Random search fixes this. Instead of a
+neat grid, pick sixteen settings at
+
+98
+00:06:59,073 --> 00:07:01,698
+random.
+
+99
+00:07:02,298 --> 00:07:07,506
+Look at the leaf sizes it tries. Sixteen
+dots, twelve different leaf sizes, against
+
+100
+00:07:07,506 --> 00:07:12,715
+the grid's four. More tries land on new
+values of the knob that matters.
+
+101
+00:07:13,315 --> 00:07:17,466
+In scikit-learn, it's RandomizedSearchCV.
+You give it ranges instead of lists, and n
+
+102
+00:07:17,466 --> 00:07:21,616
+iter, the number of settings to try.
+
+103
+00:07:22,216 --> 00:07:26,760
+For Nisha, random search with sixteen
+tries finds a setting just as good: ninety
+
+104
+00:07:26,760 --> 00:07:31,303
+four percent. Same budget, more of the map
+explored.
+
+105
+00:07:31,903 --> 00:07:36,748
+Random search can miss the very best
+point. But with the same budget, it
+
+106
+00:07:36,748 --> 00:07:41,592
+usually gets close, and it wastes far
+fewer tries on knobs that do not matter.
+
+107
+00:07:42,192 --> 00:07:45,463
+Rule of thumb: one or two knobs with few
+values, a grid is fine. More knobs than
+
+108
+00:07:45,463 --> 00:07:48,734
+that, go random.
+
+109
+00:07:52,034 --> 00:07:56,817
+But both searches have the same blind
+spot. They never learn. Trial number
+
+110
+00:07:56,817 --> 00:08:01,600
+sixteen is chosen with no idea how trials
+one to fifteen went.
+
+111
+00:08:02,200 --> 00:08:05,756
+A person wouldn't search like that. If the
+good scores all sit near leaf five, you'd
+
+112
+00:08:05,756 --> 00:08:09,311
+try more settings near leaf five.
+
+113
+00:08:09,911 --> 00:08:14,220
+That's the idea behind Bayesian
+optimisation. Keep a rough guess of where
+
+114
+00:08:14,220 --> 00:08:18,528
+the good settings are, and update it after
+every trial.
+
+115
+00:08:19,128 --> 00:08:23,621
+The tool most people use for this is a
+Python library called Optuna.
+
+116
+00:08:24,221 --> 00:08:26,674
+Here's a smart search on our map. The
+first few tries are random, to look
+
+117
+00:08:26,674 --> 00:08:29,127
+around.
+
+118
+00:08:29,727 --> 00:08:33,822
+Then it notices the good region, and
+starts spending its tries there. By trial
+
+119
+00:08:33,822 --> 00:08:37,916
+thirteen, it has found the best score on
+the whole map.
+
+120
+00:08:38,516 --> 00:08:41,838
+Notice it never needed the whole map. It
+spent most of its twenty tries in the
+
+121
+00:08:41,838 --> 00:08:45,159
+bright area, where it mattered.
+
+122
+00:08:45,759 --> 00:08:50,756
+In Optuna, you write a small function
+called the objective. It takes a trial,
+
+123
+00:08:50,756 --> 00:08:55,753
+asks it for a value of each knob, trains
+the model, and returns the score.
+
+124
+00:08:56,353 --> 00:09:00,143
+The trial asks for values with lines like
+suggest int, max depth, between one and
+
+125
+00:09:00,143 --> 00:09:03,933
+ten. That's the search space.
+
+126
+00:09:04,533 --> 00:09:08,521
+Then you create a study, tell it to
+maximise the score, and run fifty trials.
+
+127
+00:09:08,521 --> 00:09:12,508
+Optuna picks the values. You just wait.
+
+128
+00:09:13,108 --> 00:09:16,360
+Optuna has one more trick: pruning. Some
+trials are obviously bad halfway through.
+
+129
+00:09:16,360 --> 00:09:19,611
+Why finish them?
+
+130
+00:09:20,211 --> 00:09:24,654
+Say each trial trains step by step, and
+reports its score as it goes.
+
+131
+00:09:25,254 --> 00:09:28,293
+If a trial is doing worse than the middle
+of earlier trials at the same step, Optuna
+
+132
+00:09:28,293 --> 00:09:31,332
+stops it early.
+
+133
+00:09:31,932 --> 00:09:35,592
+Like a cooking show that sends a
+contestant home the moment the cake
+
+134
+00:09:35,592 --> 00:09:39,253
+catches fire. No need to wait for the
+icing.
+
+135
+00:09:39,853 --> 00:09:43,841
+Optuna also draws pictures of the search:
+how the best score improved trial by
+
+136
+00:09:43,841 --> 00:09:47,830
+trial, and which knobs mattered most. On
+Nisha's map, that chart would point
+
+137
+00:09:47,830 --> 00:09:51,818
+straight at leaf size.
+
+138
+00:09:52,418 --> 00:09:56,354
+Optuna isn't part of scikit-learn. You
+install it with pip, and it works with any
+
+139
+00:09:56,354 --> 00:10:00,291
+model, from trees to neural networks.
+
+140
+00:10:00,891 --> 00:10:05,000
+So which one should you use? Start with
+random search. Reach for Optuna when each
+
+141
+00:10:05,000 --> 00:10:09,109
+training is slow, or when you have lots of
+knobs.
+
+142
+00:10:12,409 --> 00:10:16,457
+Your turn. Open a notebook. We'll tune
+Nisha's tree two ways.
+
+143
+00:10:17,057 --> 00:10:21,918
+Load the data, and split off a test set
+right away. Then lock it in that drawer.
+
+144
+00:10:22,518 --> 00:10:25,360
+Train a default tree, and check it once,
+so we have something to beat: ninety point
+
+145
+00:10:25,360 --> 00:10:28,203
+two percent.
+
+146
+00:10:28,803 --> 00:10:33,490
+Now the grid: four depths, four leaf
+sizes, five folds. GridSearchCV finds
+
+147
+00:10:33,490 --> 00:10:38,177
+depth four, leaf five, ninety four point
+one.
+
+148
+00:10:38,777 --> 00:10:43,544
+Then random search: depth from one to ten,
+leaf from one to forty, sixteen tries. It
+
+149
+00:10:43,544 --> 00:10:48,311
+lands on depth seven, leaf five, and the
+same score.
+
+150
+00:10:48,911 --> 00:10:53,880
+Last line: open the drawer, and score the
+winner on the test set, once. Ninety two
+
+151
+00:10:53,880 --> 00:10:58,850
+point three. Up from ninety point two, and
+this time we earned it fairly.
+
+152
+00:10:59,450 --> 00:11:02,890
+Your turn: install optuna, and tune the
+same tree with fifty trials. Does it beat
+
+153
+00:11:02,890 --> 00:11:06,329
+ninety four point one?
+
+154
+00:11:09,879 --> 00:11:10,770
+Quick recap.
+
+155
+00:11:11,245 --> 00:11:15,058
+Parameters are learned from data.
+Hyperparameters are set by you, before
+
+156
+00:11:15,058 --> 00:11:18,872
+training. Tuning searches for the best
+ones.
+
+157
+00:11:19,472 --> 00:11:23,932
+Never tune on the test set. K fold cross
+validation gives each setting a fair
+
+158
+00:11:23,932 --> 00:11:28,392
+score, by giving every slice a turn as the
+test.
+
+159
+00:11:28,992 --> 00:11:34,052
+Grid search tries every combination.
+Random search covers more ground for the
+
+160
+00:11:34,052 --> 00:11:39,111
+same budget. Optuna learns where to look,
+and prunes bad trials early.
+
+161
+00:11:39,711 --> 00:11:40,728
+Here's your task.
+
+162
+00:11:41,703 --> 00:11:46,097
+Load the wine dataset, and tune k nearest
+neighbours with GridSearchCV, k from one
+
+163
+00:11:46,097 --> 00:11:50,491
+to thirty. Which k wins on the test set?
+
+164
+00:11:51,341 --> 00:11:56,862
+Next episode: two mini projects: customer
+segmentation and document clustering.
+
+165
+00:11:57,462 --> 00:11:58,301
+See you soon.
