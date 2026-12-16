@@ -1,0 +1,614 @@
+1
+00:00:00,600 --> 00:00:04,388
+Ravi launches a study notes app. On day
+one it has eleven users. Nine of them are
+
+2
+00:00:04,388 --> 00:00:08,177
+his friends, and one is his mum.
+
+3
+00:00:08,777 --> 00:00:12,997
+A year later, it has a million users. The
+app looks the same on the outside. On the
+
+4
+00:00:12,997 --> 00:00:17,216
+inside, it has been rebuilt again and
+again.
+
+5
+00:00:17,941 --> 00:00:22,709
+Today we'll watch that happen, one stage
+at a time, on one diagram that keeps
+
+6
+00:00:22,709 --> 00:00:27,477
+growing. At each stage, we ask one
+question. What breaks next?
+
+7
+00:00:29,227 --> 00:00:34,432
+Last time, in episode 19, you scaled data
+with replication and sharding, weighed SQL
+
+8
+00:00:34,432 --> 00:00:39,637
+vs NoSQL, and added Redis caching
+patterns.
+
+9
+00:00:40,237 --> 00:00:43,720
+Today, we grow an app from one server to a
+million users.
+
+10
+00:00:44,820 --> 00:00:49,102
+By the end, you'll know how to find a
+bottleneck, why stateless servers matter,
+
+11
+00:00:49,102 --> 00:00:53,384
+how the database grows, where caches go,
+why files move to object storage, and the
+
+12
+00:00:53,384 --> 00:00:57,666
+full picture at a million users.
+
+13
+00:01:01,216 --> 00:01:06,292
+First, the one rule that runs this whole
+episode. Don't fix what isn't broken.
+
+14
+00:01:06,892 --> 00:01:10,814
+A bottleneck is the slowest part of a
+system. The part everything else waits
+
+15
+00:01:10,814 --> 00:01:14,735
+for. Like a single ticket counter at a
+busy station. More trains won't help. You
+
+16
+00:01:14,735 --> 00:01:18,657
+need more counters.
+
+17
+00:01:19,383 --> 00:01:24,780
+So at each stage, measure first. Is the
+CPU full? Is the database slow? Is memory
+
+18
+00:01:24,780 --> 00:01:30,178
+running out? Is the disk full? The answer
+tells you what to build next.
+
+19
+00:01:30,903 --> 00:01:35,301
+Building for a million users on day one is
+a classic mistake. It's slow, it's
+
+20
+00:01:35,301 --> 00:01:39,699
+expensive, and you'll guess the wrong
+bottleneck anyway.
+
+21
+00:01:40,549 --> 00:01:45,219
+How do you measure? Free monitoring tools
+draw graphs of CPU, memory and response
+
+22
+00:01:45,219 --> 00:01:49,890
+times. Even simple logs of how long each
+request takes will point you to the slow
+
+23
+00:01:49,890 --> 00:01:54,560
+part. If you can't see it, you're
+guessing.
+
+24
+00:01:57,610 --> 00:02:02,494
+Stage one. Zero to about a thousand users.
+Everything on one server.
+
+25
+00:02:03,094 --> 00:02:06,664
+The Node app, the MongoDB database, and
+the uploaded files, all on one machine,
+
+26
+00:02:06,664 --> 00:02:10,234
+behind one domain name.
+
+27
+00:02:10,959 --> 00:02:15,251
+And this is perfect. It's cheap, it's
+simple, and when something breaks, there's
+
+28
+00:02:15,251 --> 00:02:19,543
+exactly one place to look. Ravi ships
+features every day.
+
+29
+00:02:20,268 --> 00:02:24,358
+Then the app gets popular in a few
+colleges. Pages slow down in the evening.
+
+30
+00:02:24,358 --> 00:02:28,448
+Ravi checks, and the database is eating
+most of the CPU and memory, and fighting
+
+31
+00:02:28,448 --> 00:02:32,538
+the app for both.
+
+32
+00:02:33,388 --> 00:02:36,507
+Bottleneck found. Two programs sharing one
+machine.
+
+33
+00:02:37,107 --> 00:02:42,142
+One thing to do even at stage one:
+backups. Copy the database somewhere else
+
+34
+00:02:42,142 --> 00:02:47,177
+every night. One server means one bad day
+can take everything. Ravi learned this the
+
+35
+00:02:47,177 --> 00:02:52,212
+hard way, when he deleted the wrong
+collection at two in the morning.
+
+36
+00:02:55,262 --> 00:02:59,665
+Stage two. Split the database onto its own
+server. Or better, a managed database,
+
+37
+00:02:59,665 --> 00:03:04,068
+where the provider handles backups and
+updates.
+
+38
+00:03:04,668 --> 00:03:07,656
+Now the app server and the database server
+each get a full machine. They talk over
+
+39
+00:03:07,656 --> 00:03:10,643
+the private network.
+
+40
+00:03:11,368 --> 00:03:14,694
+This is usually the first split everyone
+makes, and it buys a lot of room. Maybe up
+
+41
+00:03:14,694 --> 00:03:18,019
+to ten thousand users.
+
+42
+00:03:18,744 --> 00:03:24,261
+Then exam season arrives. Everyone opens
+notes at the same time, the night before
+
+43
+00:03:24,261 --> 00:03:29,778
+the exam, of course. The single app server
+hits a hundred percent CPU.
+
+44
+00:03:30,628 --> 00:03:34,750
+A small fix that often helps here is
+connection pooling. Opening a fresh
+
+45
+00:03:34,750 --> 00:03:38,872
+database connection for every request is
+slow. A pool keeps a few connections open
+
+46
+00:03:38,872 --> 00:03:42,994
+and reuses them, like keeping the kettle
+warm instead of boiling fresh water every
+
+47
+00:03:42,994 --> 00:03:47,116
+time.
+
+48
+00:03:50,166 --> 00:03:53,046
+Stage three. More app servers, with a load
+balancer in front, just like episode
+
+49
+00:03:53,046 --> 00:03:55,926
+eighteen.
+
+50
+00:03:56,526 --> 00:04:00,958
+But first, one thing must be true. The app
+servers must be stateless. Nothing
+
+51
+00:04:00,958 --> 00:04:05,390
+important can live inside one server's
+memory or disk.
+
+52
+00:04:06,115 --> 00:04:11,359
+Ravi's app keeps login sessions in memory.
+With two servers, Meera logs in on server
+
+53
+00:04:11,359 --> 00:04:16,603
+one, her next click lands on server two,
+and she's suddenly logged out.
+
+54
+00:04:17,453 --> 00:04:23,025
+So sessions move out, into Redis, or into
+a token like a JWT. Uploaded files can't
+
+55
+00:04:23,025 --> 00:04:28,597
+stay on one server's disk either. We'll
+fix that in a moment.
+
+56
+00:04:29,447 --> 00:04:33,560
+Once the servers are stateless, you can
+run two, or ten, and add more during exam
+
+57
+00:04:33,560 --> 00:04:37,673
+week. Any server can answer any request.
+
+58
+00:04:38,523 --> 00:04:43,633
+In the cloud, this can even be automatic.
+Autoscaling watches CPU, adds servers when
+
+59
+00:04:43,633 --> 00:04:48,743
+it climbs, and removes them when it drops.
+Exam week gets ten servers, and the summer
+
+60
+00:04:48,743 --> 00:04:53,853
+holidays get two. You pay for what you
+use.
+
+61
+00:04:56,903 --> 00:05:00,630
+Stage four. The app servers are fine now.
+But they all ask the same database the
+
+62
+00:05:00,630 --> 00:05:04,358
+same questions. The same top notes, the
+same course list, a thousand times a
+
+63
+00:05:04,358 --> 00:05:08,085
+minute.
+
+64
+00:05:08,685 --> 00:05:13,240
+So we add a cache. Redis, with cache
+aside, from last episode. Popular notes
+
+65
+00:05:13,240 --> 00:05:17,796
+are served from memory, and the database
+finally breathes.
+
+66
+00:05:18,522 --> 00:05:23,968
+And caching happens in more than one
+place. The browser can cache. A CDN can
+
+67
+00:05:23,968 --> 00:05:29,415
+cache. The app can cache in Redis. The
+database has its own cache inside.
+
+68
+00:05:30,140 --> 00:05:34,299
+Each layer catches requests before they
+reach the slower layer below. The best
+
+69
+00:05:34,299 --> 00:05:38,459
+request is one that never reaches your
+database.
+
+70
+00:05:39,310 --> 00:05:43,346
+Keep an eye on one number here: the hit
+rate. Out of every hundred requests, how
+
+71
+00:05:43,346 --> 00:05:47,381
+many did the cache answer? Ninety is
+great. If it's twenty, your keys or your
+
+72
+00:05:47,381 --> 00:05:51,417
+TTLs need a second look.
+
+73
+00:05:54,467 --> 00:05:59,271
+Stage five. A hundred thousand users.
+Reads are fine thanks to the cache, but
+
+74
+00:05:59,271 --> 00:06:04,075
+the database still does every write, and
+every read the cache missed.
+
+75
+00:06:04,675 --> 00:06:09,245
+So we add read replicas. Writes go to the
+primary, reads go to the replicas. And
+
+76
+00:06:09,245 --> 00:06:13,815
+now, if the primary dies, a replica takes
+over.
+
+77
+00:06:14,540 --> 00:06:18,308
+Remember the lag from last episode. After
+Meera edits her notes, we read her own
+
+78
+00:06:18,308 --> 00:06:22,077
+notes from the primary for a short while.
+
+79
+00:06:22,927 --> 00:06:27,285
+And if writes ever become too many for one
+primary, that's when sharding finally
+
+80
+00:06:27,285 --> 00:06:31,643
+comes in. For most apps, that day never
+arrives. Ravi's notes app is still fine
+
+81
+00:06:31,643 --> 00:06:36,001
+with one primary and two replicas.
+
+82
+00:06:39,051 --> 00:06:45,964
+Stage six. Files. Students upload PDFs and
+photos of their notes. Gigabytes a day.
+
+83
+00:06:46,563 --> 00:06:52,132
+Back at stage one, those were saved on the
+server's own disk. But now there are ten
+
+84
+00:06:52,132 --> 00:06:57,701
+app servers. A file uploaded to server
+three doesn't exist on server seven.
+
+85
+00:06:58,426 --> 00:07:02,893
+The fix is object storage, like Amazon S3,
+or Cloudflare R2. A separate service,
+
+86
+00:07:02,893 --> 00:07:07,361
+built only for storing files, that every
+server can reach. It's cheap, it's huge,
+
+87
+00:07:07,361 --> 00:07:11,828
+and it doesn't fill up.
+
+88
+00:07:12,553 --> 00:07:16,999
+The upload goes to object storage, and the
+database only keeps the file's address.
+
+89
+00:07:16,999 --> 00:07:21,444
+The app servers stay stateless, and the
+disks stay small.
+
+90
+00:07:22,294 --> 00:07:26,188
+A neat trick here: the browser can upload
+straight to object storage, using a short
+
+91
+00:07:26,188 --> 00:07:30,081
+lived signed link the server creates. The
+big file never even passes through your
+
+92
+00:07:30,081 --> 00:07:33,975
+app servers.
+
+93
+00:07:34,825 --> 00:07:39,256
+Object storage also lets you set lifecycle
+rules. Move notes nobody has opened in a
+
+94
+00:07:39,256 --> 00:07:43,688
+year to a cheaper, slower tier,
+automatically. Storage bills stay sensible
+
+95
+00:07:43,688 --> 00:07:48,119
+even as uploads pile up.
+
+96
+00:07:51,169 --> 00:07:56,275
+Stage seven. A million users, and many are
+far away. A student in Chennai is fine,
+
+97
+00:07:56,275 --> 00:08:01,382
+but one in Toronto waits a long time for
+every PDF.
+
+98
+00:08:01,982 --> 00:08:07,170
+So we add a CDN. A network of servers
+around the world that keep copies of your
+
+99
+00:08:07,170 --> 00:08:12,357
+static files. Images, scripts, styles, and
+those PDFs.
+
+100
+00:08:13,082 --> 00:08:18,518
+The Toronto student now gets the file from
+a server in Canada, not India. Faster for
+
+101
+00:08:18,518 --> 00:08:23,955
+them, and less work for you. We'll go
+deeper on CDNs next episode.
+
+102
+00:08:24,805 --> 00:08:29,361
+You control what the CDN keeps with cache
+headers. Files with a version in their
+
+103
+00:08:29,361 --> 00:08:33,918
+name, like app dot three dot j s, can be
+kept for a year. Pages that change every
+
+104
+00:08:33,918 --> 00:08:38,474
+minute should not be cached at all.
+
+105
+00:08:41,524 --> 00:08:43,862
+Let's step back and look at the whole
+diagram.
+
+106
+00:08:44,462 --> 00:08:48,280
+Users hit the CDN first for files. App
+requests go through the load balancer, to
+
+107
+00:08:48,280 --> 00:08:52,098
+many stateless app servers.
+
+108
+00:08:52,823 --> 00:08:56,935
+The servers check Redis first. On a miss,
+they read from replicas and write to the
+
+109
+00:08:56,935 --> 00:09:01,047
+primary. Files live in object storage.
+
+110
+00:09:01,772 --> 00:09:05,252
+Every box on this picture was added for
+one reason. Something broke, someone
+
+111
+00:09:05,252 --> 00:09:08,733
+measured, and they fixed that one thing.
+
+112
+00:09:09,583 --> 00:09:14,433
+And here's the honest part. Many very
+successful apps stop at stage three or
+
+113
+00:09:14,433 --> 00:09:19,283
+four, and stay there for years. That's not
+failure. That's good engineering.
+
+114
+00:09:20,133 --> 00:09:25,638
+Also, the order isn't fixed. If your app
+is all photos, object storage and a CDN
+
+115
+00:09:25,638 --> 00:09:31,144
+might come first. The question stays the
+same. What is slow right now?
+
+116
+00:09:31,994 --> 00:09:36,299
+One last thing nobody mentions. Every
+stage adds cost and more parts to watch.
+
+117
+00:09:36,299 --> 00:09:40,605
+Ten boxes means ten things that can break
+at three in the morning. Add each one only
+
+118
+00:09:40,605 --> 00:09:44,910
+when it pays for itself.
+
+119
+00:09:45,760 --> 00:09:50,846
+Try it yourself. Load test your own app
+with a free tool like autocannon. Watch
+
+120
+00:09:50,846 --> 00:09:55,932
+CPU and memory while it runs, then find
+the first thing that breaks.
+
+121
+00:09:59,732 --> 00:10:03,671
+One. Find the bottleneck first. Measure,
+then fix only that.
+
+122
+00:10:04,396 --> 00:10:10,155
+Two. Stateless servers scale out. Sessions
+go to Redis, files go to object storage.
+
+123
+00:10:10,880 --> 00:10:16,119
+Three. The architecture grows in stages,
+and most apps never need every stage.
+
+124
+00:10:17,469 --> 00:10:20,120
+Your task. Draw your own app's diagram
+today, and mark the part you think breaks
+
+125
+00:10:20,120 --> 00:10:22,770
+first.
+
+126
+00:10:23,370 --> 00:10:25,966
+Then load test it, and see if you guessed
+right.
+
+127
+00:10:27,566 --> 00:10:30,810
+Next episode: queues, CDNs and the edge.
+
+128
+00:10:31,410 --> 00:10:32,251
+See you soon.
