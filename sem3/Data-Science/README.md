@@ -28,7 +28,7 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 18 | Gaussian mixture models and cluster validation | 12:12 | [Watch](ep18-gaussian-mixture-models-and-cluster-validation.mp4) | [srt](subtitles/ep18-gaussian-mixture-models-and-cluster-validation.srt) |
 | 19 | PCA and SVD in practice: scree plots and reconstruction error | 12:07 | [Watch](ep19-pca-and-svd-in-practice.mp4) | [srt](subtitles/ep19-pca-and-svd-in-practice.srt) |
 | 20 | t-SNE and UMAP: drawing high-dimensional data | 12:01 | [Watch](ep20-t-sne-and-umap.mp4) | [srt](subtitles/ep20-t-sne-and-umap.srt) |
-| 21 | Anomaly detection: z-scores, IQR and Isolation Forest | ~13 min | coming soon |  |
+| 21 | Anomaly detection: z-scores, IQR and Isolation Forest | 12:06 | [Watch](ep21-anomaly-detection.mp4) | [srt](subtitles/ep21-anomaly-detection.srt) |
 | 22 | Association rules: market baskets, Apriori and FP-Growth | ~15 min | coming soon |  |
 | 23 | Hyperparameter tuning: grid search, random search and Optuna | ~14 min | coming soon |  |
 | 24 | Two mini projects: customer segmentation and document clustering | ~15 min | coming soon |  |

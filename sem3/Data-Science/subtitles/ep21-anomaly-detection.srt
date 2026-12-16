@@ -1,0 +1,775 @@
+1
+00:00:00,600 --> 00:00:05,278
+Rhea's phone buzzes at three in the
+morning. Her bank has blocked a card
+
+2
+00:00:05,278 --> 00:00:09,956
+payment of two thousand six hundred
+rupees. She's asleep. Her card is not.
+
+3
+00:00:10,556 --> 00:00:14,273
+Nobody at the bank was awake watching her
+account. A program noticed that this
+
+4
+00:00:14,273 --> 00:00:17,991
+payment didn't look like any of her
+others.
+
+5
+00:00:18,591 --> 00:00:21,609
+That program is an anomaly detector. Its
+whole job is to find the points that don't
+
+6
+00:00:21,609 --> 00:00:24,627
+belong.
+
+7
+00:00:25,227 --> 00:00:30,510
+Fraud, a broken sensor, a typo that turned
+fifty into five thousand. Every dataset
+
+8
+00:00:30,510 --> 00:00:35,794
+has a few of these, and they can wreck a
+model if nobody spots them.
+
+9
+00:00:36,394 --> 00:00:40,346
+Today, we find the data points that don't
+belong, with three tools: the z score, the
+
+10
+00:00:40,346 --> 00:00:44,298
+I Q R rule, and Isolation Forest.
+
+11
+00:00:45,798 --> 00:00:49,876
+Last time, in episode 20, you drew data
+with t-SNE and UMAP, tuned perplexity, and
+
+12
+00:00:49,876 --> 00:00:53,953
+learned what the pictures don't tell you.
+
+13
+00:00:54,553 --> 00:00:57,266
+Today, we find the data points that don't
+belong.
+
+14
+00:00:58,366 --> 00:01:02,547
+By the end, you'll know the difference
+between an anomaly and a novelty, and how
+
+15
+00:01:02,547 --> 00:01:06,728
+to flag outliers with z scores and the I Q
+R rule.
+
+16
+00:01:07,203 --> 00:01:10,177
+You'll see where those simple rules break,
+and how Isolation Forest catches the weird
+
+17
+00:01:10,177 --> 00:01:13,151
+points they miss.
+
+18
+00:01:16,701 --> 00:01:18,303
+First, what counts as weird?
+
+19
+00:01:18,778 --> 00:01:22,874
+An anomaly, or outlier, is a point that's
+very different from the rest. Far from the
+
+20
+00:01:22,874 --> 00:01:26,970
+crowd, in a way that makes you look twice.
+
+21
+00:01:27,570 --> 00:01:31,944
+Here are Rhea's last thirty card payments.
+Coffee, lunch, auto rides. Most sit
+
+22
+00:01:31,944 --> 00:01:36,319
+between about two hundred and three
+hundred rupees.
+
+23
+00:01:36,919 --> 00:01:40,554
+And then there's this one. One thousand
+nine hundred rupees. Is it fraud? Maybe.
+
+24
+00:01:40,554 --> 00:01:44,190
+Maybe it's her mum's birthday dinner.
+
+25
+00:01:44,790 --> 00:01:49,120
+That's important. An outlier is a
+question, not a verdict. The detector says
+
+26
+00:01:49,120 --> 00:01:53,449
+"look here". A human, or a rule, decides
+what it means.
+
+27
+00:01:54,049 --> 00:01:59,399
+And weird isn't always bad. Sometimes the
+outlier is the most interesting row in the
+
+28
+00:01:59,399 --> 00:02:04,748
+whole table, like the one customer who
+spends ten times more than everyone else.
+
+29
+00:02:05,348 --> 00:02:09,498
+There are two flavours of this job.
+Outlier detection: you get one messy pile
+
+30
+00:02:09,498 --> 00:02:13,648
+of data, and you hunt for the odd ones
+inside it.
+
+31
+00:02:14,248 --> 00:02:18,998
+Novelty detection: you train on data you
+know is clean, and then you check each new
+
+32
+00:02:18,998 --> 00:02:23,749
+point as it arrives. Is this new one
+unlike everything I've seen?
+
+33
+00:02:24,349 --> 00:02:27,984
+The bank does novelty detection. It
+learned Rhea's normal habits, and now it
+
+34
+00:02:27,984 --> 00:02:31,620
+judges every new payment against them.
+
+35
+00:02:32,220 --> 00:02:35,897
+Your phone does the same thing. Log in
+from a new country at four in the morning,
+
+36
+00:02:35,897 --> 00:02:39,575
+and you get a warning email a minute
+later.
+
+37
+00:02:40,175 --> 00:02:43,596
+The tools overlap a lot. Today we'll
+mostly hunt inside one pile, starting with
+
+38
+00:02:43,596 --> 00:02:47,018
+the oldest trick in the book.
+
+39
+00:02:50,318 --> 00:02:53,762
+The z score. It asks one question: how
+many standard deviations is this point
+
+40
+00:02:53,762 --> 00:02:57,206
+away from the average?
+
+41
+00:02:57,806 --> 00:03:03,146
+Take the value, subtract the mean, divide
+by the standard deviation. That's it.
+
+42
+00:03:03,746 --> 00:03:08,956
+The usual rule: a z score above three, or
+below minus three, is suspicious.
+
+43
+00:03:09,556 --> 00:03:13,860
+Why three? If the data follows a bell
+curve, only about three points in a
+
+44
+00:03:13,860 --> 00:03:18,165
+thousand land that far out. So anything
+out there is rare.
+
+45
+00:03:18,765 --> 00:03:23,010
+Notice the catch hiding in that rule: if
+the data follows a bell curve. Keep that
+
+46
+00:03:23,010 --> 00:03:27,256
+in your pocket. It comes back to bite us
+in a minute.
+
+47
+00:03:27,856 --> 00:03:32,243
+Let's try it on Rhea's payments. The mean
+is about three hundred and twelve rupees.
+
+48
+00:03:32,243 --> 00:03:36,631
+The standard deviation is two hundred and
+ninety nine.
+
+49
+00:03:37,231 --> 00:03:41,545
+The big payment gets a z score of five
+point three. Flagged. Every other payment
+
+50
+00:03:41,545 --> 00:03:45,859
+sits under half a standard deviation.
+Easy.
+
+51
+00:03:46,459 --> 00:03:49,657
+But look at those two numbers again. The
+typical payment is about two sixty. Why is
+
+52
+00:03:49,657 --> 00:03:52,855
+the mean three twelve?
+
+53
+00:03:53,455 --> 00:03:57,123
+Because the outlier pulled it up. And the
+standard deviation? Without the big
+
+54
+00:03:57,123 --> 00:04:00,791
+payment, it's forty eight. With it, two
+ninety nine. One point made the ruler six
+
+55
+00:04:00,791 --> 00:04:04,459
+times longer.
+
+56
+00:04:05,059 --> 00:04:09,670
+Here it still worked, because one outlier
+on its own sticks out a lot. Now give Rhea
+
+57
+00:04:09,670 --> 00:04:14,280
+two more big payments, eighteen fifty and
+seventeen eighty.
+
+58
+00:04:14,880 --> 00:04:19,928
+The ruler stretches again. The z scores
+drop to three point two, three point one,
+
+59
+00:04:19,928 --> 00:04:24,975
+and two point nine six. The third one
+slips under the line and hides.
+
+60
+00:04:25,575 --> 00:04:29,024
+This has a name: masking. Outliers hide
+each other, because they stretch the very
+
+61
+00:04:29,024 --> 00:04:32,474
+ruler you're measuring them with.
+
+62
+00:04:33,074 --> 00:04:37,253
+It's like measuring people with a tape
+that stretches every time a basketball
+
+63
+00:04:37,253 --> 00:04:41,432
+player walks into the room. Suddenly
+everyone looks short.
+
+64
+00:04:42,032 --> 00:04:46,477
+Second problem: skewed data. Here are a
+thousand food delivery orders. Most are
+
+65
+00:04:46,477 --> 00:04:50,923
+small, a few are huge. The tail goes one
+way.
+
+66
+00:04:51,523 --> 00:04:57,162
+The z rule flags sixteen big orders. Fair
+enough. But it can never flag a
+
+67
+00:04:57,162 --> 00:05:02,801
+suspiciously tiny order. The lowest z
+score here is minus one point three five.
+
+68
+00:05:03,401 --> 00:05:06,209
+A forty seven rupee order is the strangest
+one in the pile, and the z score shrugs at
+
+69
+00:05:06,209 --> 00:05:09,017
+it.
+
+70
+00:05:09,617 --> 00:05:14,655
+The fix for skewed data: take the log
+first. On the log scale the orders look
+
+71
+00:05:14,655 --> 00:05:19,693
+like a bell, and now the forty seven rupee
+order is the one that gets flagged.
+
+72
+00:05:22,993 --> 00:05:27,643
+Now, a rule that doesn't get pushed around
+so easily. The I Q R rule.
+
+73
+00:05:28,118 --> 00:05:32,148
+Sort the data. The first quartile, Q one,
+is the value a quarter of the way up. Q
+
+74
+00:05:32,148 --> 00:05:36,179
+three is three quarters of the way up.
+
+75
+00:05:36,779 --> 00:05:40,304
+The gap between them is the interquartile
+range, the I Q R. It's how wide the middle
+
+76
+00:05:40,304 --> 00:05:43,829
+half of your data is.
+
+77
+00:05:44,429 --> 00:05:48,234
+For Rhea, Q one is two thirty, and Q three
+is about two eighty eight. So the I Q R is
+
+78
+00:05:48,234 --> 00:05:52,039
+about fifty eight rupees.
+
+79
+00:05:52,639 --> 00:05:57,780
+Now build two fences. The low fence is Q
+one minus one and a half I Q Rs. The high
+
+80
+00:05:57,780 --> 00:06:02,921
+fence is Q three plus one and a half I Q
+Rs.
+
+81
+00:06:03,521 --> 00:06:07,552
+That puts the fences at about one hundred
+and forty three, and three hundred and
+
+82
+00:06:07,552 --> 00:06:11,582
+seventy six. Anything outside a fence is
+flagged.
+
+83
+00:06:12,182 --> 00:06:17,524
+The big payment is way past the high
+fence. Flagged. Everything else is inside.
+
+84
+00:06:18,124 --> 00:06:22,746
+Quick check with the numbers: two eighty
+eight, plus one and a half times fifty
+
+85
+00:06:22,746 --> 00:06:27,367
+eight, is about three seventy five.
+Nineteen hundred isn't even close.
+
+86
+00:06:27,967 --> 00:06:31,378
+Here's why this is tougher than the z
+score. Quartiles only care about the
+
+87
+00:06:31,378 --> 00:06:34,788
+middle of the data. Make the outlier ten
+times bigger, and the fences don't move at
+
+88
+00:06:34,788 --> 00:06:38,199
+all.
+
+89
+00:06:38,799 --> 00:06:43,448
+Statisticians call that robust. A robust
+number barely moves when a few values go
+
+90
+00:06:43,448 --> 00:06:48,096
+crazy. The median is robust. The mean is
+not.
+
+91
+00:06:48,696 --> 00:06:52,490
+This picture has a name: the box plot. The
+box runs from Q one to Q three, and the
+
+92
+00:06:52,490 --> 00:06:56,285
+line inside is the median.
+
+93
+00:06:56,885 --> 00:07:01,224
+The whiskers stretch out to the furthest
+points that are still inside the fences.
+
+94
+00:07:01,824 --> 00:07:06,636
+And anything past the whiskers gets its
+own dot. Those dots are your suspects.
+
+95
+00:07:07,236 --> 00:07:12,098
+The I Q R rule has the same weakness with
+skewed data, by the way. On the delivery
+
+96
+00:07:12,098 --> 00:07:16,961
+orders, it flags only big ones. So take
+the log there too.
+
+97
+00:07:20,261 --> 00:07:25,686
+Both rules so far look at one column at a
+time. Real fraud is sneakier than that.
+
+98
+00:07:26,161 --> 00:07:29,490
+Let's give each payment two numbers: the
+amount, and the hour of the day. Here are
+
+99
+00:07:29,490 --> 00:07:32,820
+two hundred of Rhea's normal payments,
+between eight in the morning and ten at
+
+100
+00:07:32,820 --> 00:07:36,149
+night.
+
+101
+00:07:36,749 --> 00:07:41,320
+Now three odd ones. Two thousand six
+hundred at half past two in the morning.
+
+102
+00:07:41,795 --> 00:07:44,806
+One thousand nine hundred at three in the
+afternoon. And three hundred rupees at
+
+103
+00:07:44,806 --> 00:07:47,817
+three in the morning.
+
+104
+00:07:48,417 --> 00:07:52,281
+Look at that last one. Three hundred
+rupees is a completely normal amount. Its
+
+105
+00:07:52,281 --> 00:07:56,145
+z score for amount is almost zero.
+
+106
+00:07:56,745 --> 00:08:01,276
+And three a m? Its z score for hour is
+minus two point eight. Not past three
+
+107
+00:08:01,276 --> 00:08:05,807
+either. Each column, on its own, says
+"nothing to see here".
+
+108
+00:08:06,407 --> 00:08:10,044
+It's only weird as a combination. A normal
+amount at a time Rhea is always asleep.
+
+109
+00:08:10,044 --> 00:08:13,682
+Like a polite burglar.
+
+110
+00:08:14,282 --> 00:08:19,384
+Isolation Forest catches this with a
+lovely idea. Don't describe what normal
+
+111
+00:08:19,384 --> 00:08:24,486
+looks like. Just ask: how easy is this
+point to cut off from the rest?
+
+112
+00:08:25,086 --> 00:08:29,038
+Here's how. Pick a column at random. Pick
+a cut point at random, somewhere between
+
+113
+00:08:29,038 --> 00:08:32,990
+the smallest and largest value. Slice.
+
+114
+00:08:33,590 --> 00:08:37,120
+Keep only the side your point landed on,
+and slice again. Count how many cuts it
+
+115
+00:08:37,120 --> 00:08:40,650
+takes until your point is alone.
+
+116
+00:08:41,250 --> 00:08:45,528
+It's a bit like the game twenty questions.
+A really strange animal gets guessed in
+
+117
+00:08:45,528 --> 00:08:49,807
+two questions. A plain brown dog takes
+forever.
+
+118
+00:08:50,407 --> 00:08:54,738
+A point in the middle of the crowd is hard
+to isolate. Every cut leaves lots of
+
+119
+00:08:54,738 --> 00:08:59,070
+neighbours with it. On average, it takes
+thirteen cuts.
+
+120
+00:08:59,670 --> 00:09:02,984
+The two thousand six hundred payment?
+About two cuts. One slice across the
+
+121
+00:09:02,984 --> 00:09:06,299
+amount, and it's on its own.
+
+122
+00:09:06,899 --> 00:09:11,763
+The polite burglar, three hundred at three
+a m, takes about five. Far fewer than
+
+123
+00:09:11,763 --> 00:09:16,627
+thirteen. The forest notices, even though
+no single column did.
+
+124
+00:09:17,227 --> 00:09:21,018
+Random cuts are noisy, so the forest does
+this with a hundred random trees and
+
+125
+00:09:21,018 --> 00:09:24,809
+averages the number of cuts. Few cuts
+means a low score, and a low score means
+
+126
+00:09:24,809 --> 00:09:28,600
+weird.
+
+127
+00:09:29,200 --> 00:09:33,258
+Notice what the forest never did. It never
+measured a distance, and it never assumed
+
+128
+00:09:33,258 --> 00:09:37,315
+a bell curve. It just cut, and counted.
+
+129
+00:09:37,915 --> 00:09:41,770
+You still have to say how many points to
+flag. That's the contamination setting:
+
+130
+00:09:41,770 --> 00:09:45,626
+the share of the data you expect to be
+weird.
+
+131
+00:09:46,226 --> 00:09:48,760
+Set it to one and a half percent, and it
+flags four payments. Our three planted
+
+132
+00:09:48,760 --> 00:09:51,294
+ones.
+
+133
+00:09:51,769 --> 00:09:54,891
+Plus one honest payment of one hundred and
+one rupees at three p m, right at the edge
+
+134
+00:09:54,891 --> 00:09:58,013
+of the crowd.
+
+135
+00:09:58,613 --> 00:10:02,124
+That's normal. Every detector flags a few
+honest points. Which is exactly why a
+
+136
+00:10:02,124 --> 00:10:05,634
+human still checks the list.
+
+137
+00:10:06,234 --> 00:10:09,934
+What happens next is up to you. Drop the
+row, fix it, or send it to a person, like
+
+138
+00:10:09,934 --> 00:10:13,634
+Rhea's bank did at three in the morning.
+
+139
+00:10:16,934 --> 00:10:22,060
+Your turn. Open a notebook. We'll rebuild
+Rhea's payments and run all three tools.
+
+140
+00:10:22,660 --> 00:10:25,562
+First, thirty payments: twenty nine normal
+ones around two sixty, plus our nineteen
+
+141
+00:10:25,562 --> 00:10:28,465
+hundred.
+
+142
+00:10:29,065 --> 00:10:32,766
+The z score is one line: subtract the
+mean, divide by the standard deviation.
+
+143
+00:10:32,766 --> 00:10:36,468
+Keep the ones beyond three.
+
+144
+00:10:37,068 --> 00:10:42,535
+Then the I Q R fences. Both rules print
+the same answer here: nineteen hundred.
+
+145
+00:10:43,135 --> 00:10:47,120
+Now two hundred payments with an amount
+and an hour, plus the three odd ones. Fit
+
+146
+00:10:47,120 --> 00:10:51,106
+an Isolation Forest, and print what it
+flags.
+
+147
+00:10:51,706 --> 00:10:55,485
+Four rows: our three suspects, and the one
+honest edge case.
+
+148
+00:10:56,085 --> 00:11:00,291
+One more trick: call decision function on
+the forest, and you get a score for every
+
+149
+00:11:00,291 --> 00:11:04,497
+row. Sort by it, and check the weirdest
+ones first.
+
+150
+00:11:05,097 --> 00:11:08,681
+Your turn: change contamination to one
+percent, then to five percent, and watch
+
+151
+00:11:08,681 --> 00:11:12,266
+how the list grows and shrinks.
+
+152
+00:11:15,816 --> 00:11:16,707
+Quick recap.
+
+153
+00:11:17,182 --> 00:11:21,708
+The z score counts standard deviations
+from the mean. Above three is suspicious,
+
+154
+00:11:21,708 --> 00:11:26,233
+but big outliers stretch the ruler and can
+hide each other.
+
+155
+00:11:26,833 --> 00:11:31,688
+The I Q R rule builds fences at one and a
+half I Q Rs past the quartiles. It barely
+
+156
+00:11:31,688 --> 00:11:36,542
+moves when outliers grow, and the box plot
+draws it.
+
+157
+00:11:37,142 --> 00:11:41,051
+Isolation Forest counts random cuts.
+Points that are easy to cut off are weird,
+
+158
+00:11:41,051 --> 00:11:44,960
+even when each column looks normal.
+
+159
+00:11:45,560 --> 00:11:46,578
+Here's your task.
+
+160
+00:11:47,553 --> 00:11:52,303
+Make a thousand skewed values with numpy's
+lognormal. Flag them with the z rule, then
+
+161
+00:11:52,303 --> 00:11:57,053
+take the log and flag again. How do the
+two lists differ?
+
+162
+00:11:57,903 --> 00:12:01,928
+Next episode: association rules: what gets
+bought together.
+
+163
+00:12:02,528 --> 00:12:03,366
+See you soon.
