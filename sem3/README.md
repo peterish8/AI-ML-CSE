@@ -16,7 +16,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 15 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 16 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 19 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
@@ -46,7 +46,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 12 | Boosting: AdaBoost and gradient boosting | 12:20 | [Watch](Data-Science/ep12-boosting.mp4) | [srt](Data-Science/subtitles/ep12-boosting.srt) |
 | 13 | XGBoost and LightGBM: boosting for real-world data | 12:41 | [Watch](Data-Science/ep13-xgboost-and-lightgbm.mp4) | [srt](Data-Science/subtitles/ep13-xgboost-and-lightgbm.srt) |
 | 14 | Voting, stacking and blending: combining different models | 12:07 | [Watch](Data-Science/ep14-voting-stacking-and-blending.mp4) | [srt](Data-Science/subtitles/ep14-voting-stacking-and-blending.srt) |
-| 15 | Unsupervised learning and the curse of dimensionality | ~12 min | coming soon |  |
+| 15 | Unsupervised learning and the curse of dimensionality | 12:24 | [Watch](Data-Science/ep15-unsupervised-learning.mp4) | [srt](Data-Science/subtitles/ep15-unsupervised-learning.srt) |
 | 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | 12:22 | [Watch](Data-Science/ep16-k-means.mp4) | [srt](Data-Science/subtitles/ep16-k-means.srt) |
 | 17 | Hierarchical clustering and DBSCAN | ~14 min | coming soon |  |
 | 18 | Gaussian mixture models and cluster validation | ~13 min | coming soon |  |

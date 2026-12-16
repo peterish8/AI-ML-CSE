@@ -1,0 +1,805 @@
+1
+00:00:00,600 --> 00:00:04,848
+Open a music app, and it'll offer you
+playlists by mood. Chill. Focus. Rainy
+
+2
+00:00:04,848 --> 00:00:09,095
+Sunday. Gym, but you're lying to yourself.
+
+3
+00:00:09,570 --> 00:00:12,858
+There are tens of millions of songs.
+Nobody sat down and labelled every single
+
+4
+00:00:12,858 --> 00:00:16,145
+one as rainy Sunday.
+
+5
+00:00:16,745 --> 00:00:21,752
+Imagine that job. Song four million and
+twelve: is this sad, or just slow?
+
+6
+00:00:22,352 --> 00:00:26,656
+Instead, a program can look at numbers
+about each song, like tempo, loudness and
+
+7
+00:00:26,656 --> 00:00:30,961
+energy, and notice which songs sit close
+together.
+
+8
+00:00:31,561 --> 00:00:35,212
+If two songs have the same tempo and the
+same energy, they probably feel alike.
+
+9
+00:00:35,212 --> 00:00:38,862
+Close in numbers, close in mood.
+
+10
+00:00:39,462 --> 00:00:44,750
+No answers given. It finds the groups by
+itself. That's unsupervised learning.
+
+11
+00:00:45,350 --> 00:00:48,152
+Like sorting a pile of laundry when nobody
+told you the categories. You'd still work
+
+12
+00:00:48,152 --> 00:00:50,955
+out socks.
+
+13
+00:00:51,555 --> 00:00:55,972
+But there's a catch. Give it too many
+columns, and "close together" stops
+
+14
+00:00:55,972 --> 00:01:00,388
+meaning anything. Every song looks equally
+far from every other song.
+
+15
+00:01:00,988 --> 00:01:04,104
+That's the curse of dimensionality. And
+yes, that's the real name. Data scientists
+
+16
+00:01:04,104 --> 00:01:07,219
+are dramatic.
+
+17
+00:01:08,719 --> 00:01:13,237
+Last time, in episode 14, you combined
+models with hard and soft voting, and
+
+18
+00:01:13,237 --> 00:01:17,755
+stacked them with out-of-fold predictions
+and blending.
+
+19
+00:01:18,355 --> 00:01:23,081
+Today, we learn from data with no labels,
+and see why too many columns hurt.
+
+20
+00:01:24,181 --> 00:01:27,981
+By the end, you'll know what unsupervised
+learning is, how it differs from
+
+21
+00:01:27,981 --> 00:01:31,781
+everything we've done so far, and where
+it's used.
+
+22
+00:01:32,256 --> 00:01:36,050
+Then you'll see why lots of columns make
+data lonely, why distances stop working,
+
+23
+00:01:36,050 --> 00:01:39,845
+and the three things you can do about it.
+
+24
+00:01:43,395 --> 00:01:46,411
+Every model so far in this series had an
+answer key.
+
+25
+00:01:46,886 --> 00:01:51,032
+House prices, with the real price. Emails,
+each marked spam or not spam. We call that
+
+26
+00:01:51,032 --> 00:01:55,179
+supervised learning. The answers supervise
+the model, like a teacher with a marking
+
+27
+00:01:55,179 --> 00:01:59,325
+scheme.
+
+28
+00:01:59,925 --> 00:02:02,964
+So far, we always knew what we were
+predicting. A price. Spam or not. Pass or
+
+29
+00:02:02,964 --> 00:02:06,003
+fail.
+
+30
+00:02:06,603 --> 00:02:09,542
+Unsupervised learning is what you do when
+there's no answer key. You have the data,
+
+31
+00:02:09,542 --> 00:02:12,482
+and that's it.
+
+32
+00:02:13,082 --> 00:02:18,106
+Here are two hundred customers, plotted by
+how often they shop, and how much they
+
+33
+00:02:18,106 --> 00:02:23,129
+spend. In supervised learning, each dot
+would come with a colour, its label.
+
+34
+00:02:23,729 --> 00:02:27,293
+In unsupervised learning, every dot is
+grey. Nobody tells you what the groups
+
+35
+00:02:27,293 --> 00:02:30,856
+are, or even if there are any.
+
+36
+00:02:31,456 --> 00:02:35,308
+But look. Your eyes already see three
+clumps. Unsupervised learning is teaching
+
+37
+00:02:35,308 --> 00:02:39,161
+a computer to do what your eyes just did.
+
+38
+00:02:39,761 --> 00:02:43,642
+Maybe one clump is people who shop often
+but spend little. Another is rare big
+
+39
+00:02:43,642 --> 00:02:47,523
+spenders. You'd only find out by looking.
+
+40
+00:02:48,123 --> 00:02:51,196
+Your eyes are very good at this in two
+dimensions. Remember that sentence. It'll
+
+41
+00:02:51,196 --> 00:02:54,270
+come back to bite us.
+
+42
+00:02:54,870 --> 00:02:58,481
+Side by side. Supervised: you have inputs
+and answers, and the goal is to predict
+
+43
+00:02:58,481 --> 00:03:02,093
+the answer for new rows.
+
+44
+00:03:02,693 --> 00:03:07,104
+Unsupervised: you only have inputs, and
+the goal is to find structure. Groups,
+
+45
+00:03:07,104 --> 00:03:11,516
+oddballs, or a simpler way to describe the
+data.
+
+46
+00:03:12,116 --> 00:03:16,836
+Grading is different too. Supervised
+models get a score, like accuracy. With no
+
+47
+00:03:16,836 --> 00:03:21,555
+answer key, there's no single right answer
+to check against.
+
+48
+00:03:22,155 --> 00:03:24,999
+It's like marking an essay instead of a
+maths test. You need judgment, not just a
+
+49
+00:03:24,999 --> 00:03:27,843
+marking scheme.
+
+50
+00:03:31,143 --> 00:03:33,533
+So where is it used? Four big jobs.
+
+51
+00:03:34,008 --> 00:03:37,964
+One. Customer groups. A shop splits its
+customers into, say, bargain hunters,
+
+52
+00:03:37,964 --> 00:03:41,920
+loyal regulars, and people who only show
+up during sales. Then it treats each group
+
+53
+00:03:41,920 --> 00:03:45,876
+differently.
+
+54
+00:03:46,476 --> 00:03:50,396
+Nobody told the shop those groups exist.
+The data showed them.
+
+55
+00:03:50,996 --> 00:03:54,875
+Two. Topic discovery. Feed in thousands of
+news articles, and it finds that some are
+
+56
+00:03:54,875 --> 00:03:58,755
+about cricket, some about elections, and
+some about phones, without anyone tagging
+
+57
+00:03:58,755 --> 00:04:02,634
+them.
+
+58
+00:04:03,234 --> 00:04:06,854
+It won't name them cricket and elections,
+by the way. It just says group one, group
+
+59
+00:04:06,854 --> 00:04:10,475
+two. Naming them is your job.
+
+60
+00:04:11,075 --> 00:04:15,014
+Three. Fraud and odd behaviour. If almost
+every card payment looks like the others,
+
+61
+00:04:15,014 --> 00:04:18,952
+the one that doesn't is worth a second
+look.
+
+62
+00:04:19,552 --> 00:04:22,588
+A card that buys a coffee in Pune, and a
+television in Paris, eleven minutes later.
+
+63
+00:04:22,588 --> 00:04:25,624
+Hmm.
+
+64
+00:04:26,224 --> 00:04:29,496
+Four. Recommendations. People who listen
+to what you listen to sit near you. What
+
+65
+00:04:29,496 --> 00:04:32,769
+they love, you might too.
+
+66
+00:04:33,369 --> 00:04:36,908
+Unsupervised learning is often the first
+step, not the last. Find the groups, then
+
+67
+00:04:36,908 --> 00:04:40,448
+decide what to do with them.
+
+68
+00:04:41,048 --> 00:04:46,496
+All four rely on one idea: some points are
+close to each other, and some are far.
+
+69
+00:04:46,496 --> 00:04:51,943
+Distance. The same distance we measured
+with K N N in episode seven.
+
+70
+00:04:52,543 --> 00:04:56,682
+Close means similar. Far means different.
+Everything rests on that.
+
+71
+00:04:57,282 --> 00:04:59,460
+And that's exactly where the trouble
+starts.
+
+72
+00:05:02,760 --> 00:05:05,262
+Let's see what happens to distance when
+you add columns. Each column is a
+
+73
+00:05:05,262 --> 00:05:07,764
+dimension.
+
+74
+00:05:08,239 --> 00:05:13,828
+Our customer plot had two columns, so two
+dimensions. A real customer table can have
+
+75
+00:05:13,828 --> 00:05:19,418
+fifty. A text dataset, with one column per
+word, can have fifty thousand.
+
+76
+00:05:20,018 --> 00:05:24,922
+Start with one dimension. A line, cut into
+ten equal pieces. Drop ten points on it.
+
+77
+00:05:24,922 --> 00:05:29,826
+On average, one point per piece. The line
+feels full.
+
+78
+00:05:30,426 --> 00:05:35,554
+Now two dimensions. Same ten pieces along
+each side makes a grid of one hundred
+
+79
+00:05:35,554 --> 00:05:40,682
+cells. Same ten points. At least ninety
+percent of the cells are empty.
+
+80
+00:05:41,282 --> 00:05:45,022
+Three dimensions. Ten by ten by ten. A
+thousand cells. Ten points. At least
+
+81
+00:05:45,022 --> 00:05:48,761
+ninety nine percent empty.
+
+82
+00:05:49,361 --> 00:05:53,900
+The data didn't shrink. The space just
+grew, a lot faster than the data.
+
+83
+00:05:54,500 --> 00:05:59,191
+Every new column multiplies the space by
+ten. With ten columns, that's ten billion
+
+84
+00:05:59,191 --> 00:06:03,882
+cells. You'd need a dataset bigger than
+the planet to fill it.
+
+85
+00:06:04,482 --> 00:06:07,358
+Here's another way to see it. Suppose you
+want a neighbourhood that holds just ten
+
+86
+00:06:07,358 --> 00:06:10,233
+percent of your data.
+
+87
+00:06:10,833 --> 00:06:14,666
+In one dimension, that's a slice one tenth
+of the line. Easy.
+
+88
+00:06:15,266 --> 00:06:18,315
+In two dimensions, the box has to cover
+about a third of each side. In three,
+
+89
+00:06:18,315 --> 00:06:21,364
+almost half.
+
+90
+00:06:21,964 --> 00:06:25,536
+Wait, a third of each side, to hold a
+tenth of the data? Yes. Because a third
+
+91
+00:06:25,536 --> 00:06:29,107
+times a third is about a tenth.
+
+92
+00:06:29,707 --> 00:06:33,863
+In ten dimensions, the box covers about
+eighty percent of every feature's range.
+
+93
+00:06:33,863 --> 00:06:38,019
+In a hundred dimensions, ninety eight
+percent.
+
+94
+00:06:38,618 --> 00:06:42,271
+The rule, if you like formulas: the side
+of the box is point one, to the power one
+
+95
+00:06:42,271 --> 00:06:45,924
+over the number of dimensions.
+
+96
+00:06:46,524 --> 00:06:50,773
+So your "neighbourhood" stretches across
+nearly the whole range of every column.
+
+97
+00:06:50,773 --> 00:06:55,021
+Nothing is local any more. Your neighbours
+are strangers.
+
+98
+00:06:55,621 --> 00:06:59,472
+It's like calling someone your neighbour
+because they live in the same country.
+
+99
+00:07:02,772 --> 00:07:06,543
+This leads to the strangest part. Distance
+concentration.
+
+100
+00:07:07,018 --> 00:07:10,970
+Take a thousand random points. Pick one,
+and measure its distance to all the
+
+101
+00:07:10,970 --> 00:07:14,921
+others. Then compare the nearest to the
+farthest.
+
+102
+00:07:15,521 --> 00:07:20,411
+Every column is a random number between
+zero and one, so no column is special.
+
+103
+00:07:21,011 --> 00:07:25,428
+In two dimensions, the farthest point is
+about a hundred and sixty five times
+
+104
+00:07:25,428 --> 00:07:29,846
+farther than the nearest. Near and far
+mean very different things.
+
+105
+00:07:30,446 --> 00:07:35,591
+In ten dimensions, it's three and a half
+times. In a hundred, one point four three.
+
+106
+00:07:36,191 --> 00:07:40,977
+In a thousand dimensions, the farthest
+point is only eleven percent farther than
+
+107
+00:07:40,977 --> 00:07:45,763
+the nearest. Every point is about the same
+distance from every other point.
+
+108
+00:07:46,363 --> 00:07:48,860
+Near and far now mean almost the same
+thing. Which means they barely mean
+
+109
+00:07:48,860 --> 00:07:51,358
+anything.
+
+110
+00:07:51,958 --> 00:07:56,325
+Think about what that does to K N N. It
+asks: who are my nearest neighbours? If
+
+111
+00:07:56,325 --> 00:08:00,692
+everyone is equally far, the answer is
+close to random.
+
+112
+00:08:01,292 --> 00:08:04,525
+It's like asking "who's closest to me?" in
+a room where everyone is standing in a
+
+113
+00:08:04,525 --> 00:08:07,759
+perfect circle around you.
+
+114
+00:08:08,359 --> 00:08:11,592
+Let's test it. A simple dataset with two
+useful columns. K N N gets ninety four
+
+115
+00:08:11,592 --> 00:08:14,825
+percent.
+
+116
+00:08:15,425 --> 00:08:19,651
+Now add columns of pure random noise. Ten
+junk columns: eighty eight point eight. A
+
+117
+00:08:19,651 --> 00:08:23,877
+hundred: sixty eight point four.
+
+118
+00:08:24,477 --> 00:08:28,977
+A thousand junk columns: forty nine point
+six percent. That's a coin flip. The two
+
+119
+00:08:28,977 --> 00:08:33,478
+good columns are still there. They're just
+drowned out.
+
+120
+00:08:34,078 --> 00:08:37,795
+Each junk column adds a little random
+distance between every pair of points. Add
+
+121
+00:08:37,795 --> 00:08:41,512
+enough, and the noise is the distance.
+
+122
+00:08:42,112 --> 00:08:46,131
+So the extra columns didn't just fail to
+help. They actively hurt.
+
+123
+00:08:49,431 --> 00:08:51,435
+So what do you do? Three things.
+
+124
+00:08:51,910 --> 00:08:56,772
+One. Use fewer features. Drop the columns
+that don't help. Take our thousand junk
+
+125
+00:08:56,772 --> 00:09:01,634
+columns away, and K N N is back to ninety
+four percent.
+
+126
+00:09:02,234 --> 00:09:07,622
+In real data, junk isn't labelled "junk",
+sadly. But columns like row I Ds, or a
+
+127
+00:09:07,622 --> 00:09:13,009
+dozen copies of the same measurement, are
+good places to start.
+
+128
+00:09:13,609 --> 00:09:19,064
+Two. Squeeze many columns into a few new
+ones that keep most of the information.
+
+129
+00:09:19,064 --> 00:09:24,518
+The best known way is called P C A. It
+gets its own episode, number nineteen.
+
+130
+00:09:25,118 --> 00:09:28,777
+A thousand columns often have only a
+handful of real directions in them. P C A
+
+131
+00:09:28,777 --> 00:09:32,436
+finds those directions.
+
+132
+00:09:33,036 --> 00:09:36,138
+Three. Use the right distance, and scale
+your features.
+
+133
+00:09:36,738 --> 00:09:41,108
+For text, where every word is a column,
+cosine similarity often works better than
+
+134
+00:09:41,108 --> 00:09:45,477
+straight line distance, as we saw in
+episode seven.
+
+135
+00:09:46,077 --> 00:09:49,130
+Cosine only cares about direction, which
+words show up together, not how long the
+
+136
+00:09:49,130 --> 00:09:52,183
+document is.
+
+137
+00:09:52,783 --> 00:09:56,845
+And always scale. If one column is salary
+in rupees, and another is age in years,
+
+138
+00:09:56,845 --> 00:10:00,907
+the salary column swamps everything.
+
+139
+00:10:01,507 --> 00:10:05,891
+A difference of ten years in age is a big
+deal. A difference of ten rupees in salary
+
+140
+00:10:05,891 --> 00:10:10,275
+isn't. Without scaling, the distance can't
+tell.
+
+141
+00:10:10,875 --> 00:10:13,956
+The lesson: more columns is not
+automatically more information. Past a
+
+142
+00:10:13,956 --> 00:10:17,036
+point, it's more noise.
+
+143
+00:10:17,636 --> 00:10:20,955
+So next time someone says, let's just add
+every column we have, you'll know why
+
+144
+00:10:20,955 --> 00:10:24,274
+someone else in the room winces.
+
+145
+00:10:26,174 --> 00:10:28,070
+Let's see the curse with our own eyes.
+
+146
+00:10:28,545 --> 00:10:33,266
+First loop: for two, ten, a hundred and a
+thousand dimensions, make a thousand
+
+147
+00:10:33,266 --> 00:10:37,986
+random points, and measure the distance
+from the first point to the rest.
+
+148
+00:10:38,586 --> 00:10:40,877
+Print the farthest divided by the nearest.
+
+149
+00:10:41,477 --> 00:10:45,956
+You'll see about a hundred and sixty five,
+then three point four eight, then one
+
+150
+00:10:45,956 --> 00:10:50,434
+point four three, then one point one one.
+The gap collapses.
+
+151
+00:10:51,034 --> 00:10:55,266
+Second loop: make a dataset with two
+useful columns, then glue on ten, a
+
+152
+00:10:55,266 --> 00:10:59,498
+hundred, and a thousand columns of random
+noise.
+
+153
+00:11:00,098 --> 00:11:03,127
+Train K N N each time, and print the test
+score.
+
+154
+00:11:03,727 --> 00:11:08,211
+Point nine four, point eight eight eight,
+point six eight four, and point four nine
+
+155
+00:11:08,211 --> 00:11:12,695
+six. From great to coin flip, just by
+adding columns.
+
+156
+00:11:13,295 --> 00:11:17,982
+The model, the useful data and the split
+never changed. Only the junk did.
+
+157
+00:11:18,582 --> 00:11:23,033
+Your turn. Add a standard scaler before K
+N N, and see if it saves the day. Spoiler:
+
+158
+00:11:23,033 --> 00:11:27,484
+it doesn't. Scaling can't fix junk.
+
+159
+00:11:31,034 --> 00:11:31,924
+Quick recap.
+
+160
+00:11:32,399 --> 00:11:36,175
+One. Unsupervised learning finds structure
+in data with no labels: groups, oddballs,
+
+161
+00:11:36,175 --> 00:11:39,951
+or a simpler description.
+
+162
+00:11:40,426 --> 00:11:44,097
+Two. Every extra dimension multiplies the
+space, so data gets sparse fast, and
+
+163
+00:11:44,097 --> 00:11:47,767
+neighbourhoods stop being local.
+
+164
+00:11:48,242 --> 00:11:52,182
+Three. In high dimensions, distances
+concentrate. Fix it with fewer features, P
+
+165
+00:11:52,182 --> 00:11:56,122
+C A, the right metric, and scaling.
+
+166
+00:11:57,472 --> 00:12:01,494
+Your task. In the K N N loop, keep the
+thousand junk columns, but only feed K N N
+
+167
+00:12:01,494 --> 00:12:05,516
+the first two columns.
+
+168
+00:12:05,991 --> 00:12:09,786
+Check that the score jumps back to point
+nine four. Then try the first ten columns,
+
+169
+00:12:09,786 --> 00:12:13,582
+and see how much a little junk costs.
+
+170
+00:12:14,932 --> 00:12:19,625
+Next episode: K-Means clustering, and how
+to pick the number of clusters.
+
+171
+00:12:20,225 --> 00:12:21,064
+See you soon.
