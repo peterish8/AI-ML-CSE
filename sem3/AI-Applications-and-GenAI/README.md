@@ -8,15 +8,15 @@ First the big picture and the tools. Then how LLMs work inside and how to call t
 
 | # | Episode | Length | Video | Subtitles |
 |---|---|---|---|---|
-| 1 | AI from zero: rules, machine learning, deep learning and GenAI | ~13 min | coming soon |  |
-| 2 | The AI toolbox: chat assistants, code assistants, media and productivity tools | ~13 min | coming soon |  |
-| 3 | How LLMs work: tokens, next-word prediction, temperature and limits | ~15 min | coming soon |  |
-| 4 | Calling LLMs from code: the OpenAI and Anthropic APIs | ~15 min | coming soon |  |
+| 1 | AI from zero: rules, machine learning, deep learning and GenAI | 8:10 | [Watch](ep01-ai-from-zero.mp4) | [srt](subtitles/ep01-ai-from-zero.srt) |
+| 2 | The AI toolbox: chat assistants, code assistants, media and productivity tools | 8:01 | [Watch](ep02-the-ai-toolbox.mp4) | [srt](subtitles/ep02-the-ai-toolbox.srt) |
+| 3 | How LLMs work: tokens, next-word prediction, temperature and limits | 8:16 | [Watch](ep03-how-llms-work.mp4) | [srt](subtitles/ep03-how-llms-work.srt) |
+| 4 | Calling LLMs from code: the OpenAI and Anthropic APIs | 9:16 | [Watch](ep04-calling-llms-from-code.mp4) | [srt](subtitles/ep04-calling-llms-from-code.srt) |
 | 5 | Embeddings: turning words and sentences into numbers | ~12 min | coming soon |  |
 | 6 | Prompt engineering basics: few-shot, chain of thought, personas and JSON | ~15 min | coming soon |  |
 | 7 | Advanced prompting: ReAct, prompt chains and how prompts fail | ~14 min | coming soon |  |
 | 8 | RAG from zero: chunk, embed, store, retrieve, with LangChain and ChromaDB | ~15 min | coming soon |  |
-| 9 | AI workflows: LangChain chains and no-code automation with n8n, Zapier and Make | ~14 min | coming soon |  |
+| 9 | AI workflows: LangChain chains and no-code automation with n8n, Zapier and Make | 5:49 | [Watch](ep09-ai-workflows.mp4) | [srt](subtitles/ep09-ai-workflows.srt) |
 | 10 | Building AI apps: Streamlit, a chatbot with memory and an end-to-end prototype | ~15 min | coming soon |  |
 | 11 | Multi-agent systems: harnesses, autonomy and design patterns | ~14 min | coming soon |  |
 | 12 | Voice agents: speech-to-text, text-to-speech and realtime APIs | ~13 min | coming soon |  |

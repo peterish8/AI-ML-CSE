@@ -1,0 +1,381 @@
+1
+00:00:00,600 --> 00:00:03,384
+Every morning, read the new emails,
+summarise them, and post the summary to
+
+2
+00:00:03,384 --> 00:00:06,168
+your team chat.
+
+3
+00:00:06,768 --> 00:00:10,179
+You could do that by hand for twenty
+minutes a day. Or build it once, in an
+
+4
+00:00:10,179 --> 00:00:13,590
+afternoon, and never think about it again.
+
+5
+00:00:14,190 --> 00:00:17,462
+Today we build that kind of thing twice.
+Once in code, with LangChain. And once
+
+6
+00:00:17,462 --> 00:00:20,733
+with no code at all.
+
+7
+00:00:22,233 --> 00:00:27,027
+Last time, in episode 8, you built a RAG
+pipeline that chunks, embeds, stores and
+
+8
+00:00:27,027 --> 00:00:31,821
+retrieves your documents with LangChain
+and ChromaDB.
+
+9
+00:00:32,421 --> 00:00:36,598
+Today, we connect AI steps into workflows
+that run by themselves.
+
+10
+00:00:37,698 --> 00:00:42,670
+By the end, you'll build a LangChain chain
+from a template, a model, and a parser.
+
+11
+00:00:43,145 --> 00:00:46,045
+And you'll know how triggers, AI steps and
+actions fit together in n8n, Zapier and
+
+12
+00:00:46,045 --> 00:00:48,945
+Make.
+
+13
+00:00:52,495 --> 00:00:55,256
+Remember prompt chains from episode seven?
+LangChain gives you neat building blocks
+
+14
+00:00:55,256 --> 00:00:58,016
+for them.
+
+15
+00:00:58,616 --> 00:01:02,732
+Block one, a prompt template. It's a
+prompt with blanks in curly braces.
+
+16
+00:01:02,732 --> 00:01:06,848
+Summarise this email, then email, in
+braces.
+
+17
+00:01:07,448 --> 00:01:11,987
+You fill the blanks when the code runs, so
+one template works for every email.
+
+18
+00:01:12,587 --> 00:01:16,333
+Block two, the model. Claude, GPT, or a
+free local one. The filled prompt goes in,
+
+19
+00:01:16,333 --> 00:01:20,079
+a message comes out.
+
+20
+00:01:20,679 --> 00:01:25,490
+Block three, an output parser. It turns
+that message into something your code can
+
+21
+00:01:25,490 --> 00:01:30,302
+use. The simplest one gives you plain
+text. Others give you JSON.
+
+22
+00:01:30,902 --> 00:01:34,526
+And here's the neat part. You join the
+blocks with a pipe symbol. Prompt, pipe,
+
+23
+00:01:34,526 --> 00:01:38,150
+model, pipe, parser. That's a chain.
+
+24
+00:01:38,750 --> 00:01:43,281
+Call invoke with your email, and the data
+flows left to right through all three.
+
+25
+00:01:43,881 --> 00:01:47,744
+Want a second step, like rating how urgent
+it is? Pipe the summary into another
+
+26
+00:01:47,744 --> 00:01:51,606
+chain. Same idea, more boxes.
+
+27
+00:01:54,906 --> 00:01:57,469
+Now, the same idea without writing code.
+
+28
+00:01:57,944 --> 00:02:01,874
+Tools like n8n, Zapier and Make give you a
+canvas. You drag in boxes called nodes,
+
+29
+00:02:01,874 --> 00:02:05,803
+and connect them with lines.
+
+30
+00:02:06,403 --> 00:02:09,659
+Each one plugs into hundreds or thousands
+of apps. Gmail, Sheets, Slack, Notion, and
+
+31
+00:02:09,659 --> 00:02:12,915
+so on.
+
+32
+00:02:13,515 --> 00:02:17,215
+And all of them have AI nodes now. Drop in
+a step that sends text to a model, and
+
+33
+00:02:17,215 --> 00:02:20,915
+passes the answer to the next node.
+
+34
+00:02:21,515 --> 00:02:24,476
+How are they different? n8n's code is
+public, and you can run it on your own
+
+35
+00:02:24,476 --> 00:02:27,437
+computer for free.
+
+36
+00:02:28,037 --> 00:02:32,094
+Zapier is the easiest to start with, and
+connects to the most apps. Make has a
+
+37
+00:02:32,094 --> 00:02:36,152
+visual canvas that's great for branches
+and loops.
+
+38
+00:02:36,752 --> 00:02:41,250
+All three charge for heavier use, so check
+their pricing pages. For learning, a free
+
+39
+00:02:41,250 --> 00:02:45,749
+plan, or n8n on your own laptop, is
+plenty.
+
+40
+00:02:46,349 --> 00:02:50,925
+So, code or no code? No code is fastest
+for gluing apps together.
+
+41
+00:02:51,400 --> 00:02:54,546
+Code wins when the logic gets tricky, or
+when it lives inside your own app. Plenty
+
+42
+00:02:54,546 --> 00:02:57,693
+of teams use both.
+
+43
+00:03:00,993 --> 00:03:05,274
+Every workflow, in any of these tools, is
+built from three kinds of blocks.
+
+44
+00:03:05,874 --> 00:03:09,587
+A trigger starts it. A new email arrives.
+A form is submitted. Or just a clock,
+
+45
+00:03:09,587 --> 00:03:13,300
+every day at eight AM.
+
+46
+00:03:13,900 --> 00:03:19,431
+Actions do the work. Add a row to a sheet.
+Send a message. Create a calendar event.
+
+47
+00:03:20,031 --> 00:03:24,807
+And when an app has no ready made node,
+there's the HTTP request node.
+
+48
+00:03:25,282 --> 00:03:29,783
+It can call any API at all, like the
+Claude API from episode four.
+
+49
+00:03:30,383 --> 00:03:34,846
+One more trigger worth knowing, the
+webhook. It's a web address your workflow
+
+50
+00:03:34,846 --> 00:03:39,310
+listens on. Any app that sends a request
+to it starts your workflow.
+
+51
+00:03:42,610 --> 00:03:45,249
+Let's build the morning digest in n8n.
+
+52
+00:03:45,724 --> 00:03:49,002
+Node one, a schedule trigger. Every
+weekday at eight.
+
+53
+00:03:49,602 --> 00:03:53,021
+Node two, Gmail. Get all emails from the
+last day.
+
+54
+00:03:53,621 --> 00:03:57,122
+Node three, an AI node. The prompt:
+summarise these emails in five bullet
+
+55
+00:03:57,122 --> 00:04:00,623
+points, most urgent first.
+
+56
+00:04:01,223 --> 00:04:06,126
+Node four, Slack, or Telegram, or email.
+Post the summary to your channel.
+
+57
+00:04:06,726 --> 00:04:09,686
+Click test, and watch each node light up
+in order. A green tick means the data made
+
+58
+00:04:09,686 --> 00:04:12,646
+it through.
+
+59
+00:04:13,246 --> 00:04:17,215
+One warning from episode seven. Your AI
+node reads emails from strangers, and any
+
+60
+00:04:17,215 --> 00:04:21,184
+email can try a prompt injection.
+
+61
+00:04:21,659 --> 00:04:24,811
+So keep this workflow read and post only.
+Nothing that sends, pays, or deletes
+
+62
+00:04:24,811 --> 00:04:27,963
+without you.
+
+63
+00:04:29,063 --> 00:04:33,379
+Your turn. First, a LangChain chain you
+can run without any key.
+
+64
+00:04:33,979 --> 00:04:37,546
+Install langchain core. It comes with a
+fake chat model for testing, which simply
+
+65
+00:04:37,546 --> 00:04:41,114
+returns the answers you give it.
+
+66
+00:04:41,714 --> 00:04:45,404
+The template, the fake model, and a text
+parser, piped together.
+
+67
+00:04:46,004 --> 00:04:48,866
+Print the filled template, then invoke the
+chain. Your email goes in, the summary
+
+68
+00:04:48,866 --> 00:04:51,727
+comes out.
+
+69
+00:04:52,327 --> 00:04:56,192
+To make it real, swap the fake model for
+chat Anthropic, from the langchain
+
+70
+00:04:56,192 --> 00:05:00,057
+anthropic package. Nothing else changes.
+
+71
+00:05:00,657 --> 00:05:05,833
+Second, make a free n8n account, or run it
+on your laptop, and build the four node
+
+72
+00:05:05,833 --> 00:05:11,009
+digest. Start with a manual trigger, so
+you can test it any time.
+
+73
+00:05:14,559 --> 00:05:15,449
+Quick recap.
+
+74
+00:05:15,924 --> 00:05:19,917
+A chain is a template, a model and a
+parser, joined by pipes.
+
+75
+00:05:20,517 --> 00:05:24,361
+A no-code workflow is a trigger, an AI
+node, and an action.
+
+76
+00:05:24,961 --> 00:05:27,099
+And API calls glue the apps together.
+
+77
+00:05:27,699 --> 00:05:28,717
+Here's your task.
+
+78
+00:05:29,692 --> 00:05:32,830
+Build the morning digest, or one of your
+own, like form answers that get an AI
+
+79
+00:05:32,830 --> 00:05:35,969
+summary in a sheet.
+
+80
+00:05:36,444 --> 00:05:40,019
+Test it with a manual trigger before you
+switch on the schedule.
+
+81
+00:05:40,869 --> 00:05:44,457
+Next episode: building AI apps with
+Streamlit and memory.
+
+82
+00:05:45,057 --> 00:05:45,898
+See you soon.

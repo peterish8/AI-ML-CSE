@@ -1,0 +1,519 @@
+1
+00:00:00,600 --> 00:00:03,471
+Open any tech news site and you'll find a
+new AI tool every single day. Some days,
+
+2
+00:00:03,471 --> 00:00:06,342
+three.
+
+3
+00:00:06,942 --> 00:00:09,718
+Here's the secret. Most of them do the
+same few jobs, with a different logo on
+
+4
+00:00:09,718 --> 00:00:12,493
+top.
+
+5
+00:00:13,093 --> 00:00:18,166
+So today, we build a toolbox with four
+drawers. Chat, code, media and
+
+6
+00:00:18,166 --> 00:00:23,239
+productivity. Once you know the drawers,
+every new tool just slides into one.
+
+7
+00:00:24,739 --> 00:00:29,612
+Last time, in episode 1, you walked AI's
+history from rules to GenAI, met the three
+
+8
+00:00:29,612 --> 00:00:34,484
+learning types, and separated narrow from
+general AI.
+
+9
+00:00:35,084 --> 00:00:37,812
+Today, we sort the AI tools you'll
+actually use.
+
+10
+00:00:38,912 --> 00:00:42,490
+By the end, you'll know which tool to grab
+for which job, and a simple four part
+
+11
+00:00:42,490 --> 00:00:46,068
+pattern for asking any chat assistant.
+
+12
+00:00:46,543 --> 00:00:49,496
+You'll also see a code assistant at work,
+and the one habit that stops it from
+
+13
+00:00:49,496 --> 00:00:52,450
+making you look silly.
+
+14
+00:00:56,000 --> 00:01:00,402
+Drawer one. Chat assistants. The big three
+are ChatGPT from OpenAI, Claude from
+
+15
+00:01:00,402 --> 00:01:04,805
+Anthropic, and Gemini from Google.
+
+16
+00:01:05,405 --> 00:01:10,066
+All three can write, explain, summarise,
+help with code, and read the P D Fs and
+
+17
+00:01:10,066 --> 00:01:14,726
+photos you give them. All three have a
+free plan.
+
+18
+00:01:15,326 --> 00:01:18,532
+ChatGPT is the one most people use. It can
+also make images and talk with you out
+
+19
+00:01:18,532 --> 00:01:21,738
+loud.
+
+20
+00:01:22,338 --> 00:01:26,571
+Claude is a favourite for long documents,
+careful writing and coding.
+
+21
+00:01:27,171 --> 00:01:30,724
+Gemini lives inside Google's apps, like
+Gmail and Docs. Handy if your whole life
+
+22
+00:01:30,724 --> 00:01:34,276
+is already in Google.
+
+23
+00:01:34,876 --> 00:01:38,574
+Honest truth? They leapfrog each other
+every few months. So don't marry one.
+
+24
+00:01:38,574 --> 00:01:42,273
+Learn to ask well, and you can use any of
+them.
+
+25
+00:01:42,998 --> 00:01:47,035
+One warning before we close this drawer.
+Don't paste passwords, bank details, or
+
+26
+00:01:47,035 --> 00:01:51,071
+your company's private code into a chat
+app.
+
+27
+00:01:51,671 --> 00:01:56,020
+Some free plans can use your chats to
+improve their models. Most let you switch
+
+28
+00:01:56,020 --> 00:02:00,368
+that off in settings. Take thirty seconds
+and check yours.
+
+29
+00:02:01,218 --> 00:02:06,672
+And asking well has a pattern. Four parts.
+Role, task, context and format.
+
+30
+00:02:07,272 --> 00:02:10,585
+Here's a lazy prompt. Explain recursion.
+You'll get a wall of text, pitched at
+
+31
+00:02:10,585 --> 00:02:13,898
+nobody in particular.
+
+32
+00:02:14,498 --> 00:02:17,425
+Now the better one. Role. You're a patient
+tutor.
+
+33
+00:02:17,900 --> 00:02:19,697
+Task. Explain recursion.
+
+34
+00:02:20,172 --> 00:02:22,976
+Context. I'm a first year student, and I
+know loops but not functions calling
+
+35
+00:02:22,976 --> 00:02:25,779
+themselves.
+
+36
+00:02:26,379 --> 00:02:30,767
+Format. One short Python example, under a
+hundred and fifty words.
+
+37
+00:02:31,367 --> 00:02:34,570
+Same tool, very different answer. The
+model can't read your mind. Give it the
+
+38
+00:02:34,570 --> 00:02:37,774
+context you'd give a friend.
+
+39
+00:02:38,499 --> 00:02:43,046
+And if the answer is off, don't start
+over. Just reply. Shorter. Simpler. Use a
+
+40
+00:02:43,046 --> 00:02:47,594
+cricket example. It's a conversation, so
+steer it.
+
+41
+00:02:50,893 --> 00:02:54,015
+Drawer two. Code assistants. These live
+inside your code editor and suggest code
+
+42
+00:02:54,015 --> 00:02:57,137
+as you type.
+
+43
+00:02:57,737 --> 00:03:02,671
+GitHub Copilot works inside VS Code and
+other editors. And if you're a student,
+
+44
+00:03:02,671 --> 00:03:07,605
+GitHub gives it to you free once you
+verify your college email.
+
+45
+00:03:08,205 --> 00:03:11,228
+Cursor is a whole code editor built around
+AI. You can ask it to change many files at
+
+46
+00:03:11,228 --> 00:03:14,252
+once.
+
+47
+00:03:14,852 --> 00:03:20,395
+And Codeium was a free autocomplete tool,
+which renamed itself Windsurf in twenty
+
+48
+00:03:20,395 --> 00:03:25,938
+twenty five. AI tools change names faster
+than you change your profile picture.
+
+49
+00:03:26,788 --> 00:03:29,865
+Let's watch one work. I type a comment
+that says what I want. Check if a string
+
+50
+00:03:29,865 --> 00:03:32,942
+is a palindrome.
+
+51
+00:03:33,542 --> 00:03:36,753
+A grey suggestion appears. That's the
+assistant guessing the next lines. I press
+
+52
+00:03:36,753 --> 00:03:39,964
+Tab, and it's mine.
+
+53
+00:03:40,564 --> 00:03:43,224
+Reverse the string, compare with the
+original. Looks right. But looks right
+
+54
+00:03:43,224 --> 00:03:45,885
+isn't tested.
+
+55
+00:03:46,485 --> 00:03:51,174
+Racecar gives True. Hello gives False. Now
+Racecar with a capital R. False! The
+
+56
+00:03:51,174 --> 00:03:55,863
+capital R doesn't match the small r at the
+end.
+
+57
+00:03:56,588 --> 00:03:59,538
+So I tell it, ignore capital letters. One
+extra line, lower case first. Now it's
+
+58
+00:03:59,538 --> 00:04:02,489
+True.
+
+59
+00:04:03,089 --> 00:04:07,378
+Here's the one habit. Never accept code
+you can't explain. The assistant types
+
+60
+00:04:07,378 --> 00:04:11,667
+fast. You're still the one who gets the
+marks, and the bugs.
+
+61
+00:04:12,392 --> 00:04:16,071
+Good news, they explain too. Select
+confusing code, ask what does this do, and
+
+62
+00:04:16,071 --> 00:04:19,750
+you get a line by line tour. Great for
+reading a senior's code without bothering
+
+63
+00:04:19,750 --> 00:04:23,429
+them.
+
+64
+00:04:26,729 --> 00:04:30,074
+Drawer three. Media. Images, video and
+voice.
+
+65
+00:04:30,674 --> 00:04:33,420
+Midjourney makes images from a text
+description, and it's known for a very
+
+66
+00:04:33,420 --> 00:04:36,165
+artistic look.
+
+67
+00:04:36,765 --> 00:04:43,453
+DALL·E is OpenAI's image model. These days
+you just ask for an image inside ChatGPT.
+
+68
+00:04:44,053 --> 00:04:47,380
+Runway is for video. Make short clips from
+text, or edit real footage, like removing
+
+69
+00:04:47,380 --> 00:04:50,707
+a background.
+
+70
+00:04:51,307 --> 00:04:55,014
+And ElevenLabs is for voice. Type text,
+get natural speech. It can also dub a
+
+71
+00:04:55,014 --> 00:04:58,720
+video into another language.
+
+72
+00:04:59,445 --> 00:05:02,813
+Image tools love detail. A good image
+prompt has four bits. Subject, style,
+
+73
+00:05:02,813 --> 00:05:06,181
+light and framing.
+
+74
+00:05:06,781 --> 00:05:12,377
+A tiny robot reading a textbook. In
+watercolour. Warm morning light. Close up.
+
+75
+00:05:13,102 --> 00:05:16,672
+Leave any bit out, and the tool guesses.
+Sometimes the guess is great. Sometimes
+
+76
+00:05:16,672 --> 00:05:20,243
+your robot has seven fingers.
+
+77
+00:05:20,968 --> 00:05:25,973
+Two rules here. Don't clone a real
+person's voice or face without their
+
+78
+00:05:25,973 --> 00:05:30,978
+permission. And check the licence before
+you use an image in something you sell.
+
+79
+00:05:34,278 --> 00:05:38,884
+Drawer four. Productivity. AI inside the
+tools you already work in.
+
+80
+00:05:39,484 --> 00:05:42,940
+Notion AI sits inside your notes. Paste in
+messy meeting notes, and ask for a summary
+
+81
+00:05:42,940 --> 00:05:46,397
+and a to do list.
+
+82
+00:05:46,997 --> 00:05:51,648
+Perplexity is a search engine that answers
+in sentences, with numbered sources.
+
+83
+00:05:51,648 --> 00:05:56,298
+Always click a couple of those sources.
+That's the whole point of them.
+
+84
+00:05:56,898 --> 00:06:01,586
+And Google AI Studio is a free playground
+for Google's Gemini models. It's also
+
+85
+00:06:01,586 --> 00:06:06,273
+where you can get an API key, which we'll
+use in episode four.
+
+86
+00:06:06,998 --> 00:06:12,475
+Notice the pattern. AI keeps showing up
+inside apps you already use. Your notes,
+
+87
+00:06:12,475 --> 00:06:17,952
+your email, your search bar. Sometimes the
+best tool is the one that's already open.
+
+88
+00:06:19,052 --> 00:06:21,555
+Quick game. Which drawer? Pause if you
+want.
+
+89
+00:06:22,155 --> 00:06:26,229
+Turn a forty page P D F into ten bullet
+points. Chat.
+
+90
+00:06:26,829 --> 00:06:29,817
+Finish the function you're halfway through
+writing. Code.
+
+91
+00:06:30,417 --> 00:06:33,173
+A thumbnail for your YouTube video. Media.
+
+92
+00:06:33,773 --> 00:06:36,835
+Find three recent articles on electric
+scooters, with links. Productivity, with
+
+93
+00:06:36,835 --> 00:06:39,897
+Perplexity.
+
+94
+00:06:40,997 --> 00:06:44,832
+Your turn. Three small experiments, about
+twenty minutes in total.
+
+95
+00:06:45,557 --> 00:06:50,431
+One. Ask two chat assistants the same
+question, once lazily, and once with role,
+
+96
+00:06:50,431 --> 00:06:55,305
+task, context and format. Compare all four
+answers.
+
+97
+00:06:56,030 --> 00:07:00,622
+Two. Install a free code assistant in your
+editor. Write a comment, accept the
+
+98
+00:07:00,622 --> 00:07:05,215
+suggestion, then test it with an input
+that might break it.
+
+99
+00:07:05,940 --> 00:07:09,915
+Three. Ask Perplexity a question you care
+about, and open two of its sources. Does
+
+100
+00:07:09,915 --> 00:07:13,890
+the source really say what the answer
+says?
+
+101
+00:07:17,440 --> 00:07:18,330
+Quick recap.
+
+102
+00:07:18,805 --> 00:07:24,398
+Chat assistants for thinking and writing.
+Ask with role, task, context and format.
+
+103
+00:07:24,998 --> 00:07:29,723
+Code assistants inside your editor. Never
+accept code you can't explain.
+
+104
+00:07:30,322 --> 00:07:33,424
+Media tools for images, video and voice,
+and productivity tools inside your notes
+
+105
+00:07:33,424 --> 00:07:36,525
+and search.
+
+106
+00:07:37,125 --> 00:07:38,143
+Here's your task.
+
+107
+00:07:39,118 --> 00:07:44,370
+Pick one boring job you do every week.
+Find which drawer it belongs to, try one
+
+108
+00:07:44,370 --> 00:07:49,623
+tool from that drawer on it, and write
+down how much time it saved, or didn't.
+
+109
+00:07:50,473 --> 00:07:56,261
+Next episode: how LLMs really work:
+tokens, temperature and hallucinations.
+
+110
+00:07:56,861 --> 00:07:57,702
+See you soon.

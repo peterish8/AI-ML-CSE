@@ -20,9 +20,9 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 15 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
-| Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
+| Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 5 |
 
-Data Science and Full Stack are being made first. The rest follow.
+Go is still to come.
 
 ## Data Science from Zero
 
@@ -149,15 +149,15 @@ Thirteen episodes from 'what even is AI' to working RAG apps, multi-agent system
 
 | # | Episode | Length | Video | Subtitles |
 |---|---|---|---|---|
-| 1 | AI from zero: rules, machine learning, deep learning and GenAI | ~13 min | coming soon |  |
-| 2 | The AI toolbox: chat assistants, code assistants, media and productivity tools | ~13 min | coming soon |  |
-| 3 | How LLMs work: tokens, next-word prediction, temperature and limits | ~15 min | coming soon |  |
-| 4 | Calling LLMs from code: the OpenAI and Anthropic APIs | ~15 min | coming soon |  |
+| 1 | AI from zero: rules, machine learning, deep learning and GenAI | 8:10 | [Watch](AI-Applications-and-GenAI/ep01-ai-from-zero.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep01-ai-from-zero.srt) |
+| 2 | The AI toolbox: chat assistants, code assistants, media and productivity tools | 8:01 | [Watch](AI-Applications-and-GenAI/ep02-the-ai-toolbox.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep02-the-ai-toolbox.srt) |
+| 3 | How LLMs work: tokens, next-word prediction, temperature and limits | 8:16 | [Watch](AI-Applications-and-GenAI/ep03-how-llms-work.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep03-how-llms-work.srt) |
+| 4 | Calling LLMs from code: the OpenAI and Anthropic APIs | 9:16 | [Watch](AI-Applications-and-GenAI/ep04-calling-llms-from-code.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep04-calling-llms-from-code.srt) |
 | 5 | Embeddings: turning words and sentences into numbers | ~12 min | coming soon |  |
 | 6 | Prompt engineering basics: few-shot, chain of thought, personas and JSON | ~15 min | coming soon |  |
 | 7 | Advanced prompting: ReAct, prompt chains and how prompts fail | ~14 min | coming soon |  |
 | 8 | RAG from zero: chunk, embed, store, retrieve, with LangChain and ChromaDB | ~15 min | coming soon |  |
-| 9 | AI workflows: LangChain chains and no-code automation with n8n, Zapier and Make | ~14 min | coming soon |  |
+| 9 | AI workflows: LangChain chains and no-code automation with n8n, Zapier and Make | 5:49 | [Watch](AI-Applications-and-GenAI/ep09-ai-workflows.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep09-ai-workflows.srt) |
 | 10 | Building AI apps: Streamlit, a chatbot with memory and an end-to-end prototype | ~15 min | coming soon |  |
 | 11 | Multi-agent systems: harnesses, autonomy and design patterns | ~14 min | coming soon |  |
 | 12 | Voice agents: speech-to-text, text-to-speech and realtime APIs | ~13 min | coming soon |  |

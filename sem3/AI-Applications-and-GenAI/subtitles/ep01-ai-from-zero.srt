@@ -1,0 +1,536 @@
+1
+00:00:00,600 --> 00:00:05,622
+In nineteen ninety seven, a computer beat
+the world chess champion, Garry Kasparov.
+
+2
+00:00:06,222 --> 00:00:11,298
+And here's the funny part. It didn't
+understand chess at all. It just checked
+
+3
+00:00:11,298 --> 00:00:16,373
+about two hundred million positions every
+second, using rules people wrote for it.
+
+4
+00:00:17,098 --> 00:00:20,705
+In twenty twenty two, a chatbot wrote a
+poem about your exam stress. Nobody wrote
+
+5
+00:00:20,705 --> 00:00:24,312
+a single rule for poems.
+
+6
+00:00:25,037 --> 00:00:28,906
+So what changed in those twenty five
+years? That's this whole video.
+
+7
+00:00:30,006 --> 00:00:34,787
+By the end, you'll know the four big eras
+of AI, and what changed in each one.
+
+8
+00:00:35,262 --> 00:00:38,806
+You'll know the three ways a machine
+learns, where AI is used today, and why
+
+9
+00:00:38,806 --> 00:00:42,351
+today's AI is narrow, not general.
+
+10
+00:00:45,901 --> 00:00:50,288
+Let's start with the name. In nineteen
+fifty six, a group of scientists met for a
+
+11
+00:00:50,288 --> 00:00:54,676
+summer and called their new field
+artificial intelligence.
+
+12
+00:00:55,151 --> 00:00:58,511
+They thought they'd crack it in one
+summer. It took a bit longer.
+
+13
+00:00:59,236 --> 00:01:02,878
+Era one. Rules. People sat down and wrote
+every rule by hand. If the email says free
+
+14
+00:01:02,878 --> 00:01:06,521
+money, it's spam.
+
+15
+00:01:07,121 --> 00:01:11,439
+In the nineteen eighties these were called
+expert systems. Thousands of if then
+
+16
+00:01:11,439 --> 00:01:15,757
+rules, written by talking to doctors or
+engineers.
+
+17
+00:01:16,482 --> 00:01:21,214
+This works, until a spammer writes free
+with two threes instead of two e's. Now
+
+18
+00:01:21,214 --> 00:01:25,947
+your rule misses it, and you write another
+rule. And another. Forever.
+
+19
+00:01:26,672 --> 00:01:29,326
+Era two. Machine learning. Instead of
+writing rules, we show the computer
+
+20
+00:01:29,326 --> 00:01:31,980
+examples.
+
+21
+00:01:32,455 --> 00:01:35,184
+Here are a thousand spam emails, here are
+a thousand good ones. You figure out the
+
+22
+00:01:35,184 --> 00:01:37,913
+pattern.
+
+23
+00:01:38,513 --> 00:01:41,458
+The rules come out of the data. That's the
+big flip. We give examples, and the
+
+24
+00:01:41,458 --> 00:01:44,403
+machine writes the rules.
+
+25
+00:01:45,003 --> 00:01:48,154
+By the two thousands, this was everywhere.
+Your spam folder, and the shows a
+
+26
+00:01:48,154 --> 00:01:51,304
+streaming site suggests to you.
+
+27
+00:01:52,029 --> 00:01:55,876
+Era three, around twenty twelve. Deep
+learning. Same idea, but the learner is a
+
+28
+00:01:55,876 --> 00:01:59,724
+neural network with many layers.
+
+29
+00:02:00,324 --> 00:02:04,985
+It needs three things. Huge amounts of
+data, the internet gave us that. And fast
+
+30
+00:02:04,985 --> 00:02:09,646
+graphics chips, built for video games.
+Gamers, thank you.
+
+31
+00:02:10,246 --> 00:02:15,513
+In twenty twelve, a deep network called
+AlexNet entered a big photo contest. The
+
+32
+00:02:15,513 --> 00:02:20,780
+best error rate was about twenty six
+percent. AlexNet got about fifteen.
+
+33
+00:02:21,380 --> 00:02:24,650
+Suddenly computers could see cats in
+photos and understand speech. Things we
+
+34
+00:02:24,650 --> 00:02:27,921
+could never write rules for.
+
+35
+00:02:28,646 --> 00:02:31,742
+Era four, the one you've heard of.
+Generative AI. These models don't just
+
+36
+00:02:31,742 --> 00:02:34,839
+sort things into boxes.
+
+37
+00:02:35,314 --> 00:02:38,722
+They make new things. Text, images, code,
+music.
+
+38
+00:02:39,322 --> 00:02:43,070
+The key idea came in twenty seventeen, a
+network design called the transformer.
+
+39
+00:02:43,070 --> 00:02:46,818
+It's the T in G P T.
+
+40
+00:02:47,293 --> 00:02:50,438
+Train it on a huge pile of text, and it
+learns to write.
+
+41
+00:02:51,038 --> 00:02:55,092
+ChatGPT came out in November twenty twenty
+two, and people say it reached a hundred
+
+42
+00:02:55,092 --> 00:02:59,146
+million users in about two months.
+
+43
+00:02:59,621 --> 00:03:02,424
+Your aunt started using AI. That's when
+you know.
+
+44
+00:03:03,149 --> 00:03:07,312
+Notice each era sits inside the one
+before. Deep learning is a kind of machine
+
+45
+00:03:07,312 --> 00:03:11,475
+learning, and GenAI is built on deep
+learning.
+
+46
+00:03:14,775 --> 00:03:18,577
+Inside machine learning, there are three
+ways a machine can learn.
+
+47
+00:03:19,177 --> 00:03:22,966
+One. Supervised learning. You give it
+examples with the answers attached. This
+
+48
+00:03:22,966 --> 00:03:26,755
+email, spam. This one, not spam.
+
+49
+00:03:27,355 --> 00:03:29,945
+Like a student with a solved answer key.
+It learns to map inputs to the right
+
+50
+00:03:29,945 --> 00:03:32,536
+labels.
+
+51
+00:03:33,136 --> 00:03:37,480
+Predicting a house price from its size is
+supervised too. The answer is a number
+
+52
+00:03:37,480 --> 00:03:41,823
+instead of a label, but you still show it
+the right answers.
+
+53
+00:03:42,548 --> 00:03:46,318
+Two. Unsupervised learning. No answers at
+all. Just a pile of data, and the machine
+
+54
+00:03:46,318 --> 00:03:50,089
+finds groups by itself.
+
+55
+00:03:50,689 --> 00:03:55,200
+Give it a shop's customers, and it might
+find three groups. Students, office
+
+56
+00:03:55,200 --> 00:03:59,711
+workers and weekend shoppers. Nobody named
+them. It just noticed.
+
+57
+00:04:00,436 --> 00:04:04,238
+Three. Reinforcement learning. No answer
+key, but a score. The machine tries
+
+58
+00:04:04,238 --> 00:04:08,040
+things, and gets a reward when it does
+well.
+
+59
+00:04:08,640 --> 00:04:14,321
+That's how a program learns a video game.
+Try, fail, try again, a few million times.
+
+60
+00:04:14,796 --> 00:04:18,754
+A bit like you learning to drive, with
+your dad shouting from the passenger seat.
+
+61
+00:04:18,754 --> 00:04:22,713
+Except the computer never gets yelled at.
+Lucky.
+
+62
+00:04:23,563 --> 00:04:25,293
+Quick quiz. Pause if you like.
+
+63
+00:04:25,893 --> 00:04:29,568
+A robot learning to walk by falling over a
+lot. Reinforcement. It gets a reward for
+
+64
+00:04:29,568 --> 00:04:33,242
+every step it doesn't fall.
+
+65
+00:04:33,842 --> 00:04:38,793
+Grouping news articles by topic, with no
+topics given. Unsupervised.
+
+66
+00:04:39,393 --> 00:04:42,513
+Predicting tomorrow's temperature from
+past weather. Supervised. The past days
+
+67
+00:04:42,513 --> 00:04:45,633
+are the answer key.
+
+68
+00:04:48,933 --> 00:04:53,101
+So where is all this used? Pretty much
+everywhere. Five quick examples.
+
+69
+00:04:53,701 --> 00:04:59,147
+Healthcare. Models help doctors spot signs
+of disease in X-rays and scans. Not
+
+70
+00:04:59,147 --> 00:05:04,593
+replacing the doctor. More like a second
+pair of eyes that never gets tired.
+
+71
+00:05:05,193 --> 00:05:09,323
+Finance. Your bank checks every card
+payment in milliseconds, and flags the
+
+72
+00:05:09,323 --> 00:05:13,453
+weird ones. If your card suddenly buys ten
+phones in another country at four a.m., a
+
+73
+00:05:13,453 --> 00:05:17,583
+model notices.
+
+74
+00:05:18,183 --> 00:05:24,425
+Education. AI tutors explain a topic again
+and again, at three a.m., without sighing.
+
+75
+00:05:25,025 --> 00:05:30,158
+Legal. Lawyers use it to search thousands
+of past cases, and to read long contracts
+
+76
+00:05:30,158 --> 00:05:35,291
+looking for risky clauses. A job that used
+to eat whole weekends.
+
+77
+00:05:35,891 --> 00:05:39,522
+Retail. Every you might also like row is a
+model guessing what you'll buy next.
+
+78
+00:05:39,522 --> 00:05:43,152
+Usually right. Annoyingly right.
+
+79
+00:05:43,752 --> 00:05:46,981
+Notice the pattern. In every one, AI does
+one clear job, and a human still makes the
+
+80
+00:05:46,981 --> 00:05:50,210
+final call.
+
+81
+00:05:53,510 --> 00:05:56,914
+Last big idea. Every AI system today is
+narrow AI. It's built and tested for
+
+82
+00:05:56,914 --> 00:06:00,319
+certain jobs.
+
+83
+00:06:00,919 --> 00:06:05,340
+A chess engine can't drive a car. A spam
+filter can't write a poem.
+
+84
+00:06:05,940 --> 00:06:09,908
+Even a chatbot that talks about everything
+can't book your train by itself, or be
+
+85
+00:06:09,908 --> 00:06:13,875
+trusted to count the letters in a word
+every time.
+
+86
+00:06:14,600 --> 00:06:17,944
+General AI, sometimes called A G I, would
+be one system that can learn any task a
+
+87
+00:06:17,944 --> 00:06:21,287
+human can.
+
+88
+00:06:21,887 --> 00:06:24,612
+Nobody has built that yet. Experts argue a
+lot about when it will happen, or if it
+
+89
+00:06:24,612 --> 00:06:27,336
+will.
+
+90
+00:06:28,061 --> 00:06:31,327
+So when a headline says AI can now do
+anything, read it as, a narrow AI just got
+
+91
+00:06:31,327 --> 00:06:34,593
+good at one more thing.
+
+92
+00:06:35,193 --> 00:06:39,726
+And for you, that means one simple habit.
+Use AI as a very fast helper, and check
+
+93
+00:06:39,726 --> 00:06:44,260
+its work. You'll hear me say that a lot in
+this series.
+
+94
+00:06:45,360 --> 00:06:48,943
+Your turn. Let's see rules versus learning
+in real code.
+
+95
+00:06:49,543 --> 00:06:52,275
+First, the rule way. We write the logic.
+If the message says free or winner, it's
+
+96
+00:06:52,275 --> 00:06:55,007
+spam.
+
+97
+00:06:55,607 --> 00:06:58,754
+Try it on, claim your prize now. False.
+Our rule missed it, because we never
+
+98
+00:06:58,754 --> 00:07:01,901
+thought of the word prize.
+
+99
+00:07:02,626 --> 00:07:06,244
+Now the learning way. Six example
+messages, and a label for each. One for
+
+100
+00:07:06,244 --> 00:07:09,861
+spam, zero for not spam.
+
+101
+00:07:10,461 --> 00:07:14,914
+Fit a small model on them, then ask about
+two new messages. One, zero. It caught the
+
+102
+00:07:14,914 --> 00:07:19,366
+prize message, and nobody wrote a prize
+rule.
+
+103
+00:07:19,966 --> 00:07:24,592
+Install scikit-learn with pip, paste this
+in, and add your own messages. Try to fool
+
+104
+00:07:24,592 --> 00:07:29,218
+it. You'll learn more from fooling it than
+from reading about it.
+
+105
+00:07:32,768 --> 00:07:33,658
+Quick recap.
+
+106
+00:07:34,133 --> 00:07:36,929
+AI went from hand written rules, to
+machine learning, to deep learning, to
+
+107
+00:07:36,929 --> 00:07:39,726
+generative AI.
+
+108
+00:07:40,326 --> 00:07:45,506
+Machines learn in three ways. Supervised,
+unsupervised and reinforcement.
+
+109
+00:07:46,106 --> 00:07:50,073
+Today's AI is narrow. Great at certain
+jobs, not general.
+
+110
+00:07:50,673 --> 00:07:51,691
+Here's your task.
+
+111
+00:07:52,666 --> 00:07:56,578
+Pick three apps on your phone. For each
+one, find one thing that uses AI, and
+
+112
+00:07:56,578 --> 00:08:00,490
+guess which kind of learning is behind it.
+
+113
+00:08:01,340 --> 00:08:05,892
+Next episode: the AI toolbox: which tool
+to grab for which job.
+
+114
+00:08:06,492 --> 00:08:07,333
+See you soon.

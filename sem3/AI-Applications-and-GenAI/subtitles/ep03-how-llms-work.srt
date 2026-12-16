@@ -1,0 +1,510 @@
+1
+00:00:00,600 --> 00:00:03,466
+Type, I'll be there in, on your phone, and
+the keyboard suggests the next word. Five.
+
+2
+00:00:03,466 --> 00:00:06,332
+A. The.
+
+3
+00:00:06,932 --> 00:00:11,192
+Here's the twist. ChatGPT works the same
+way. It doesn't plan its answer. It picks
+
+4
+00:00:11,192 --> 00:00:15,452
+one small piece of text at a time.
+
+5
+00:00:16,052 --> 00:00:19,942
+It's autocomplete that read a huge chunk
+of the internet. Once you see that, its
+
+6
+00:00:19,942 --> 00:00:23,832
+weird mistakes suddenly make total sense.
+
+7
+00:00:25,332 --> 00:00:29,227
+Last time, in episode 2, you sorted AI
+tools into chat, code, media and
+
+8
+00:00:29,227 --> 00:00:33,122
+productivity, and tried each kind.
+
+9
+00:00:33,722 --> 00:00:37,861
+Today, we open up a large language model
+and see how it writes.
+
+10
+00:00:38,961 --> 00:00:41,463
+By the end, you'll know how text becomes
+tokens, and how a model picks the next
+
+11
+00:00:41,463 --> 00:00:43,965
+one.
+
+12
+00:00:44,440 --> 00:00:47,760
+You'll know what temperature and top p do,
+what a context window is, and why models
+
+13
+00:00:47,760 --> 00:00:51,080
+sometimes make things up.
+
+14
+00:00:54,630 --> 00:00:59,674
+A model can't read letters. It only works
+with numbers. So first, your text is
+
+15
+00:00:59,674 --> 00:01:04,717
+chopped into pieces called tokens, and
+each piece gets an ID number.
+
+16
+00:01:05,317 --> 00:01:09,896
+A token isn't a word, and it isn't a
+letter. It's somewhere in between. Common
+
+17
+00:01:09,896 --> 00:01:14,475
+words are one token. Rare words get split
+into chunks.
+
+18
+00:01:15,075 --> 00:01:20,694
+Here's an example split. Token, ization,
+space isn, apostrophe t, space magic.
+
+19
+00:01:20,694 --> 00:01:26,314
+Every model has its own tokenizer, so the
+exact pieces differ.
+
+20
+00:01:26,914 --> 00:01:31,750
+Why not just use whole words? Because
+people invent words, make typos, and type
+
+21
+00:01:31,750 --> 00:01:36,585
+names the model has never seen. With
+pieces, it can build anything.
+
+22
+00:01:37,435 --> 00:01:40,834
+The most common way to learn the pieces is
+called byte pair encoding, or B P E. And
+
+23
+00:01:40,834 --> 00:01:44,233
+it's honestly simple.
+
+24
+00:01:44,833 --> 00:01:48,686
+Start with single characters. Count which
+pair of neighbours appears most often.
+
+25
+00:01:48,686 --> 00:01:52,540
+Glue that pair into one new piece. Repeat.
+
+26
+00:01:53,140 --> 00:01:58,141
+Take the words low, lower, lowest, newest
+and widest. The pair L O is most common,
+
+27
+00:01:58,141 --> 00:02:03,142
+so it becomes lo. Then lo and W become
+low.
+
+28
+00:02:03,742 --> 00:02:09,818
+Then E S, then E S and T. Now lowest is
+just two tokens. Low, and est. Real
+
+29
+00:02:09,818 --> 00:02:15,893
+tokenizers repeat this until they have a
+hundred thousand or more pieces.
+
+30
+00:02:16,618 --> 00:02:20,290
+Google's BERT uses a cousin called
+WordPiece. Same idea, but pieces that
+
+31
+00:02:20,290 --> 00:02:23,961
+continue a word get two hash signs in
+front. Playing becomes play, and hash hash
+
+32
+00:02:23,961 --> 00:02:27,633
+ing.
+
+33
+00:02:28,233 --> 00:02:33,103
+Rule of thumb. In English, a hundred
+tokens is about seventy five words.
+
+34
+00:02:33,703 --> 00:02:37,660
+Many other languages, Hindi included,
+often need more tokens for the same
+
+35
+00:02:37,660 --> 00:02:41,617
+sentence. And tokens are what you pay for.
+
+36
+00:02:42,217 --> 00:02:46,726
+So a two thousand word essay is roughly
+two thousand seven hundred tokens. Keep
+
+37
+00:02:46,726 --> 00:02:51,234
+that in mind for the next episode, when we
+talk about cost.
+
+38
+00:02:54,534 --> 00:02:58,965
+Now the main event. Give the model, the
+cat sat on the. What comes next?
+
+39
+00:02:59,565 --> 00:03:04,658
+The model gives every token in its
+vocabulary a score. Then softmax, from our
+
+40
+00:03:04,658 --> 00:03:09,752
+maths series, turns those scores into
+probabilities that add up to one.
+
+41
+00:03:10,353 --> 00:03:13,467
+Mat, fifty three percent. Floor, twenty
+four. Sofa, sixteen. Roof, seven. Moon,
+
+42
+00:03:13,467 --> 00:03:16,581
+one.
+
+43
+00:03:17,181 --> 00:03:21,966
+It picks one, say mat, adds it to the
+text, and runs the whole thing again for
+
+44
+00:03:21,966 --> 00:03:26,751
+the next token. One token at a time, until
+it decides to stop.
+
+45
+00:03:27,351 --> 00:03:31,210
+And that's why the same question can give
+a different answer each time. It's rolling
+
+46
+00:03:31,210 --> 00:03:35,068
+weighted dice, not looking up a stored
+answer.
+
+47
+00:03:35,668 --> 00:03:39,474
+That's it. That's how it writes an essay.
+No secret plan, just a very, very good
+
+48
+00:03:39,474 --> 00:03:43,280
+guess, repeated hundreds of times.
+
+49
+00:03:46,580 --> 00:03:50,790
+But how does it pick? Always the top one?
+That's where temperature comes in.
+
+50
+00:03:51,390 --> 00:03:56,998
+Temperature divides the scores before
+softmax. Low temperature, like zero point
+
+51
+00:03:56,998 --> 00:04:02,605
+two, makes the top choice win almost every
+time. Mat, ninety eight percent.
+
+52
+00:04:03,205 --> 00:04:05,390
+Temperature one is the normal spread.
+
+53
+00:04:05,865 --> 00:04:09,643
+Temperature two flattens everything. Now
+roof and even moon get a real chance. More
+
+54
+00:04:09,643 --> 00:04:13,421
+creative, and more random.
+
+55
+00:04:14,146 --> 00:04:18,216
+Top p is a second knob. It keeps only the
+smallest group of tokens whose chances add
+
+56
+00:04:18,216 --> 00:04:22,287
+up to p, and throws the rest away.
+
+57
+00:04:22,887 --> 00:04:28,499
+With top p of zero point nine, mat, floor
+and sofa make ninety three percent. Keep
+
+58
+00:04:28,499 --> 00:04:34,111
+those. Roof and moon are gone, so it can't
+pick something silly from the long tail.
+
+59
+00:04:34,711 --> 00:04:39,447
+In practice. For code and facts, use a low
+temperature. For brainstorming names for
+
+60
+00:04:39,447 --> 00:04:44,183
+your startup, turn it up. Just don't trust
+the startup names.
+
+61
+00:04:47,483 --> 00:04:50,938
+Next, the context window. That's how many
+tokens the model can look at in one go.
+
+62
+00:04:50,938 --> 00:04:54,394
+Its short term memory.
+
+63
+00:04:54,994 --> 00:05:00,162
+Everything counts. Your messages, its
+replies, any file you pasted. Today's big
+
+64
+00:05:00,162 --> 00:05:05,330
+models hold hundreds of thousands of
+tokens, and some about a million.
+
+65
+00:05:05,930 --> 00:05:10,272
+A million tokens is a lot. That's several
+long novels in one go.
+
+66
+00:05:10,872 --> 00:05:14,218
+When a long chat goes past the limit,
+something has to go.
+
+67
+00:05:14,693 --> 00:05:19,076
+Usually the oldest messages get dropped,
+or squeezed into a summary. That's why a
+
+68
+00:05:19,076 --> 00:05:23,460
+very long chat can forget what you said at
+the start.
+
+69
+00:05:24,060 --> 00:05:28,536
+And a new chat starts empty. The model
+itself doesn't remember yesterday. If an
+
+70
+00:05:28,536 --> 00:05:33,013
+app remembers you, it's saving notes and
+feeding them back in.
+
+71
+00:05:36,313 --> 00:05:39,761
+Last, the famous problem. Hallucinations.
+That's when a model states something
+
+72
+00:05:39,761 --> 00:05:43,209
+false, with full confidence.
+
+73
+00:05:43,809 --> 00:05:48,524
+Ask for a research paper on some topic,
+and it might give you a perfect looking
+
+74
+00:05:48,524 --> 00:05:53,238
+citation. Authors, year, journal. That
+paper doesn't exist.
+
+75
+00:05:53,838 --> 00:05:59,116
+Remember how it works. It picks likely
+next tokens. A fake citation looks exactly
+
+76
+00:05:59,116 --> 00:06:04,395
+like a real one, token by token. There's
+no fact checker inside.
+
+77
+00:06:04,995 --> 00:06:07,994
+Newer models are trained to say, I'm not
+sure, more often. That helps, but it's
+
+78
+00:06:07,994 --> 00:06:10,992
+still not guaranteed.
+
+79
+00:06:11,592 --> 00:06:16,385
+Other limits come from tokens too. Count
+the r's in strawberry. The model sees a
+
+80
+00:06:16,385 --> 00:06:21,178
+couple of chunks, not ten letters, so
+letter counting can go wrong.
+
+81
+00:06:21,778 --> 00:06:26,043
+And it only knows what was in its training
+data, up to a cutoff date. Ask about last
+
+82
+00:06:26,043 --> 00:06:30,308
+week, and without a search tool it can
+only guess.
+
+83
+00:06:30,908 --> 00:06:33,886
+So how do you fight hallucinations? Give
+it the source text, and ask it to answer
+
+84
+00:06:33,886 --> 00:06:36,863
+only from that.
+
+85
+00:06:37,463 --> 00:06:40,137
+Ask where each fact came from, and then
+check. We'll build that properly in the
+
+86
+00:06:40,137 --> 00:06:42,811
+RAG episode.
+
+87
+00:06:43,911 --> 00:06:47,922
+Your turn. Two tiny programs, no installs
+except numpy.
+
+88
+00:06:48,522 --> 00:06:52,767
+First, our own little B P E. Six words,
+split into letters.
+
+89
+00:06:53,367 --> 00:06:56,404
+Each round counts every neighbouring pair,
+takes the most common one, and glues it
+
+90
+00:06:56,404 --> 00:06:59,441
+together everywhere.
+
+91
+00:07:00,041 --> 00:07:04,347
+Run it. Lo, low, es, est. Lowest ends as
+low plus est. Add more words and watch new
+
+92
+00:07:04,347 --> 00:07:08,654
+pieces appear.
+
+93
+00:07:09,379 --> 00:07:12,345
+Second, temperature. Five words, five
+scores. Divide by the temperature, then
+
+94
+00:07:12,345 --> 00:07:15,311
+softmax.
+
+95
+00:07:15,911 --> 00:07:19,596
+At zero point two, mat takes ninety eight
+percent. At two, it drops to thirty seven,
+
+96
+00:07:19,596 --> 00:07:23,282
+and moon climbs to five.
+
+97
+00:07:23,882 --> 00:07:27,410
+Change the scores and the temperature, and
+get a feel for it. This knob is in every A
+
+98
+00:07:27,410 --> 00:07:30,939
+I API you'll ever use.
+
+99
+00:07:34,489 --> 00:07:35,380
+Quick recap.
+
+100
+00:07:35,855 --> 00:07:40,207
+Text becomes tokens, pieces learned with B
+P E or WordPiece.
+
+101
+00:07:40,807 --> 00:07:44,636
+The model writes one token at a time,
+picking by probability.
+
+102
+00:07:45,236 --> 00:07:48,807
+Temperature and top p control how random
+that pick is. And the context window is
+
+103
+00:07:48,807 --> 00:07:52,378
+its short term memory.
+
+104
+00:07:52,978 --> 00:07:53,995
+Here's your task.
+
+105
+00:07:54,970 --> 00:07:59,944
+Ask a chat assistant how many r's are in
+strawberry, then ask it to spell the word
+
+106
+00:07:59,944 --> 00:08:04,919
+one letter per line and count again. Write
+down what changed, and why.
+
+107
+00:08:05,769 --> 00:08:12,036
+Next episode: calling LLMs from code with
+the OpenAI and Anthropic APIs.
+
+108
+00:08:12,636 --> 00:08:13,477
+See you soon.
