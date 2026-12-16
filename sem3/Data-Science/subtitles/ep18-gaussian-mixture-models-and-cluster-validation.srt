@@ -1,0 +1,807 @@
+1
+00:00:00,600 --> 00:00:05,469
+Quick question. Is a mango a fruit you
+eat, or a fruit you blend into a shake?
+
+2
+00:00:05,944 --> 00:00:10,090
+Honest answer: a bit of both. Maybe
+seventy percent eat, thirty percent shake,
+
+3
+00:00:10,090 --> 00:00:14,237
+depending on the mango and how hot the day
+is.
+
+4
+00:00:14,837 --> 00:00:18,818
+Now look at these points. Three groups,
+and most points clearly belong to one of
+
+5
+00:00:18,818 --> 00:00:22,799
+them. But this point sits right between
+two groups.
+
+6
+00:00:23,399 --> 00:00:26,670
+K-Means has to pick. It says: this point
+is purple, one hundred percent. No doubts,
+
+7
+00:00:26,670 --> 00:00:29,941
+no feelings.
+
+8
+00:00:30,541 --> 00:00:33,483
+Like a friend who has never once said "I'm
+not sure".
+
+9
+00:00:34,083 --> 00:00:38,548
+Today's method is allowed to be unsure. It
+says: eighty three percent yellow,
+
+10
+00:00:38,548 --> 00:00:43,013
+seventeen percent purple. And yellow is
+the right answer.
+
+11
+00:00:43,613 --> 00:00:48,266
+It also handles stretched, tilted groups
+that K-Means slices the wrong way. Then
+
+12
+00:00:48,266 --> 00:00:52,920
+we'll learn to grade any clustering, and
+catch the grades lying.
+
+13
+00:00:54,420 --> 00:00:59,160
+Last time, in episode 17, you built a
+dendrogram with hierarchical clustering
+
+14
+00:00:59,160 --> 00:01:03,901
+and found odd-shaped clusters and noise
+with DBSCAN.
+
+15
+00:01:04,501 --> 00:01:07,505
+Today, we let points belong to more than
+one cluster.
+
+16
+00:01:08,605 --> 00:01:12,188
+By the end, you'll know hard clusters from
+soft ones, and how a Gaussian mixture sees
+
+17
+00:01:12,188 --> 00:01:15,770
+your data as a pile of bells.
+
+18
+00:01:16,245 --> 00:01:20,803
+You'll watch the E M algorithm fit those
+bells, step by step. Then you'll grade
+
+19
+00:01:20,803 --> 00:01:25,361
+clusterings with two scores, and learn
+when not to trust them.
+
+20
+00:01:28,911 --> 00:01:32,938
+Meera runs a café. Someone tipped all her
+cups into one box: small tea cups and big
+
+21
+00:01:32,938 --> 00:01:36,964
+coffee mugs, fifty in total.
+
+22
+00:01:37,564 --> 00:01:41,208
+She measures how much each one holds, in
+millilitres, and lines them up. Small ones
+
+23
+00:01:41,208 --> 00:01:44,852
+on the left, big ones on the right.
+
+24
+00:01:45,452 --> 00:01:48,424
+Two groups, easy. Tea cups around one
+hundred and fifty. Mugs around three
+
+25
+00:01:48,424 --> 00:01:51,397
+hundred and twenty.
+
+26
+00:01:51,997 --> 00:01:56,108
+But here's a cup that holds two hundred
+and twenty. Tea cup, or mug?
+
+27
+00:01:56,708 --> 00:02:00,350
+Hard clustering, like K-Means, gives every
+point exactly one team. Two twenty: tea
+
+28
+00:02:00,350 --> 00:02:03,991
+cup. Final answer.
+
+29
+00:02:04,591 --> 00:02:08,757
+Which is a little unfair to a cup that is
+honestly somewhere in between.
+
+30
+00:02:09,357 --> 00:02:13,354
+Soft clustering gives every point a share
+of each team. Two twenty: sixty two
+
+31
+00:02:13,354 --> 00:02:17,350
+percent tea cup, thirty eight percent mug.
+
+32
+00:02:17,950 --> 00:02:22,704
+The shares always add up to one hundred
+percent. A cup deep inside a group gets
+
+33
+00:02:22,704 --> 00:02:27,458
+nearly one hundred percent there. A cup in
+the middle gets a split.
+
+34
+00:02:28,058 --> 00:02:31,836
+These shares are called memberships, or
+probabilities. They tell you where a point
+
+35
+00:02:31,836 --> 00:02:35,615
+goes, and also how sure the model is.
+
+36
+00:02:36,215 --> 00:02:41,226
+And "how sure" is often the most useful
+part. A customer who is ninety nine
+
+37
+00:02:41,226 --> 00:02:46,238
+percent bargain hunter needs different
+handling from one who's fifty fifty.
+
+38
+00:02:49,538 --> 00:02:52,547
+So where do those percentages come from?
+From bells.
+
+39
+00:02:53,147 --> 00:02:56,758
+Remember the bell curve from the maths
+series? The normal distribution, also
+
+40
+00:02:56,758 --> 00:03:00,370
+called a Gaussian. Most values sit near
+the middle, and fewer and fewer as you
+
+41
+00:03:00,370 --> 00:03:03,981
+move away.
+
+42
+00:03:04,581 --> 00:03:08,396
+A Gaussian mixture model, G M M for short,
+says: my data is a few bells added
+
+43
+00:03:08,396 --> 00:03:12,212
+together. One bell per cluster.
+
+44
+00:03:12,812 --> 00:03:17,339
+Each bell has three settings. A centre,
+where it peaks. A width, how spread out it
+
+45
+00:03:17,339 --> 00:03:21,866
+is. And a weight, how big a share of the
+data it owns.
+
+46
+00:03:22,466 --> 00:03:26,782
+For Meera's cups, the tea bell sits at one
+hundred and forty seven millilitres, about
+
+47
+00:03:26,782 --> 00:03:31,097
+twenty five wide, and owns sixty percent
+of the cups.
+
+48
+00:03:31,697 --> 00:03:34,954
+The mug bell sits at three hundred and
+nineteen, about thirty four wide, and owns
+
+49
+00:03:34,954 --> 00:03:38,210
+the other forty percent.
+
+50
+00:03:38,810 --> 00:03:41,660
+Add the two bells together, and you get
+the shape of the whole box. Two humps, one
+
+51
+00:03:41,660 --> 00:03:44,511
+per kind of cup.
+
+52
+00:03:45,111 --> 00:03:49,388
+Now the memberships. At two twenty, check
+how tall each bell is. The tea bell is a
+
+53
+00:03:49,388 --> 00:03:53,664
+little taller there. The mug bell is a
+little shorter.
+
+54
+00:03:54,264 --> 00:03:57,770
+Tea's share of the total height is sixty
+two percent. That's the membership.
+
+55
+00:03:57,770 --> 00:04:01,277
+Nothing magic, just comparing heights.
+
+56
+00:04:01,877 --> 00:04:04,950
+In two dimensions, a bell becomes a hill.
+Look at the hill from above, and its
+
+57
+00:04:04,950 --> 00:04:08,023
+outline is an ellipse.
+
+58
+00:04:08,623 --> 00:04:12,442
+Points near the top of the hill belong to
+it strongly. Points out on the slopes,
+
+59
+00:04:12,442 --> 00:04:16,261
+less so, and they start listening to the
+next hill.
+
+60
+00:04:16,861 --> 00:04:20,690
+An ellipse can be round, or stretched, or
+tilted. K-Means only does round. That's
+
+61
+00:04:20,690 --> 00:04:24,519
+the whole advantage, in one picture.
+
+62
+00:04:27,819 --> 00:04:31,792
+Okay, but how do we find the bells? It's a
+chicken and egg problem.
+
+63
+00:04:32,392 --> 00:04:36,241
+If you knew which cups are tea cups,
+fitting the tea bell is easy. Their
+
+64
+00:04:36,241 --> 00:04:40,090
+average gives the centre, and their spread
+gives the width.
+
+65
+00:04:40,690 --> 00:04:43,145
+And if you knew the bells, the memberships
+are easy. Just compare heights, like we
+
+66
+00:04:43,145 --> 00:04:45,601
+did.
+
+67
+00:04:46,201 --> 00:04:49,082
+But you know neither. So you do what every
+student does in an exam. Guess, then fix
+
+68
+00:04:49,082 --> 00:04:51,962
+the guess.
+
+69
+00:04:52,562 --> 00:04:55,906
+Step zero: put two bells anywhere. Here,
+centres at one eighty and two thirty.
+
+70
+00:04:55,906 --> 00:04:59,250
+Wide, lazy bells.
+
+71
+00:04:59,850 --> 00:05:04,859
+The E step, for expectation: with these
+bells, work out every cup's memberships.
+
+72
+00:05:05,459 --> 00:05:09,250
+The M step, for maximisation: refit each
+bell using every cup, weighted by its
+
+73
+00:05:09,250 --> 00:05:13,042
+membership. A cup that's ninety percent
+tea counts ninety percent toward the tea
+
+74
+00:05:13,042 --> 00:05:16,833
+bell.
+
+75
+00:05:17,433 --> 00:05:22,722
+After one round, the centres move to one
+sixty nine and two sixty. Again: one fifty
+
+76
+00:05:22,722 --> 00:05:28,011
+nine and two sixty eight. Again: one forty
+nine and two eighty.
+
+77
+00:05:28,611 --> 00:05:32,107
+After about eight rounds, they settle at
+one forty seven and three nineteen, and
+
+78
+00:05:32,107 --> 00:05:35,604
+nothing moves anymore. Done.
+
+79
+00:05:36,204 --> 00:05:38,940
+Each round, the fit gets better or stays
+the same. It never gets worse. Sound
+
+80
+00:05:38,940 --> 00:05:41,676
+familiar?
+
+81
+00:05:42,276 --> 00:05:46,432
+K-Means does the same dance: assign, then
+update. It's E M with hard memberships and
+
+82
+00:05:46,432 --> 00:05:50,588
+round bells of equal size.
+
+83
+00:05:51,188 --> 00:05:54,043
+And like K-Means, a bad start can get
+stuck. So we try a few starts, and keep
+
+84
+00:05:54,043 --> 00:05:56,898
+the best one.
+
+85
+00:05:57,498 --> 00:06:00,023
+Now a real test. Three groups, but
+stretched and tilted, like someone sat on
+
+86
+00:06:00,023 --> 00:06:02,547
+them.
+
+87
+00:06:03,147 --> 00:06:07,631
+We made this data ourselves, so we
+secretly know the true groups. A match
+
+88
+00:06:07,631 --> 00:06:12,115
+score of one means perfect. Zero means no
+better than random.
+
+89
+00:06:12,715 --> 00:06:17,301
+K-Means draws straight borders between
+round zones, so it slices right across the
+
+90
+00:06:17,301 --> 00:06:21,887
+stretched groups. Match with the truth:
+only point five eight.
+
+91
+00:06:22,487 --> 00:06:26,507
+Now G M M. It starts with three guessed
+ellipses. Watch them move, stretch and
+
+92
+00:06:26,507 --> 00:06:30,526
+tilt, round after round. The colours
+change gradually, because memberships are
+
+93
+00:06:30,526 --> 00:06:34,546
+soft.
+
+94
+00:06:35,146 --> 00:06:38,836
+Two of the groups sit close together. At
+first one ellipse tries to cover both, and
+
+95
+00:06:38,836 --> 00:06:42,526
+it takes a while to share the work out.
+
+96
+00:06:43,001 --> 00:06:45,463
+Like two flatmates and one set of chores.
+
+97
+00:06:46,063 --> 00:06:49,431
+After about twenty rounds, each ellipse
+wraps one stretched group. Match with the
+
+98
+00:06:49,431 --> 00:06:52,799
+truth: one. Perfect.
+
+99
+00:06:56,099 --> 00:07:00,174
+That match score was cheating, though. In
+real life, nobody hands you the true
+
+100
+00:07:00,174 --> 00:07:04,248
+groups. That's the whole point of
+unsupervised learning.
+
+101
+00:07:04,848 --> 00:07:08,462
+So how do you grade clusters with no
+answer key? You check that each cluster is
+
+102
+00:07:08,462 --> 00:07:12,077
+tight inside, and far from the others.
+
+103
+00:07:12,677 --> 00:07:16,216
+The silhouette score from episode sixteen
+does that. For each point, a is the
+
+104
+00:07:16,216 --> 00:07:19,756
+average distance at home, and b is the
+average distance to the nearest other
+
+105
+00:07:19,756 --> 00:07:23,295
+cluster.
+
+106
+00:07:23,895 --> 00:07:29,076
+Near one: comfortably home. Near zero:
+sitting on the fence. Below zero: probably
+
+107
+00:07:29,076 --> 00:07:34,256
+in the wrong cluster. Average it over all
+points, and higher is better.
+
+108
+00:07:34,856 --> 00:07:37,806
+The second score is the Davies Bouldin
+index. It looks at whole clusters, not
+
+109
+00:07:37,806 --> 00:07:40,756
+single points.
+
+110
+00:07:41,356 --> 00:07:43,926
+For each cluster, measure its spread: the
+average distance from its points to its
+
+111
+00:07:43,926 --> 00:07:46,495
+centre.
+
+112
+00:07:47,095 --> 00:07:50,902
+For each pair of clusters, add their
+spreads, and divide by the distance
+
+113
+00:07:50,902 --> 00:07:54,709
+between their centres. Big spreads and
+close together: bad. Small spreads and far
+
+114
+00:07:54,709 --> 00:07:58,516
+apart: good.
+
+115
+00:07:59,116 --> 00:08:02,253
+In plain words: how much do these two
+clusters blur into each other, compared to
+
+116
+00:08:02,253 --> 00:08:05,390
+how far apart they are?
+
+117
+00:08:05,990 --> 00:08:11,024
+Let's do one by hand. Cluster A has a
+spread of one. B has two. C has one.
+
+118
+00:08:11,624 --> 00:08:17,193
+A and B are six apart: one plus two, over
+six, is point five. B and C are four
+
+119
+00:08:17,193 --> 00:08:22,762
+apart: point seven five. A and C are eight
+apart: point two five.
+
+120
+00:08:23,362 --> 00:08:27,759
+Each cluster keeps its worst pair. A's
+worst is point five. B's worst is point
+
+121
+00:08:27,759 --> 00:08:32,156
+seven five, and so is C's, both with B.
+
+122
+00:08:32,756 --> 00:08:36,620
+Average those three: point six seven.
+That's the Davies Bouldin index. Lower is
+
+123
+00:08:36,620 --> 00:08:40,483
+better, and zero would be perfect.
+
+124
+00:08:41,083 --> 00:08:44,522
+So silhouette, higher is better. Davies
+Bouldin, lower is better. I'm sure they
+
+125
+00:08:44,522 --> 00:08:47,961
+did that just to keep you awake.
+
+126
+00:08:51,261 --> 00:08:54,366
+Let's grade everything on those stretched
+groups. We secretly know the truth here,
+
+127
+00:08:54,366 --> 00:08:57,470
+so we can check the graders.
+
+128
+00:08:58,070 --> 00:09:01,462
+K-Means: silhouette point five one, Davies
+Bouldin point seven one. Truth match:
+
+129
+00:09:01,462 --> 00:09:04,853
+point five eight.
+
+130
+00:09:05,453 --> 00:09:09,535
+G M M: silhouette point four six, Davies
+Bouldin point eight nine. Worse on both
+
+131
+00:09:09,535 --> 00:09:13,617
+scores. But truth match: one.
+
+132
+00:09:14,217 --> 00:09:19,099
+DBSCAN with eps point four: three
+clusters, four noise points, and a truth
+
+133
+00:09:19,099 --> 00:09:23,981
+match of point nine nine. Its scores also
+lose to K-Means.
+
+134
+00:09:24,581 --> 00:09:28,578
+And DBSCAN with eps point five glues two
+groups into one. Only two clusters. Truth
+
+135
+00:09:28,578 --> 00:09:32,575
+match: point five seven.
+
+136
+00:09:33,175 --> 00:09:37,387
+Yet it gets the best silhouette, point six
+three, and the best Davies Bouldin, point
+
+137
+00:09:37,387 --> 00:09:41,599
+four eight. The wrong answer wins both
+prizes.
+
+138
+00:09:42,199 --> 00:09:45,990
+Why? Both scores love round blobs with big
+gaps. Stretched groups look messy to them,
+
+139
+00:09:45,990 --> 00:09:49,782
+even when the clustering is right.
+
+140
+00:09:50,382 --> 00:09:53,122
+So treat these scores like a weather
+forecast. Worth checking, but look out of
+
+141
+00:09:53,122 --> 00:09:55,862
+the window too.
+
+142
+00:09:56,462 --> 00:10:00,430
+Plot the clusters. Ask if they make sense
+for your problem. And if you have even a
+
+143
+00:10:00,430 --> 00:10:04,398
+few labelled examples, check against
+those.
+
+144
+00:10:04,998 --> 00:10:09,411
+The scores are great for comparing
+settings of one method, like K equals
+
+145
+00:10:09,411 --> 00:10:13,824
+three versus four. They're weaker at
+comparing different methods.
+
+146
+00:10:14,424 --> 00:10:19,638
+Quick guide. Round blobs: K-Means.
+Stretched or overlapping groups, or you
+
+147
+00:10:19,638 --> 00:10:24,851
+need "how sure": G M M. Odd shapes and
+noise: DBSCAN.
+
+148
+00:10:25,951 --> 00:10:29,286
+Your turn. Make three blobs, then stretch
+them by multiplying with a small matrix.
+
+149
+00:10:29,286 --> 00:10:32,622
+That's the at sign.
+
+150
+00:10:33,222 --> 00:10:35,623
+Fit a Gaussian mixture with three
+components, and print the memberships of
+
+151
+00:10:35,623 --> 00:10:38,024
+four points.
+
+152
+00:10:38,624 --> 00:10:42,882
+The first three are one hundred percent
+sure. The fourth is eighty three percent
+
+153
+00:10:42,882 --> 00:10:47,140
+one cluster, seventeen percent another. A
+fence sitter.
+
+154
+00:10:47,740 --> 00:10:51,190
+Then loop over K-Means and G M M, and
+print the silhouette, the Davies Bouldin
+
+155
+00:10:51,190 --> 00:10:54,640
+index, and the truth match.
+
+156
+00:10:55,240 --> 00:10:59,176
+K-Means: point five one, point seven one,
+point five eight. G M M: point four six,
+
+157
+00:10:59,176 --> 00:11:03,111
+point eight nine, one.
+
+158
+00:11:03,711 --> 00:11:09,026
+G M M loses on both scores and wins on the
+truth. Exactly what we saw.
+
+159
+00:11:09,626 --> 00:11:15,146
+Your turn: try two components, then four,
+and see which one the scores pick. Then
+
+160
+00:11:15,146 --> 00:11:20,665
+set the covariance type to spherical, and
+watch G M M fail just like K-Means.
+
+161
+00:11:24,215 --> 00:11:25,105
+Quick recap.
+
+162
+00:11:25,580 --> 00:11:29,804
+A Gaussian mixture sees data as a few
+bells added together, and gives every
+
+163
+00:11:29,804 --> 00:11:34,029
+point soft memberships that add up to one
+hundred percent.
+
+164
+00:11:34,629 --> 00:11:38,410
+E M fits it. The E step works out
+memberships, and the M step refits the
+
+165
+00:11:38,410 --> 00:11:42,192
+bells. Repeat until nothing moves.
+
+166
+00:11:42,792 --> 00:11:47,278
+Grade clusters with silhouette, where
+higher is better, and Davies Bouldin,
+
+167
+00:11:47,278 --> 00:11:51,763
+where lower is better. Both love round
+blobs, so check the plot too.
+
+168
+00:11:52,363 --> 00:11:53,381
+Here's your task.
+
+169
+00:11:54,356 --> 00:11:58,754
+Take last episode's two moons, and fit a G
+M M with two components. Colour each point
+
+170
+00:11:58,754 --> 00:12:03,153
+by its membership, and find where it's
+unsure.
+
+171
+00:12:04,003 --> 00:12:07,435
+Next episode: PCA and SVD in practice.
+
+172
+00:12:08,035 --> 00:12:08,874
+See you soon.
