@@ -16,7 +16,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 19 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 20 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 2 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
@@ -51,7 +51,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 17 | Hierarchical clustering and DBSCAN | 12:24 | [Watch](Data-Science/ep17-hierarchical-clustering-and-dbscan.mp4) | [srt](Data-Science/subtitles/ep17-hierarchical-clustering-and-dbscan.srt) |
 | 18 | Gaussian mixture models and cluster validation | 12:12 | [Watch](Data-Science/ep18-gaussian-mixture-models-and-cluster-validation.mp4) | [srt](Data-Science/subtitles/ep18-gaussian-mixture-models-and-cluster-validation.srt) |
 | 19 | PCA and SVD in practice: scree plots and reconstruction error | 12:07 | [Watch](Data-Science/ep19-pca-and-svd-in-practice.mp4) | [srt](Data-Science/subtitles/ep19-pca-and-svd-in-practice.srt) |
-| 20 | t-SNE and UMAP: drawing high-dimensional data | ~13 min | coming soon |  |
+| 20 | t-SNE and UMAP: drawing high-dimensional data | 12:01 | [Watch](Data-Science/ep20-t-sne-and-umap.mp4) | [srt](Data-Science/subtitles/ep20-t-sne-and-umap.srt) |
 | 21 | Anomaly detection: z-scores, IQR and Isolation Forest | ~13 min | coming soon |  |
 | 22 | Association rules: market baskets, Apriori and FP-Growth | ~15 min | coming soon |  |
 | 23 | Hyperparameter tuning: grid search, random search and Optuna | ~14 min | coming soon |  |

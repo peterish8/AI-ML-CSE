@@ -1,0 +1,776 @@
+1
+00:00:00,600 --> 00:00:04,732
+You've seen these pictures. A dark
+background, thousands of dots, grouped
+
+2
+00:00:04,732 --> 00:00:08,863
+into little glowing islands. Every A I
+demo has one.
+
+3
+00:00:09,338 --> 00:00:13,248
+Here's one made from the handwritten
+digits we squeezed last time. Each dot is
+
+4
+00:00:13,248 --> 00:00:17,159
+one image, coloured by which digit it is.
+
+5
+00:00:17,759 --> 00:00:21,732
+Ten islands, one per digit. Sixty four
+numbers per image, drawn on a flat screen,
+
+6
+00:00:21,732 --> 00:00:25,706
+and the digits still find each other.
+
+7
+00:00:26,306 --> 00:00:29,776
+Last episode, PCA drew the same data with
+two numbers per image. Here's what that
+
+8
+00:00:29,776 --> 00:00:33,245
+looked like. A smudge.
+
+9
+00:00:33,845 --> 00:00:38,969
+Today's methods are made for exactly this:
+pictures of data. They're beautiful.
+
+10
+00:00:38,969 --> 00:00:44,093
+They're also very easy to misread, and
+people misread them all the time.
+
+11
+00:00:44,693 --> 00:00:48,217
+Today, we learn t-SNE and UMAP, how they
+draw high dimensional data, and how to
+
+12
+00:00:48,217 --> 00:00:51,741
+read their pictures honestly.
+
+13
+00:00:53,241 --> 00:00:58,122
+Last time, in episode 19, you applied PCA
+to real data, read a scree plot, measured
+
+14
+00:00:58,122 --> 00:01:03,003
+reconstruction error, and linked it to
+SVD.
+
+15
+00:01:03,603 --> 00:01:08,448
+Today, we draw high-dimensional data in
+2D, and learn to read it honestly.
+
+16
+00:01:09,548 --> 00:01:13,330
+By the end, you'll know why PCA's straight
+lines miss curvy structure, and how t-SNE
+
+17
+00:01:13,330 --> 00:01:17,113
+keeps neighbours together instead.
+
+18
+00:01:17,588 --> 00:01:21,380
+You'll learn what perplexity does, three
+things a t-SNE picture can't tell you, and
+
+19
+00:01:21,380 --> 00:01:25,173
+how UMAP does the same job faster.
+
+20
+00:01:28,723 --> 00:01:30,595
+First, why wasn't PCA enough?
+
+21
+00:01:31,070 --> 00:01:35,177
+Remember what PCA does. It finds the most
+spread out directions, and slides every
+
+22
+00:01:35,177 --> 00:01:39,284
+point onto them. Straight lines only.
+
+23
+00:01:39,884 --> 00:01:44,621
+Think of it as a torch. Shine it on the
+data, and PCA keeps the shadow.
+
+24
+00:01:45,221 --> 00:01:48,611
+PCA is still great for squeezing data
+before a model. It is just a poor artist
+
+25
+00:01:48,611 --> 00:01:52,001
+when the data curls up.
+
+26
+00:01:52,601 --> 00:01:57,598
+Now here's some data that's curled up,
+like a yoga mat rolled into a spiral. The
+
+27
+00:01:57,598 --> 00:02:02,595
+colour shows where each point sits along
+the mat, from one end to the other.
+
+28
+00:02:03,195 --> 00:02:05,580
+Shine the torch from any side, and the
+shadow piles the layers on top of each
+
+29
+00:02:05,580 --> 00:02:07,966
+other.
+
+30
+00:02:08,566 --> 00:02:12,613
+Points from the start of the mat land
+right next to points from the end. Real
+
+31
+00:02:12,613 --> 00:02:16,660
+neighbours get split up, and strangers get
+pushed together.
+
+32
+00:02:17,260 --> 00:02:20,984
+What we want is different. Unroll the mat.
+Keep each point next to its real
+
+33
+00:02:20,984 --> 00:02:24,707
+neighbours, and forget about straight
+lines.
+
+34
+00:02:25,307 --> 00:02:28,333
+Our digits have the same problem, just in
+sixty four dimensions instead of two. The
+
+35
+00:02:28,333 --> 00:02:31,359
+data bends.
+
+36
+00:02:31,959 --> 00:02:37,093
+Here's a test. For each image, find the
+nearest dot on the picture. Is it the same
+
+37
+00:02:37,093 --> 00:02:42,227
+digit? On PCA's picture, only fifty nine
+percent of the time.
+
+38
+00:02:42,827 --> 00:02:46,725
+On today's picture, ninety nine percent.
+Same data, same flat screen. The
+
+39
+00:02:46,725 --> 00:02:50,623
+difference is what each method tries to
+keep.
+
+40
+00:02:51,223 --> 00:02:54,806
+Keep that test in mind. We will run it
+ourselves at the end.
+
+41
+00:02:57,606 --> 00:03:02,512
+That picture was made with t-SNE. The full
+name is a mouthful: t distributed
+
+42
+00:03:02,512 --> 00:03:07,417
+stochastic neighbour embedding. Let's take
+it apart in three steps.
+
+43
+00:03:08,017 --> 00:03:12,403
+Step one, in the original data. Each point
+makes a list of friends. Close points get
+
+44
+00:03:12,403 --> 00:03:16,789
+a big friendship score. Far points get
+almost nothing.
+
+45
+00:03:17,389 --> 00:03:21,802
+The scores come from a bell curve centred
+on the point. Right next door: high. A bit
+
+46
+00:03:21,802 --> 00:03:26,214
+further: lower. Across the room: almost
+zero.
+
+47
+00:03:26,814 --> 00:03:31,041
+Then the scores become shares that add up
+to one. So this point says: Kavya is forty
+
+48
+00:03:31,041 --> 00:03:35,269
+percent my friend, Arjun thirty, and so
+on.
+
+49
+00:03:35,869 --> 00:03:41,382
+Friendship is not fair, by the way. Kavya
+might be forty percent my friend while I
+
+50
+00:03:41,382 --> 00:03:46,896
+am only ten percent hers, because she has
+closer neighbours. t-SNE averages the two.
+
+51
+00:03:47,496 --> 00:03:51,961
+Step two. Throw all the points onto a flat
+page, at random. Work out the same
+
+52
+00:03:51,961 --> 00:03:56,425
+friendship shares again, but from
+distances on the page.
+
+53
+00:03:57,025 --> 00:03:59,559
+At first, the page is a mess. The page
+friendships don't match the real ones at
+
+54
+00:03:59,559 --> 00:04:02,093
+all.
+
+55
+00:04:02,693 --> 00:04:07,338
+Step three. Nudge the points. Two real
+friends too far apart on the page? Pull
+
+56
+00:04:07,338 --> 00:04:11,982
+them closer. Two strangers too close? Push
+them apart.
+
+57
+00:04:12,582 --> 00:04:15,679
+Repeat about a thousand times, until the
+page friendships match the real ones as
+
+58
+00:04:15,679 --> 00:04:18,776
+well as they can.
+
+59
+00:04:19,376 --> 00:04:23,806
+One more trick, and it's the "t" in the
+name. On the page, friendship is measured
+
+60
+00:04:23,806 --> 00:04:28,235
+with a fatter curve, the t distribution,
+instead of the bell.
+
+61
+00:04:28,835 --> 00:04:32,454
+Why? Sixty four dimensions have far more
+room than a flat page. Squeeze everyone
+
+62
+00:04:32,454 --> 00:04:36,072
+onto a page and the crowd gets crushed,
+like a whole wedding trying to fit in one
+
+63
+00:04:36,072 --> 00:04:39,691
+lift.
+
+64
+00:04:40,291 --> 00:04:44,598
+The fat tails let fairly far points sit
+far apart on the page. So the islands
+
+65
+00:04:44,598 --> 00:04:48,905
+separate cleanly, instead of melting into
+one blob.
+
+66
+00:04:49,505 --> 00:04:53,216
+And that's t-SNE. It doesn't care about
+straight lines, or the big picture. It
+
+67
+00:04:53,216 --> 00:04:56,926
+cares about one thing: who your neighbours
+are.
+
+68
+00:04:57,526 --> 00:05:01,558
+It is a bit like seating guests at that
+wedding. Nobody cares where the tables sit
+
+69
+00:05:01,558 --> 00:05:05,591
+in the hall. Everyone cares who sits next
+to whom.
+
+70
+00:05:08,391 --> 00:05:12,136
+t-SNE has one knob you'll actually touch.
+It's called perplexity, which is a very
+
+71
+00:05:12,136 --> 00:05:15,880
+dramatic name for a simple thing.
+
+72
+00:05:16,480 --> 00:05:20,258
+Perplexity is roughly how many neighbours
+each point pays attention to. It sets how
+
+73
+00:05:20,258 --> 00:05:24,036
+wide each point's bell curve is.
+
+74
+00:05:24,636 --> 00:05:28,596
+Small perplexity: each point only cares
+about its few closest friends. Big
+
+75
+00:05:28,596 --> 00:05:32,557
+perplexity: it listens to a bigger crowd.
+
+76
+00:05:33,157 --> 00:05:36,842
+Here are the digits at perplexity two.
+Lots of small clumps, like a party where
+
+77
+00:05:36,842 --> 00:05:40,528
+everyone only talks to their best friend.
+
+78
+00:05:41,128 --> 00:05:46,502
+At five, the islands start to form. At
+thirty, the default, ten clean islands.
+
+79
+00:05:47,102 --> 00:05:49,948
+At a hundred, every point listens to a
+hundred others, and the islands pull in
+
+80
+00:05:49,948 --> 00:05:52,794
+closer together.
+
+81
+00:05:53,394 --> 00:05:58,376
+But the nearest neighbour test barely
+moved: ninety eight or ninety nine percent
+
+82
+00:05:58,376 --> 00:06:03,358
+every time. The neighbours are kept. What
+changes is how the picture looks.
+
+83
+00:06:03,958 --> 00:06:07,784
+The usual advice: try a few values between
+five and fifty, and compare. And keep it
+
+84
+00:06:07,784 --> 00:06:11,609
+well below the number of points.
+
+85
+00:06:12,209 --> 00:06:15,274
+And if a pattern only shows up at one
+perplexity, and vanishes at the others, do
+
+86
+00:06:15,274 --> 00:06:18,340
+not trust that pattern.
+
+87
+00:06:18,940 --> 00:06:23,030
+One honest warning. On these eighteen
+hundred images, t-SNE took nearly two
+
+88
+00:06:23,030 --> 00:06:27,120
+minutes. On a million rows, plan a long
+lunch.
+
+89
+00:06:29,920 --> 00:06:34,039
+Now the most important part. What can a
+t-SNE picture not tell you?
+
+90
+00:06:34,639 --> 00:06:39,007
+Let's test it on data where we know the
+answer. Three groups in ten dimensions.
+
+91
+00:06:39,007 --> 00:06:43,375
+Group A is tight. Group B is six times
+more spread out.
+
+92
+00:06:43,975 --> 00:06:48,085
+Group C is tight too, and far away. A and
+B are about twelve apart. C is sixty away
+
+93
+00:06:48,085 --> 00:06:52,195
+from A: the farthest pair by a mile.
+
+94
+00:06:52,795 --> 00:06:57,180
+Here's t-SNE's picture. Lesson one: all
+three groups came out the same size. B was
+
+95
+00:06:57,180 --> 00:07:01,566
+six times wider. On the page, it isn't.
+
+96
+00:07:02,166 --> 00:07:05,306
+t-SNE stretches tight groups and shrinks
+loose ones. So the size of an island means
+
+97
+00:07:05,306 --> 00:07:08,445
+almost nothing.
+
+98
+00:07:09,045 --> 00:07:12,312
+A tight group of ten people and a loose
+group of a thousand can come out looking
+
+99
+00:07:12,312 --> 00:07:15,579
+exactly the same size.
+
+100
+00:07:16,179 --> 00:07:20,842
+Lesson two: the gaps. C was farthest from
+A. On the page, C sits closer to A than to
+
+101
+00:07:20,842 --> 00:07:25,506
+B. The distances between islands got
+shuffled.
+
+102
+00:07:26,106 --> 00:07:29,472
+So never say "these two islands are far
+apart, so they must be very different".
+
+103
+00:07:29,472 --> 00:07:32,837
+The page can't promise that.
+
+104
+00:07:33,437 --> 00:07:37,704
+Lesson three: start it from a random
+layout with a different seed, and you get
+
+105
+00:07:37,704 --> 00:07:41,971
+a different picture. Same groups, but
+flipped and moved around.
+
+106
+00:07:42,571 --> 00:07:47,106
+Scikit-learn now starts from PCA by
+default, so the same code gives the same
+
+107
+00:07:47,106 --> 00:07:51,642
+picture every run. But it's still one
+layout out of many.
+
+108
+00:07:52,242 --> 00:07:55,781
+So what can you trust? Who sits next to
+whom. Points that share an island are
+
+109
+00:07:55,781 --> 00:07:59,320
+probably similar in the real data.
+
+110
+00:07:59,920 --> 00:08:03,022
+And never feed t-SNE's two numbers into a
+model as features. They're for looking,
+
+111
+00:08:03,022 --> 00:08:06,123
+not for measuring.
+
+112
+00:08:06,723 --> 00:08:09,810
+Think of it as a map drawn by a friend
+who's great at "who lives near whom", and
+
+113
+00:08:09,810 --> 00:08:12,896
+hopeless at distances.
+
+114
+00:08:13,496 --> 00:08:17,648
+So if someone shows you a t-SNE picture
+and says cluster C is twice as big, smile,
+
+115
+00:08:17,648 --> 00:08:21,800
+nod, and ask for the real numbers.
+
+116
+00:08:24,600 --> 00:08:28,709
+Now, UMAP. Uniform manifold approximation
+and projection. Again, a long name for a
+
+117
+00:08:28,709 --> 00:08:32,818
+fairly simple idea.
+
+118
+00:08:33,418 --> 00:08:38,232
+Step one: for every point, find its
+nearest neighbours, fifteen by default,
+
+119
+00:08:38,232 --> 00:08:43,045
+and tie them together with strings. You
+get a net, called a neighbour graph.
+
+120
+00:08:43,645 --> 00:08:47,410
+Step two: lay that net flat on a page.
+Points joined by a string pull together.
+
+121
+00:08:47,410 --> 00:08:51,176
+Points with no string push apart.
+
+122
+00:08:51,776 --> 00:08:54,358
+Like dropping a tangled fishing net on the
+floor and spreading it out until it lies
+
+123
+00:08:54,358 --> 00:08:56,941
+flat.
+
+124
+00:08:57,541 --> 00:09:00,851
+Here's a toy version on our rolled up mat.
+Strings join each point only to its
+
+125
+00:09:00,851 --> 00:09:04,161
+neighbours along the mat.
+
+126
+00:09:04,761 --> 00:09:07,866
+Now lay the net flat. The mat unrolls,
+because no string ever crossed from one
+
+127
+00:09:07,866 --> 00:09:10,972
+layer to the next.
+
+128
+00:09:11,572 --> 00:09:14,687
+That sounds a lot like t-SNE, and the
+pictures often look alike. So why use it?
+
+129
+00:09:14,687 --> 00:09:17,802
+Three reasons.
+
+130
+00:09:18,402 --> 00:09:23,493
+One: it's usually much faster, so it copes
+with big datasets. Two: it tends to keep
+
+131
+00:09:23,493 --> 00:09:28,583
+more of the big picture, so the layout of
+the islands means a bit more.
+
+132
+00:09:29,183 --> 00:09:33,164
+Three: once fitted, it can place new
+points on the same map. t-SNE can't. New
+
+133
+00:09:33,164 --> 00:09:37,146
+data means drawing the whole picture
+again.
+
+134
+00:09:37,746 --> 00:09:42,700
+That makes UMAP handy in real systems,
+where new rows keep arriving every day.
+
+135
+00:09:43,300 --> 00:09:47,013
+Its two knobs: n neighbours, which works
+like perplexity, and min dist, which sets
+
+136
+00:09:47,013 --> 00:09:50,726
+how tightly points may pack together.
+
+137
+00:09:51,326 --> 00:09:55,136
+The warnings still apply. Sizes and gaps
+are more honest than t-SNE's, but still
+
+138
+00:09:55,136 --> 00:09:58,946
+nothing to measure with a ruler.
+
+139
+00:09:59,546 --> 00:10:04,689
+UMAP isn't part of scikit-learn. It lives
+in its own package, called umap learn.
+
+140
+00:10:04,689 --> 00:10:09,832
+Install it once, and it works like the
+rest: fit, then transform.
+
+141
+00:10:10,432 --> 00:10:15,548
+A popular trick: squeeze the data with PCA
+to about fifty numbers first, then run
+
+142
+00:10:15,548 --> 00:10:20,665
+t-SNE or UMAP on those. It is faster, and
+often cleaner.
+
+143
+00:10:23,465 --> 00:10:28,795
+Your turn. Open a notebook. We'll draw the
+digits two ways, and test both pictures.
+
+144
+00:10:29,395 --> 00:10:32,596
+Load the digits. Squeeze them to two
+numbers with PCA, then with t-SNE at
+
+145
+00:10:32,596 --> 00:10:35,797
+perplexity thirty.
+
+146
+00:10:36,397 --> 00:10:40,302
+This little function is our nearest
+neighbour test. For every point, find its
+
+147
+00:10:40,302 --> 00:10:44,208
+closest dot, and check whether it's the
+same digit.
+
+148
+00:10:44,808 --> 00:10:49,166
+Run it. PCA keeps fifty nine percent.
+t-SNE keeps ninety nine. The original
+
+149
+00:10:49,166 --> 00:10:53,525
+sixty four numbers also give ninety nine.
+
+150
+00:10:54,125 --> 00:10:57,874
+The last two lines draw the picture: ten
+coloured islands. It takes a minute or
+
+151
+00:10:57,874 --> 00:11:01,623
+two, so this is a good time to stretch.
+
+152
+00:11:02,223 --> 00:11:06,280
+Your turn: try perplexity five, then a
+hundred, and compare. Then install umap
+
+153
+00:11:06,280 --> 00:11:10,336
+learn, and draw the same digits with UMAP.
+
+154
+00:11:13,886 --> 00:11:14,776
+Quick recap.
+
+155
+00:11:15,251 --> 00:11:18,970
+PCA keeps straight line shadows, so it can
+mash curved data together. t-SNE keeps
+
+156
+00:11:18,970 --> 00:11:22,690
+neighbours together instead.
+
+157
+00:11:23,290 --> 00:11:27,338
+Perplexity is roughly how many neighbours
+each point listens to. Try a few values,
+
+158
+00:11:27,338 --> 00:11:31,385
+and never trust island sizes or gaps.
+
+159
+00:11:31,985 --> 00:11:35,088
+UMAP lays a neighbour graph flat. It's
+faster, keeps more of the big picture, and
+
+160
+00:11:35,088 --> 00:11:38,191
+can place new points.
+
+161
+00:11:38,791 --> 00:11:39,809
+Here's your task.
+
+162
+00:11:40,784 --> 00:11:45,932
+Load the wine dataset from scikit-learn,
+scale it, and draw it with PCA and with
+
+163
+00:11:45,932 --> 00:11:51,081
+t-SNE. Do the three wine types separate?
+Which picture shows it better?
+
+164
+00:11:51,931 --> 00:11:56,715
+Next episode: anomaly detection: finding
+the points that don't belong.
+
+165
+00:11:57,315 --> 00:11:58,154
+See you soon.
