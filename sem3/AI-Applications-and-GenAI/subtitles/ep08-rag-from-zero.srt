@@ -1,0 +1,437 @@
+1
+00:00:00,600 --> 00:00:04,068
+Ask a chatbot about your college's exam
+rules, and it will answer. Confidently.
+
+2
+00:00:04,068 --> 00:00:07,537
+And it will be making it up.
+
+3
+00:00:08,137 --> 00:00:11,772
+It never read your rulebook, so it writes
+rules that sound likely.
+
+4
+00:00:12,372 --> 00:00:15,812
+Now hand it the right page first, and it
+quotes the real rule. That trick is called
+
+5
+00:00:15,812 --> 00:00:19,252
+RAG, and today we build it.
+
+6
+00:00:20,752 --> 00:00:24,478
+Last time, in episode 7, you built a ReAct
+loop, chained prompts, and learned the
+
+7
+00:00:24,478 --> 00:00:28,204
+main failure modes and defences.
+
+8
+00:00:28,804 --> 00:00:31,892
+Today, we let a model answer from our own
+documents.
+
+9
+00:00:32,992 --> 00:00:37,585
+By the end, you'll know what RAG is, and
+the five steps every RAG app follows.
+
+10
+00:00:38,060 --> 00:00:41,365
+You'll run a tiny one yourself, and see
+the LangChain and Chroma version that
+
+11
+00:00:41,365 --> 00:00:44,670
+reads a real PDF.
+
+12
+00:00:48,220 --> 00:00:51,848
+RAG stands for retrieval augmented
+generation. Long name, simple idea.
+
+13
+00:00:51,848 --> 00:00:55,477
+Retrieve, then generate.
+
+14
+00:00:56,077 --> 00:00:59,784
+Think of an open book exam. You don't
+memorise the whole textbook. You find the
+
+15
+00:00:59,784 --> 00:01:03,492
+right page, then write your answer from
+it.
+
+16
+00:01:04,092 --> 00:01:07,185
+The model is the student. Your documents
+are the book. RAG is the part that finds
+
+17
+00:01:07,185 --> 00:01:10,279
+the right page.
+
+18
+00:01:10,879 --> 00:01:13,763
+Why not paste the whole rulebook into the
+prompt? For a ten page PDF, honestly, you
+
+19
+00:01:13,763 --> 00:01:16,647
+can.
+
+20
+00:01:17,247 --> 00:01:21,958
+But for five hundred pages, or every PDF
+your college ever made, it's slow, and you
+
+21
+00:01:21,958 --> 00:01:26,670
+pay for all those tokens on every single
+question.
+
+22
+00:01:27,145 --> 00:01:30,483
+And models get worse at finding one line
+in a huge pile.
+
+23
+00:01:31,083 --> 00:01:34,342
+So we send only the few pieces that
+matter. Bonus: the answer can point to
+
+24
+00:01:34,342 --> 00:01:37,602
+exactly where it came from.
+
+25
+00:01:40,902 --> 00:01:44,794
+Every RAG app has two halves. The setup,
+which you run once. And question time,
+
+26
+00:01:44,794 --> 00:01:48,686
+which runs every time someone asks.
+
+27
+00:01:49,286 --> 00:01:53,697
+Setup. Step one, load. Read the PDF into
+plain text.
+
+28
+00:01:54,297 --> 00:01:59,381
+Step two, chunk. Cut the text into small
+pieces, a paragraph or so each.
+
+29
+00:01:59,981 --> 00:02:03,948
+Step three, embed. Turn each chunk into a
+vector, exactly like episode five. Similar
+
+30
+00:02:03,948 --> 00:02:07,915
+meaning, nearby points.
+
+31
+00:02:08,515 --> 00:02:13,170
+Step four, store. Save those vectors in a
+vector database, like Chroma. It's a
+
+32
+00:02:13,170 --> 00:02:17,824
+database that's great at one question:
+what's closest to this?
+
+33
+00:02:18,424 --> 00:02:23,402
+Now, question time. Someone asks, can I
+bring a calculator to the exam?
+
+34
+00:02:24,002 --> 00:02:27,254
+We embed the question with the same model.
+It lands on the map, right next to the
+
+35
+00:02:27,254 --> 00:02:30,507
+chunks about the same thing.
+
+36
+00:02:31,107 --> 00:02:34,512
+Step five, retrieve. Grab the three
+closest chunks.
+
+37
+00:02:35,112 --> 00:02:39,560
+Paste them into the prompt with the
+question, and one rule: answer only from
+
+38
+00:02:39,560 --> 00:02:44,008
+this text. The model writes the answer.
+That's the generate part.
+
+39
+00:02:47,308 --> 00:02:49,781
+Three settings decide how well this works.
+
+40
+00:02:50,381 --> 00:02:53,428
+One, chunk size. Too big, and each chunk
+mixes many topics, so it matches
+
+41
+00:02:53,428 --> 00:02:56,475
+everything a little.
+
+42
+00:02:57,075 --> 00:03:00,388
+Too small, and a rule gets cut in half.
+The question finds the first half, and the
+
+43
+00:03:00,388 --> 00:03:03,700
+important bit is missing.
+
+44
+00:03:04,300 --> 00:03:07,551
+A few hundred tokens per chunk is a
+sensible start.
+
+45
+00:03:08,151 --> 00:03:12,297
+Two, overlap. Let neighbouring chunks
+share a few lines at their edges, so a
+
+46
+00:03:12,297 --> 00:03:16,443
+sentence cut at the border still appears
+whole in one of them.
+
+47
+00:03:17,043 --> 00:03:21,666
+Three, top k. How many chunks you fetch.
+Too few, and you miss the answer.
+
+48
+00:03:22,141 --> 00:03:27,015
+Too many, and you're back to a big, noisy
+prompt. Three to five is a good start.
+
+49
+00:03:27,615 --> 00:03:30,322
+There's no perfect number. Ask a few
+questions, look at what got retrieved, and
+
+50
+00:03:30,322 --> 00:03:33,030
+adjust.
+
+51
+00:03:36,330 --> 00:03:41,454
+Now the real version. LangChain is a
+Python library with ready made pieces for
+
+52
+00:03:41,454 --> 00:03:46,579
+each step. Chroma is a vector database
+that runs on your laptop.
+
+53
+00:03:47,179 --> 00:03:50,761
+Install the pieces with pip. These package
+names change now and then, so check the
+
+54
+00:03:50,761 --> 00:03:54,343
+LangChain docs if one fails.
+
+55
+00:03:54,943 --> 00:04:00,116
+Setup first. The PDF loader reads every
+page. The text splitter cuts them into
+
+56
+00:04:00,116 --> 00:04:05,289
+chunks of eight hundred characters, with a
+hundred characters of overlap.
+
+57
+00:04:05,889 --> 00:04:10,046
+The embedding model is a small free one
+that runs on your own computer. Chroma
+
+58
+00:04:10,046 --> 00:04:14,203
+from documents embeds every chunk and
+stores it.
+
+59
+00:04:14,803 --> 00:04:18,683
+Now the question. Similarity search with k
+equals three gives the three closest
+
+60
+00:04:18,683 --> 00:04:22,564
+chunks, each with its page number.
+
+61
+00:04:23,164 --> 00:04:27,696
+We join them into one block of context,
+and build the prompt. Answer only from
+
+62
+00:04:27,696 --> 00:04:32,229
+this text, cite the page, and if it isn't
+there, say you don't know.
+
+63
+00:04:32,829 --> 00:04:37,130
+Then the same Claude call from episode
+four. You'd get something like,
+
+64
+00:04:37,130 --> 00:04:41,432
+calculators are allowed if they're non
+programmable, page twelve.
+
+65
+00:04:44,732 --> 00:04:47,152
+One last habit. Don't just trust the
+answer. Print the chunks it retrieved,
+
+66
+00:04:47,152 --> 00:04:49,571
+too.
+
+67
+00:04:50,171 --> 00:04:54,348
+If the answer says non programmable, those
+words should be sitting right there in a
+
+68
+00:04:54,348 --> 00:04:58,525
+chunk. If they aren't, the model filled
+the gap from memory.
+
+69
+00:04:59,125 --> 00:05:03,443
+Then ask something the rulebook doesn't
+cover, like, what's on the canteen menu? A
+
+70
+00:05:03,443 --> 00:05:07,761
+good RAG app says, I don't know. A bad one
+invents a menu.
+
+71
+00:05:08,361 --> 00:05:11,466
+And when an answer is wrong, check
+retrieval first. Most of the time, the
+
+72
+00:05:11,466 --> 00:05:14,572
+right chunk was never fetched.
+
+73
+00:05:15,672 --> 00:05:20,908
+Your turn. Here's a tiny RAG you can run
+right now, with no downloads and no key.
+
+74
+00:05:21,508 --> 00:05:25,340
+Five rules from a pretend rulebook. Each
+rule is one chunk.
+
+75
+00:05:25,940 --> 00:05:31,227
+Our embedding is a toy. It counts the
+words a chunk uses, skipping short ones
+
+76
+00:05:31,227 --> 00:05:36,514
+like the and to. The idea is the same as a
+real model, just much dumber.
+
+77
+00:05:37,114 --> 00:05:41,044
+Cosine similarity from episode five scores
+the question against every chunk. Sort,
+
+78
+00:05:41,044 --> 00:05:44,973
+keep the top two, and print them.
+
+79
+00:05:45,573 --> 00:05:49,880
+Run it. The calculator rule comes first.
+Paste those two chunks, the question, and
+
+80
+00:05:49,880 --> 00:05:54,187
+the answer only rule into any chat
+assistant.
+
+81
+00:05:54,787 --> 00:05:59,544
+Now change the question to, can I keep my
+mobile? Every score is zero. Our toy
+
+82
+00:05:59,544 --> 00:06:04,302
+doesn't know a mobile is a phone. A real
+embedding model does.
+
+83
+00:06:07,852 --> 00:06:08,742
+Quick recap.
+
+84
+00:06:09,217 --> 00:06:11,542
+RAG means retrieve, then generate.
+
+85
+00:06:12,142 --> 00:06:14,577
+Load, chunk, embed, store, retrieve.
+
+86
+00:06:15,177 --> 00:06:17,765
+The vector database finds the closest
+chunks.
+
+87
+00:06:18,365 --> 00:06:19,383
+Here's your task.
+
+88
+00:06:20,358 --> 00:06:23,396
+Install LangChain and Chroma, and point
+the PDF version at your own syllabus or
+
+89
+00:06:23,396 --> 00:06:26,435
+rulebook.
+
+90
+00:06:26,910 --> 00:06:29,442
+Ask five questions, print the chunks it
+found, and check every answer against
+
+91
+00:06:29,442 --> 00:06:31,974
+them.
+
+92
+00:06:32,824 --> 00:06:38,222
+Next episode: AI workflows: chains in code
+and automations without code.
+
+93
+00:06:38,822 --> 00:06:39,663
+See you soon.

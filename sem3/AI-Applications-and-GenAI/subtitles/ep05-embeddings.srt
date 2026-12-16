@@ -1,0 +1,451 @@
+1
+00:00:00,600 --> 00:00:03,474
+King, minus man, plus woman. What do you
+get?
+
+2
+00:00:04,324 --> 00:00:08,097
+Queen. And that's not a riddle. It's real
+maths, done on words.
+
+3
+00:00:08,697 --> 00:00:12,277
+It works because a model can turn each
+word into a list of numbers. An arrow,
+
+4
+00:00:12,277 --> 00:00:15,857
+pointing somewhere in a space of meaning.
+
+5
+00:00:16,457 --> 00:00:20,328
+Those arrows are called embeddings.
+Search, recommendations, and the RAG apps
+
+6
+00:00:20,328 --> 00:00:24,198
+we build in episode eight all run on them.
+
+7
+00:00:25,698 --> 00:00:31,261
+Last time, in episode 4, you called the
+OpenAI and Anthropic APIs, streamed
+
+8
+00:00:31,261 --> 00:00:36,824
+replies, used a system prompt and tool
+use, and compared model families.
+
+9
+00:00:37,424 --> 00:00:41,955
+Today, we turn words and sentences into
+numbers that keep their meaning.
+
+10
+00:00:43,055 --> 00:00:46,021
+By the end, you'll know what an embedding
+is, and how word2vec found king minus man
+
+11
+00:00:46,021 --> 00:00:48,987
+plus woman.
+
+12
+00:00:49,462 --> 00:00:53,718
+You'll compare sentences with cosine
+similarity, see why the word bank gets two
+
+13
+00:00:53,718 --> 00:00:57,974
+different vectors, and find the closest
+sentence in code.
+
+14
+00:01:01,524 --> 00:01:05,507
+Computers only do numbers. So how do you
+turn a word into a number?
+
+15
+00:01:06,107 --> 00:01:11,327
+First idea. Give every word an ID. Cat is
+one, dog is two, car is three.
+
+16
+00:01:11,927 --> 00:01:15,523
+But those numbers mean nothing. Cat isn't
+closer to dog than to car. Two minus one
+
+17
+00:01:15,523 --> 00:01:19,118
+tells you nothing about pets.
+
+18
+00:01:19,718 --> 00:01:24,265
+What we want is this. Words with similar
+meanings should get similar numbers.
+
+19
+00:01:24,865 --> 00:01:29,443
+Picture a map. Cat, dog and cow sit
+together in one corner. Car, bus and bike
+
+20
+00:01:29,443 --> 00:01:34,021
+in another. Mango, apple and banana in a
+third.
+
+21
+00:01:34,621 --> 00:01:37,836
+Each word gets a position. Two numbers, x
+and y. That pair of numbers is the word's
+
+22
+00:01:37,836 --> 00:01:41,052
+embedding.
+
+23
+00:01:41,652 --> 00:01:46,348
+Real embeddings use hundreds, or a few
+thousand numbers per word, not two. We
+
+24
+00:01:46,348 --> 00:01:51,044
+can't draw that. But the rule is the same.
+Nearby means similar.
+
+25
+00:01:54,344 --> 00:01:57,519
+So how does a computer learn the map? The
+famous answer is word2vec, from Google, in
+
+26
+00:01:57,519 --> 00:02:00,694
+twenty thirteen.
+
+27
+00:02:01,294 --> 00:02:03,982
+The idea is an old line from a linguist.
+You shall know a word by the company it
+
+28
+00:02:03,982 --> 00:02:06,670
+keeps.
+
+29
+00:02:07,270 --> 00:02:10,535
+Take a sentence with a gap. I drank a cup
+of, blank. Tea fits. Coffee fits. Bicycle
+
+30
+00:02:10,535 --> 00:02:13,801
+does not.
+
+31
+00:02:14,401 --> 00:02:19,901
+Word2vec trains a small network to guess
+words from their neighbours, over billions
+
+32
+00:02:19,901 --> 00:02:25,400
+of sentences. Words that show up in the
+same places end up with similar vectors.
+
+33
+00:02:26,000 --> 00:02:29,229
+Then came the surprise. Directions mean
+something too.
+
+34
+00:02:29,704 --> 00:02:32,284
+The arrow from man to woman points almost
+the same way as the arrow from king to
+
+35
+00:02:32,284 --> 00:02:34,864
+queen.
+
+36
+00:02:35,464 --> 00:02:40,318
+So start at king, take away man, add
+woman, and you land right next to queen.
+
+37
+00:02:40,918 --> 00:02:45,838
+Same trick with places. Paris, minus
+France, plus Italy, lands near Rome.
+
+38
+00:02:46,438 --> 00:02:51,666
+One warning. These vectors learn from
+human text, so they also learn our biases.
+
+39
+00:02:52,141 --> 00:02:55,578
+Old models put doctor closer to man, and
+nurse closer to woman. We'll come back to
+
+40
+00:02:55,578 --> 00:02:59,016
+that in the ethics episode.
+
+41
+00:03:02,316 --> 00:03:06,457
+Words are nice, but usually you care about
+whole sentences. Sentence embedding models
+
+42
+00:03:06,457 --> 00:03:10,598
+turn a full sentence into one vector.
+
+43
+00:03:11,198 --> 00:03:15,145
+How do I reset my password? And, I forgot
+my login. They share almost no words, but
+
+44
+00:03:15,145 --> 00:03:19,092
+their vectors land close together.
+
+45
+00:03:19,692 --> 00:03:25,462
+Best pizza in town lands far away. That's
+search by meaning, not by matching words.
+
+46
+00:03:26,062 --> 00:03:29,910
+But how do we measure close? With cosine
+similarity, from our data science series.
+
+47
+00:03:29,910 --> 00:03:33,759
+It looks at the angle between two arrows.
+
+48
+00:03:34,359 --> 00:03:37,390
+Same direction gives one. A right angle
+gives zero. Opposite directions give minus
+
+49
+00:03:37,390 --> 00:03:40,422
+one.
+
+50
+00:03:41,022 --> 00:03:44,708
+The formula is the dot product, divided by
+the two lengths.
+
+51
+00:03:45,308 --> 00:03:50,559
+Why the angle and not the distance?
+Because the direction carries the meaning.
+
+52
+00:03:50,559 --> 00:03:55,810
+Many models even make every vector length
+one, so cosine is just the dot product.
+
+53
+00:03:56,410 --> 00:04:01,313
+In practice, the password pair might score
+around zero point eight, and the pizza one
+
+54
+00:04:01,313 --> 00:04:06,216
+close to zero point one. The exact numbers
+depend on the model.
+
+55
+00:04:09,516 --> 00:04:13,944
+Now a problem. Word2vec gives every word
+exactly one vector.
+
+56
+00:04:14,544 --> 00:04:17,830
+Take bank. I sat on the river bank. And,
+the bank approved my loan. Same word,
+
+57
+00:04:17,830 --> 00:04:21,116
+totally different meaning.
+
+58
+00:04:21,716 --> 00:04:24,422
+With one vector, bank gets stuck in the
+middle. Half water, half money. Useful for
+
+59
+00:04:24,422 --> 00:04:27,128
+neither.
+
+60
+00:04:27,728 --> 00:04:32,246
+Transformers fixed this. That's the T in
+GPT. They build each word's vector by
+
+61
+00:04:32,246 --> 00:04:36,763
+looking at the words around it. That's
+called attention.
+
+62
+00:04:37,363 --> 00:04:41,498
+So bank next to river lands near water and
+shore. Bank next to loan lands near money.
+
+63
+00:04:41,498 --> 00:04:45,632
+These are called contextual embeddings.
+
+64
+00:04:46,232 --> 00:04:51,341
+Google's BERT made this popular in twenty
+eighteen. Today's embedding models are
+
+65
+00:04:51,341 --> 00:04:56,450
+transformers too. They read the whole
+sentence, then squeeze it into one vector.
+
+66
+00:04:57,300 --> 00:04:59,131
+Where do you get them? Two ways.
+
+67
+00:04:59,606 --> 00:05:02,554
+Free open models that run on your own
+laptop, through a library called sentence
+
+68
+00:05:02,554 --> 00:05:05,503
+transformers.
+
+69
+00:05:06,103 --> 00:05:11,963
+Or an API. OpenAI sells embedding models
+that cost cents per million tokens.
+
+70
+00:05:12,438 --> 00:05:15,048
+Claude itself doesn't make embeddings, so
+Claude apps pair it with a separate
+
+71
+00:05:15,048 --> 00:05:17,659
+embedding model.
+
+72
+00:05:18,259 --> 00:05:21,703
+One rule. Use the same model for
+everything you compare. Vectors from two
+
+73
+00:05:21,703 --> 00:05:25,147
+different models don't mix. It's like
+comparing a map of Chennai with a map of
+
+74
+00:05:25,147 --> 00:05:28,591
+Mumbai.
+
+75
+00:05:29,691 --> 00:05:33,827
+Your turn. First, king and queen, with
+numbers you can check by hand.
+
+76
+00:05:34,427 --> 00:05:37,251
+Five words, each with three made up
+numbers. How royal, how male, and is it a
+
+77
+00:05:37,251 --> 00:05:40,075
+person.
+
+78
+00:05:40,675 --> 00:05:46,264
+A cosine function. Dot product over
+lengths. Then king, minus man, plus woman.
+
+79
+00:05:46,864 --> 00:05:50,811
+Run it. Queen scores almost exactly one.
+Woman, zero point seven seven. Apple, zero
+
+80
+00:05:50,811 --> 00:05:54,758
+point one nine.
+
+81
+00:05:55,483 --> 00:05:59,898
+Second, real embeddings. pip install
+sentence transformers. It downloads a
+
+82
+00:05:59,898 --> 00:06:04,313
+small free model the first time. No key
+needed.
+
+83
+00:06:04,913 --> 00:06:07,996
+Three sentences, one question. Encode them
+all, score every pair with cosine, and
+
+84
+00:06:07,996 --> 00:06:11,080
+print the winner.
+
+85
+00:06:11,680 --> 00:06:16,097
+Ask, I forgot my login, and it picks the
+password sentence, with almost no shared
+
+86
+00:06:16,097 --> 00:06:20,514
+words. Now try your own questions, and try
+to fool it.
+
+87
+00:06:24,064 --> 00:06:24,954
+Quick recap.
+
+88
+00:06:25,429 --> 00:06:28,931
+An embedding is a vector of meaning.
+Nearby means similar.
+
+89
+00:06:29,531 --> 00:06:33,046
+Cosine similarity compares two meanings by
+their angle.
+
+90
+00:06:33,646 --> 00:06:38,616
+Contextual embeddings give the same word
+different vectors in different sentences.
+
+91
+00:06:39,216 --> 00:06:40,234
+Here's your task.
+
+92
+00:06:41,209 --> 00:06:44,848
+Take ten sentences from your own class
+notes. Embed them, ask a question, and
+
+93
+00:06:44,848 --> 00:06:48,486
+print the top three matches. Notice when
+it finds the right one without sharing a
+
+94
+00:06:48,486 --> 00:06:52,125
+single word.
+
+95
+00:06:52,975 --> 00:06:57,453
+Next episode: prompt engineering: getting
+the answer you actually want.
+
+96
+00:06:58,053 --> 00:06:58,894
+See you soon.

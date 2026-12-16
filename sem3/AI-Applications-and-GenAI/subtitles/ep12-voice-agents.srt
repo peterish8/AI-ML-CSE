@@ -1,0 +1,333 @@
+1
+00:00:00,600 --> 00:00:04,114
+Quick confession. The voice explaining
+this video is AI.
+
+2
+00:00:04,839 --> 00:00:08,572
+It's an open model called Kokoro, and it
+runs on an ordinary computer. No studio,
+
+3
+00:00:08,572 --> 00:00:12,304
+no microphone.
+
+4
+00:00:12,904 --> 00:00:17,954
+Today, we give an agent ears and a mouth,
+so it can listen, think and talk back.
+
+5
+00:00:19,454 --> 00:00:23,708
+Last time, in episode 11, you learned what
+a harness does, when to use many agents,
+
+6
+00:00:23,708 --> 00:00:27,962
+and the chain, router and orchestrator
+patterns.
+
+7
+00:00:28,562 --> 00:00:31,607
+Today, we build an AI that listens and
+talks back.
+
+8
+00:00:32,707 --> 00:00:35,128
+By the end, you'll know the three parts of
+a voice agent, and how they fit into one
+
+9
+00:00:35,128 --> 00:00:37,548
+loop.
+
+10
+00:00:38,023 --> 00:00:41,528
+You'll also learn why voice agents feel
+slow, what realtime APIs change, and how
+
+11
+00:00:41,528 --> 00:00:45,033
+they know when it's their turn.
+
+12
+00:00:48,583 --> 00:00:53,412
+The simplest voice agent is a cascade.
+Three parts, one after the other.
+
+13
+00:00:54,012 --> 00:00:57,598
+First, the ears. Speech to text turns your
+voice into words. Whisper is a popular
+
+14
+00:00:57,598 --> 00:01:01,185
+open model for this.
+
+15
+00:01:01,785 --> 00:01:05,312
+Then, the brain. A language model reads
+those words and writes a reply, exactly
+
+16
+00:01:05,312 --> 00:01:08,839
+like episode four.
+
+17
+00:01:09,439 --> 00:01:12,831
+Then, the mouth. Text to speech turns the
+reply into sound. Kokoro, this voice, is
+
+18
+00:01:12,831 --> 00:01:16,223
+one of those.
+
+19
+00:01:16,823 --> 00:01:20,244
+The best part is the text in the middle.
+You can log it, check it, and swap any
+
+20
+00:01:20,244 --> 00:01:23,666
+part without touching the others.
+
+21
+00:01:26,966 --> 00:01:32,318
+Here's the whole agent as a loop. Record
+until you stop talking. Turn it into text.
+
+22
+00:01:32,918 --> 00:01:38,005
+Add it to the history, so it remembers the
+chat, like episode ten. Ask the model.
+
+23
+00:01:38,605 --> 00:01:41,385
+Speak the reply out loud, and go round
+again.
+
+24
+00:01:41,985 --> 00:01:47,094
+One thing people forget. A reply written
+for the eye sounds awful read out loud.
+
+25
+00:01:47,694 --> 00:01:52,078
+Bullet points, links and tables become
+noise. So tell the model it's speaking.
+
+26
+00:01:52,078 --> 00:01:56,462
+One or two short sentences, no lists, no
+symbols.
+
+27
+00:01:59,762 --> 00:02:02,886
+Now the problem. Speech to text takes a
+moment. The model takes longer. Then text
+
+28
+00:02:02,886 --> 00:02:06,010
+to speech.
+
+29
+00:02:06,610 --> 00:02:09,872
+Add them up, and you might wait one and a
+half seconds for an answer.
+
+30
+00:02:10,472 --> 00:02:14,892
+That sounds small, but in a normal
+conversation, people reply in about a
+
+31
+00:02:14,892 --> 00:02:19,312
+fifth of a second. So a second of silence
+feels broken.
+
+32
+00:02:19,912 --> 00:02:23,339
+The main fix is streaming. Don't wait for
+the whole reply.
+
+33
+00:02:23,814 --> 00:02:26,466
+As soon as the model finishes its first
+sentence, start speaking it, while it
+
+34
+00:02:26,466 --> 00:02:29,118
+writes the rest.
+
+35
+00:02:29,718 --> 00:02:32,928
+Short replies and a smaller, faster model
+help too.
+
+36
+00:02:36,228 --> 00:02:40,870
+The other approach is a realtime API. One
+model that takes audio in and gives audio
+
+37
+00:02:40,870 --> 00:02:45,512
+out, both streaming, over a live
+connection.
+
+38
+00:02:46,112 --> 00:02:51,431
+OpenAI's Realtime API and Google's Gemini
+Live are two examples.
+
+39
+00:02:52,031 --> 00:02:55,224
+It's faster, and it can hear how you said
+something, like a laugh or a hesitation,
+
+40
+00:02:55,224 --> 00:02:58,418
+not just the words.
+
+41
+00:02:59,018 --> 00:03:01,778
+The cascade is cheaper, you can read the
+text at every step, and you pick each part
+
+42
+00:03:01,778 --> 00:03:04,537
+yourself.
+
+43
+00:03:05,137 --> 00:03:09,993
+So prototype with whichever is easier, and
+measure the delay before you decide.
+
+44
+00:03:13,293 --> 00:03:16,646
+Last problem. How does the agent know
+you've finished talking?
+
+45
+00:03:17,121 --> 00:03:21,632
+Voice activity detection. A small model
+that tells speech from silence. When you
+
+46
+00:03:21,632 --> 00:03:26,142
+go quiet for about half a second, it's the
+agent's turn.
+
+47
+00:03:26,742 --> 00:03:30,095
+Make that wait too short, and it cuts you
+off every time you go, umm. Too long, and
+
+48
+00:03:30,095 --> 00:03:33,448
+every reply feels slow.
+
+49
+00:03:34,048 --> 00:03:36,791
+And when you talk over it, it should stop
+speaking at once and listen. That's called
+
+50
+00:03:36,791 --> 00:03:39,535
+barge in.
+
+51
+00:03:40,135 --> 00:03:43,211
+For that, it also needs echo cancellation,
+so it doesn't hear its own voice and reply
+
+52
+00:03:43,211 --> 00:03:46,287
+to itself.
+
+53
+00:03:47,387 --> 00:03:52,578
+Your turn. First, a pretend cascade you
+can run right now, with a stopwatch.
+
+54
+00:03:53,178 --> 00:03:55,834
+Three functions stand in for the three
+parts. Each one sleeps to fake how long it
+
+55
+00:03:55,834 --> 00:03:58,489
+takes.
+
+56
+00:03:59,089 --> 00:04:02,899
+Run it. Heard at a third of a second,
+reply at one second, speaking at one point
+
+57
+00:04:02,899 --> 00:04:06,709
+four. That's the delay your users feel.
+
+58
+00:04:07,309 --> 00:04:11,496
+Second, a real mouth. pip install kokoro
+onnx and soundfile, and download the two
+
+59
+00:04:11,496 --> 00:04:15,684
+model files from the kokoro onnx page on
+GitHub. About three hundred and fifty
+
+60
+00:04:15,684 --> 00:04:19,871
+megabytes.
+
+61
+00:04:20,471 --> 00:04:23,736
+Four lines later, you have a wave file in
+this very voice. Change the text, play it,
+
+62
+00:04:23,736 --> 00:04:27,002
+and say hello to me.
+
+63
+00:04:30,552 --> 00:04:31,443
+Quick recap.
+
+64
+00:04:31,918 --> 00:04:37,017
+A voice agent is speech to text, then a
+language model, then text to speech.
+
+65
+00:04:37,617 --> 00:04:41,133
+Each step adds delay, so stream, and keep
+replies short.
+
+66
+00:04:41,733 --> 00:04:45,458
+Realtime APIs stream audio both ways, with
+one model.
+
+67
+00:04:46,058 --> 00:04:47,076
+Here's your task.
+
+68
+00:04:48,051 --> 00:04:50,799
+Run say dot py with your own line, and
+time it.
+
+69
+00:04:51,274 --> 00:04:55,244
+Then add the stopwatch prints to time each
+part of your own cascade.
+
+70
+00:04:56,094 --> 00:05:00,686
+Next episode: AI ethics: the risks, and
+how to check what AI tells you.
+
+71
+00:05:01,286 --> 00:05:02,127
+See you soon.

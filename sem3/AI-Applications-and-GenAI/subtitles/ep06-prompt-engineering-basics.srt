@@ -1,0 +1,434 @@
+1
+00:00:00,600 --> 00:00:04,659
+Ask a model, write about dogs. You get
+three paragraphs of nothing.
+
+2
+00:00:05,259 --> 00:00:10,322
+Now ask, write a two line birthday poem
+for my dog Bruno, who steals socks.
+
+3
+00:00:10,922 --> 00:00:15,472
+That one's actually good. Same model. The
+only difference is how you asked.
+
+4
+00:00:16,072 --> 00:00:20,233
+That's prompt engineering. Today, the four
+techniques that matter most.
+
+5
+00:00:21,733 --> 00:00:25,673
+Last time, in episode 5, you turned words
+and sentences into embeddings and compared
+
+6
+00:00:25,673 --> 00:00:29,613
+them with cosine similarity.
+
+7
+00:00:30,213 --> 00:00:33,306
+Today, we learn how to ask a model so it
+answers well.
+
+8
+00:00:34,406 --> 00:00:37,569
+By the end, you'll write zero-shot,
+one-shot and few-shot prompts, and know
+
+9
+00:00:37,569 --> 00:00:40,732
+when chain of thought helps.
+
+10
+00:00:41,207 --> 00:00:44,094
+You'll set a system prompt and a persona,
+and get JSON back that your code can use
+
+11
+00:00:44,094 --> 00:00:46,980
+straight away.
+
+12
+00:00:50,530 --> 00:00:55,174
+Say you want to sort customer reviews into
+positive, negative or neutral.
+
+13
+00:00:55,774 --> 00:00:59,462
+Zero-shot means you just ask. Classify
+this review as positive, negative or
+
+14
+00:00:59,462 --> 00:01:03,150
+neutral. No examples.
+
+15
+00:01:03,750 --> 00:01:08,186
+For a common task, that often works. But
+the answers wander. Sometimes you get one
+
+16
+00:01:08,186 --> 00:01:12,623
+word. Sometimes a whole paragraph about
+why.
+
+17
+00:01:13,223 --> 00:01:17,124
+One-shot means you show one example first.
+Review: the food was cold. Label:
+
+18
+00:01:17,124 --> 00:01:21,024
+negative. Then the real review.
+
+19
+00:01:21,624 --> 00:01:25,936
+Now the model copies your format. One
+word, lowercase, nothing else.
+
+20
+00:01:26,536 --> 00:01:31,574
+Few-shot means three to five examples.
+Pick them to cover the tricky cases, like
+
+21
+00:01:31,574 --> 00:01:36,611
+sarcasm. Great, it broke on day one.
+Label: negative.
+
+22
+00:01:37,211 --> 00:01:40,527
+Examples teach faster than rules. Writing,
+be concise, is weaker than showing a
+
+23
+00:01:40,527 --> 00:01:43,843
+concise answer.
+
+24
+00:01:44,443 --> 00:01:48,684
+One warning. The model copies your
+examples a little too well. If every
+
+25
+00:01:48,684 --> 00:01:52,924
+example is negative, it leans negative. So
+mix them.
+
+26
+00:01:56,224 --> 00:02:00,940
+Now a puzzle. A pen and a notebook cost
+one hundred and ten rupees together. The
+
+27
+00:02:00,940 --> 00:02:05,655
+notebook costs one hundred more than the
+pen. How much is the pen?
+
+28
+00:02:06,505 --> 00:02:09,755
+The answer that pops into your head is
+ten. It's wrong. The pen is five, and the
+
+29
+00:02:09,755 --> 00:02:13,006
+notebook is one oh five.
+
+30
+00:02:13,606 --> 00:02:17,671
+Models fall for the same trap. They write
+one token at a time, so if the first token
+
+31
+00:02:17,671 --> 00:02:21,737
+is the answer, there was no room to work
+it out.
+
+32
+00:02:22,337 --> 00:02:27,116
+Chain of thought fixes this. You ask the
+model to reason step by step, before it
+
+33
+00:02:27,116 --> 00:02:31,894
+answers. Now the working comes first, and
+the answer is built on it.
+
+34
+00:02:32,494 --> 00:02:37,019
+Let the pen be x. The notebook is x plus
+one hundred. Together, two x plus one
+
+35
+00:02:37,019 --> 00:02:41,543
+hundred is one hundred and ten. So x is
+five.
+
+36
+00:02:42,143 --> 00:02:46,755
+Many newer models already think before
+they answer, on their own. Claude's
+
+37
+00:02:46,755 --> 00:02:51,368
+adaptive thinking does this, and so do
+OpenAI's reasoning models.
+
+38
+00:02:51,968 --> 00:02:55,028
+So, step by step matters most for small,
+fast models, and when you want to see the
+
+39
+00:02:55,028 --> 00:02:58,088
+working, to check it.
+
+40
+00:02:58,688 --> 00:03:01,553
+One tip. Ask for the final answer on its
+own line at the end, so your code can find
+
+41
+00:03:01,553 --> 00:03:04,418
+it.
+
+42
+00:03:07,718 --> 00:03:10,555
+In episode four, we met the system
+message. The instructions that sit above
+
+43
+00:03:10,555 --> 00:03:13,392
+the whole chat.
+
+44
+00:03:13,992 --> 00:03:18,507
+A good system prompt says who the model
+is, who it's talking to, and the rules.
+
+45
+00:03:19,107 --> 00:03:23,551
+You're a patient maths tutor for first
+year students. Explain with one small
+
+46
+00:03:23,551 --> 00:03:27,995
+example. Never just hand over the final
+answer to homework.
+
+47
+00:03:28,595 --> 00:03:33,103
+Now ask the same question with two system
+prompts. What is a derivative?
+
+48
+00:03:33,703 --> 00:03:37,148
+The tutor gives a gentle example about
+speed. The journal reviewer gives you
+
+49
+00:03:37,148 --> 00:03:40,594
+three dense lines of notation.
+
+50
+00:03:41,194 --> 00:03:44,465
+That's a persona, or role-based prompting.
+One line sets the vocabulary, the depth
+
+51
+00:03:44,465 --> 00:03:47,736
+and the tone.
+
+52
+00:03:48,336 --> 00:03:52,048
+Two tips. Say what to do, not only what
+not to do. Write in plain sentences works
+
+53
+00:03:52,048 --> 00:03:55,761
+better than, don't use markdown.
+
+54
+00:03:56,361 --> 00:04:00,656
+And give the reason. Keep it under fifty
+words, because it shows on a phone. Now
+
+55
+00:04:00,656 --> 00:04:04,951
+the model can make the right call in cases
+you didn't list.
+
+56
+00:04:05,551 --> 00:04:09,932
+A persona doesn't add knowledge. You are a
+world class lawyer won't teach it law it
+
+57
+00:04:09,932 --> 00:04:14,312
+never learned. It changes how it talks,
+not what it knows.
+
+58
+00:04:17,612 --> 00:04:21,683
+So far, the answers were for humans. But
+your app needs to use them.
+
+59
+00:04:22,283 --> 00:04:26,760
+Say a student sends this. Hey, it's Riya,
+roll forty two, I'll miss the lab on
+
+60
+00:04:26,760 --> 00:04:31,237
+Friday. You want the name, roll number and
+day, as data.
+
+61
+00:04:31,837 --> 00:04:35,408
+So you ask for JSON. Return only JSON,
+with the keys name, roll and day. And you
+
+62
+00:04:35,408 --> 00:04:38,979
+show the exact shape.
+
+63
+00:04:39,579 --> 00:04:43,212
+The model sends back a JSON object. Python
+turns it into a dictionary with json dot
+
+64
+00:04:43,212 --> 00:04:46,844
+loads. One line.
+
+65
+00:04:47,444 --> 00:04:52,040
+Feed it ten messages, and you get ten
+rows. A table, built out of chat.
+
+66
+00:04:52,640 --> 00:04:56,584
+Plain prompts sometimes break this. The
+model adds, here's your JSON, before the
+
+67
+00:04:56,584 --> 00:05:00,529
+braces, and json dot loads crashes.
+
+68
+00:05:01,129 --> 00:05:05,333
+So most APIs now have a structured output
+mode. You give a schema, and the reply is
+
+69
+00:05:05,333 --> 00:05:09,537
+built to match it. Use that in real apps.
+
+70
+00:05:10,137 --> 00:05:14,698
+Markdown is the other format. Headings,
+bullets and tables, for when a human reads
+
+71
+00:05:14,698 --> 00:05:19,258
+it in a chat window. Ask for whatever the
+reader needs.
+
+72
+00:05:20,358 --> 00:05:23,576
+Your turn. Part one runs right now, no key
+needed.
+
+73
+00:05:24,176 --> 00:05:29,592
+Here's a reply the way models often send
+it. Chatty text, wrapped around the JSON.
+
+74
+00:05:30,192 --> 00:05:32,706
+Find the first curly brace and the last
+one, cut out the part between, and parse
+
+75
+00:05:32,706 --> 00:05:35,221
+it.
+
+76
+00:05:35,821 --> 00:05:39,576
+Run it. Out comes a clean dictionary, one
+value per line.
+
+77
+00:05:40,301 --> 00:05:43,578
+Part two needs your key, or the sign in
+from episode four. A few-shot prompt, with
+
+78
+00:05:43,578 --> 00:05:46,855
+three examples.
+
+79
+00:05:47,455 --> 00:05:50,788
+The system prompt says, one word only. The
+examples show the format. The new review
+
+80
+00:05:50,788 --> 00:05:54,121
+goes at the end.
+
+81
+00:05:54,721 --> 00:05:57,746
+Run it on ten reviews, then delete the
+examples and run again. Count which
+
+82
+00:05:57,746 --> 00:06:00,770
+version you'd trust.
+
+83
+00:06:04,320 --> 00:06:05,210
+Quick recap.
+
+84
+00:06:05,685 --> 00:06:08,675
+Few-shot means you show examples, not just
+rules.
+
+85
+00:06:09,275 --> 00:06:13,522
+Chain of thought means the model reasons
+step by step before it answers.
+
+86
+00:06:14,122 --> 00:06:17,343
+Ask for JSON when your code needs to use
+the answer.
+
+87
+00:06:17,943 --> 00:06:18,961
+Here's your task.
+
+88
+00:06:19,936 --> 00:06:24,020
+Pick a small job from your own week, like
+sorting emails. Write a zero-shot prompt,
+
+89
+00:06:24,020 --> 00:06:28,104
+then a few-shot one with three examples.
+
+90
+00:06:28,579 --> 00:06:31,705
+Run both on ten inputs, and keep the one
+you'd trust.
+
+91
+00:06:32,555 --> 00:06:36,921
+Next episode: ReAct, prompt chaining, and
+the ways prompts go wrong.
+
+92
+00:06:37,521 --> 00:06:38,362
+See you soon.
