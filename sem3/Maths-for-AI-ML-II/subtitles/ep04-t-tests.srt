@@ -1,0 +1,515 @@
+1
+00:00:00,600 --> 00:00:03,428
+Dublin, around nineteen hundred. A chemist
+called William Gosset works at the
+
+2
+00:00:03,428 --> 00:00:06,257
+Guinness brewery.
+
+3
+00:00:06,857 --> 00:00:11,695
+His job is to test barley. But every test
+costs real beer, so he only ever gets a
+
+4
+00:00:11,695 --> 00:00:16,533
+handful of samples. Four. Five. Maybe ten.
+
+5
+00:00:17,133 --> 00:00:19,685
+And with samples that small, the z-test
+from last time keeps giving him wrong
+
+6
+00:00:19,685 --> 00:00:22,237
+answers.
+
+7
+00:00:22,837 --> 00:00:26,820
+So he invents a fix. Guinness won't let
+staff publish under their own names, so he
+
+8
+00:00:26,820 --> 00:00:30,803
+signs his paper with a pen name. Student.
+
+9
+00:00:31,403 --> 00:00:35,022
+Which is why the most famous test in
+statistics is named after a student who
+
+10
+00:00:35,022 --> 00:00:38,641
+wasn't one. Today, it's yours.
+
+11
+00:00:40,141 --> 00:00:44,920
+Last time, in episode 3, you learned the
+null hypothesis, the p-value, the two
+
+12
+00:00:44,920 --> 00:00:49,699
+kinds of error, and ran your first z-test
+on a suspicious coin.
+
+13
+00:00:50,299 --> 00:00:52,996
+Today, we compare means when the sample is
+small.
+
+14
+00:00:54,096 --> 00:00:57,154
+By the end, you'll know why small samples
+need a different curve, and how to run a
+
+15
+00:00:57,154 --> 00:01:00,212
+one-sample t-test.
+
+16
+00:01:00,687 --> 00:01:03,749
+You'll run a two-sample t-test, read a
+t-table, and do both tests in three lines
+
+17
+00:01:03,749 --> 00:01:06,811
+of Python.
+
+18
+00:01:10,361 --> 00:01:13,571
+First, what goes wrong with z. The z
+formula divides by the standard error,
+
+19
+00:01:13,571 --> 00:01:16,781
+sigma over root n.
+
+20
+00:01:17,381 --> 00:01:20,994
+But sigma is the spread of the whole
+population. Do you know the spread of
+
+21
+00:01:20,994 --> 00:01:24,607
+every coffee bag ever filled? Of course
+not.
+
+22
+00:01:25,207 --> 00:01:29,330
+So you use s instead. The standard
+deviation of your own sample.
+
+23
+00:01:29,930 --> 00:01:34,769
+That's fine with a big sample. But with
+ten numbers, s itself wobbles. Sometimes
+
+24
+00:01:34,769 --> 00:01:39,608
+it comes out too small, and then your test
+gets overconfident.
+
+25
+00:01:40,208 --> 00:01:44,869
+Gosset's fix was to use a slightly
+different curve. The t distribution.
+
+26
+00:01:45,344 --> 00:01:49,586
+Here's the normal curve. And here's t, for
+a tiny sample of three. Same centre, but
+
+27
+00:01:49,586 --> 00:01:53,827
+lower in the middle and fatter in the
+tails.
+
+28
+00:01:54,427 --> 00:01:57,920
+Fatter tails means extreme values are less
+surprising. So you need stronger evidence
+
+29
+00:01:57,920 --> 00:02:01,414
+before you reject the null.
+
+30
+00:02:02,014 --> 00:02:06,057
+Remember our coin's z of two point six,
+with a p-value under one percent? With
+
+31
+00:02:06,057 --> 00:02:10,100
+only five data points, the same two point
+six gives a p-value of six percent. Not
+
+32
+00:02:10,100 --> 00:02:14,143
+significant.
+
+33
+00:02:14,743 --> 00:02:19,081
+And the t curve changes with sample size.
+As the sample grows, t slims down. With
+
+34
+00:02:19,081 --> 00:02:23,419
+thirty values, it's already almost normal.
+
+35
+00:02:24,019 --> 00:02:28,396
+You can see it in the cut offs. For ninety
+five percent, a tiny sample needs four
+
+36
+00:02:28,396 --> 00:02:32,772
+point three. Ten values need two point two
+six.
+
+37
+00:02:33,247 --> 00:02:36,194
+Thirty need two point zero five. And with
+endless data, you're back at one point
+
+38
+00:02:36,194 --> 00:02:39,140
+nine six.
+
+39
+00:02:42,440 --> 00:02:47,027
+Let's run one. A coffee company prints
+five hundred grams on every bag.
+
+40
+00:02:47,627 --> 00:02:50,705
+You buy ten bags and weigh them. Four
+ninety seven, four ninety four, five oh
+
+41
+00:02:50,705 --> 00:02:53,783
+one, and so on.
+
+42
+00:02:54,383 --> 00:02:57,449
+The average is four ninety six grams. The
+sample standard deviation is three point
+
+43
+00:02:57,449 --> 00:03:00,514
+three three.
+
+44
+00:03:01,114 --> 00:03:06,530
+The hypotheses. H nought, the true average
+is five hundred. H one, it isn't.
+
+45
+00:03:07,130 --> 00:03:10,536
+The t statistic looks just like z. Sample
+mean minus the claim, over s divided by
+
+46
+00:03:10,536 --> 00:03:13,943
+root n.
+
+47
+00:03:14,543 --> 00:03:18,608
+Four ninety six minus five hundred is
+minus four. Three point three three over
+
+48
+00:03:18,608 --> 00:03:22,672
+root ten is about one point oh five.
+
+49
+00:03:23,147 --> 00:03:28,409
+Minus four over one point oh five. t
+equals minus three point seven nine.
+
+50
+00:03:29,009 --> 00:03:32,655
+Our sample is ten bags, so the curve to
+use is t with nine degrees of freedom.
+
+51
+00:03:32,655 --> 00:03:36,301
+I'll explain that name in a minute.
+
+52
+00:03:36,901 --> 00:03:40,890
+Its cut off for ninety five percent is two
+point two six two. Our t is way beyond it,
+
+53
+00:03:40,890 --> 00:03:44,878
+at minus three point seven nine.
+
+54
+00:03:45,478 --> 00:03:49,525
+The p-value is about point zero zero four.
+Well below point zero five. Reject the
+
+55
+00:03:49,525 --> 00:03:53,572
+null. These bags are underweight.
+
+56
+00:03:54,172 --> 00:03:57,845
+Four grams sounds tiny. But over a million
+bags, that's four tonnes of coffee nobody
+
+57
+00:03:57,845 --> 00:04:01,518
+paid for. Somebody did.
+
+58
+00:04:04,818 --> 00:04:08,332
+Now two groups. A teacher tries two
+methods. Eight students learn with games,
+
+59
+00:04:08,332 --> 00:04:11,845
+and eight learn with plain lectures.
+
+60
+00:04:12,445 --> 00:04:15,817
+Here are the test scores. The games group
+averages seventy four point five. The
+
+61
+00:04:15,817 --> 00:04:19,189
+lecture group, sixty seven.
+
+62
+00:04:19,789 --> 00:04:23,928
+A gap of seven point five marks. But
+scores vary a lot anyway. Is this gap
+
+63
+00:04:23,928 --> 00:04:28,068
+real, or just which students ended up
+where?
+
+64
+00:04:28,668 --> 00:04:32,747
+H nought, the two methods give the same
+average. H one, they don't.
+
+65
+00:04:33,347 --> 00:04:37,736
+The two-sample t is the gap, divided by
+the standard error of the gap.
+
+66
+00:04:38,336 --> 00:04:42,432
+To get that standard error, first combine
+the spread of both groups into one pooled
+
+67
+00:04:42,432 --> 00:04:46,529
+standard deviation. Here it's three point
+seven.
+
+68
+00:04:47,129 --> 00:04:50,629
+Then multiply by the square root of one
+over eight, plus one over eight. That
+
+69
+00:04:50,629 --> 00:04:54,128
+gives one point eight five.
+
+70
+00:04:54,728 --> 00:04:59,983
+So t is seven point five over one point
+eight five. About four point oh five.
+
+71
+00:05:00,583 --> 00:05:04,059
+Degrees of freedom here are eight plus
+eight, minus two. Fourteen. The cut off is
+
+72
+00:05:04,059 --> 00:05:07,535
+two point one four five.
+
+73
+00:05:08,135 --> 00:05:12,414
+Four point oh five is far past it. The
+p-value is about point zero zero one. The
+
+74
+00:05:12,414 --> 00:05:16,693
+games method really did score higher.
+
+75
+00:05:17,293 --> 00:05:21,524
+One catch. This only works if students
+were split at random. If the keen students
+
+76
+00:05:21,524 --> 00:05:25,756
+picked games, the test can't tell keenness
+from method.
+
+77
+00:05:29,056 --> 00:05:33,145
+So what are degrees of freedom? It's a
+scary name for a simple idea.
+
+78
+00:05:33,620 --> 00:05:36,562
+Say I tell you three numbers average ten.
+You can pick the first two freely. Four,
+
+79
+00:05:36,562 --> 00:05:39,503
+and twelve.
+
+80
+00:05:40,103 --> 00:05:44,990
+But now the third one is stuck. It has to
+be fourteen, or the average breaks.
+
+81
+00:05:45,590 --> 00:05:48,338
+Three numbers, but only two were free to
+move. Two degrees of freedom. That's n
+
+82
+00:05:48,338 --> 00:05:51,086
+minus one.
+
+83
+00:05:51,686 --> 00:05:56,350
+When you work out s, you already used the
+sample mean. So one value is no longer
+
+84
+00:05:56,350 --> 00:06:01,014
+free. That's why a one-sample test uses n
+minus one.
+
+85
+00:06:01,614 --> 00:06:05,861
+Two groups use up two means, so it's n one
+plus n two, minus two.
+
+86
+00:06:06,461 --> 00:06:10,257
+Before computers, you'd find the cut off
+in a t-table. Rows are degrees of freedom.
+
+87
+00:06:10,257 --> 00:06:14,053
+Columns are the significance level.
+
+88
+00:06:14,653 --> 00:06:18,633
+Nine degrees of freedom, five percent, two
+tailed. Two point two six two. Exactly the
+
+89
+00:06:18,633 --> 00:06:22,613
+cut off we used for the coffee.
+
+90
+00:06:23,213 --> 00:06:25,455
+These days, Python is your t-table.
+
+91
+00:06:26,555 --> 00:06:30,409
+Your turn. Open Python, and import stats
+from scipy.
+
+92
+00:06:31,009 --> 00:06:34,271
+Put the ten bag weights in a list. Then
+call ttest one samp, with the list and the
+
+93
+00:06:34,271 --> 00:06:37,533
+claim, five hundred.
+
+94
+00:06:38,133 --> 00:06:41,482
+You get minus three point seven nine, and
+a p-value of point zero zero four. Same as
+
+95
+00:06:41,482 --> 00:06:44,830
+by hand.
+
+96
+00:06:45,430 --> 00:06:49,578
+For the teaching methods, put each group
+in a list and call ttest ind.
+
+97
+00:06:50,178 --> 00:06:53,460
+Four point oh five, and point zero zero
+one two.
+
+98
+00:06:54,060 --> 00:06:59,320
+And if you ever need a cut off, t dot p p
+f gives it. Point nine seven five with
+
+99
+00:06:59,320 --> 00:07:04,579
+nine degrees of freedom. Two point two six
+two. No table needed.
+
+100
+00:07:08,129 --> 00:07:09,019
+Quick recap.
+
+101
+00:07:09,494 --> 00:07:15,398
+The t statistic is the sample mean minus
+the claim, over s divided by root n.
+
+102
+00:07:15,998 --> 00:07:19,097
+A two-sample t-test divides the gap
+between two group means by the standard
+
+103
+00:07:19,097 --> 00:07:22,197
+error of that gap.
+
+104
+00:07:22,797 --> 00:07:26,263
+Small samples mean fatter tails, so you
+need a bigger t to reject. With thirty or
+
+105
+00:07:26,263 --> 00:07:29,729
+more, t is almost normal.
+
+106
+00:07:30,329 --> 00:07:31,347
+Here's your task.
+
+107
+00:07:32,322 --> 00:07:36,251
+Time your walk to class for ten days. Pick
+a time you believe it takes, and use ttest
+
+108
+00:07:36,251 --> 00:07:40,181
+one samp to check if your belief holds up.
+
+109
+00:07:41,031 --> 00:07:43,940
+Next episode: chi-square and ANOVA:
+testing counts, and comparing many groups
+
+110
+00:07:43,940 --> 00:07:46,848
+at once.
+
+111
+00:07:47,448 --> 00:07:48,287
+See you soon.
