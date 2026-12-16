@@ -1,0 +1,632 @@
+1
+00:00:00,600 --> 00:00:04,253
+You upload a video to YouTube. The bar
+fills up, and it says: processing. And
+
+2
+00:00:04,253 --> 00:00:07,906
+then, it lets you close the tab.
+
+3
+00:00:08,506 --> 00:00:12,476
+Think about that. Turning one video into
+ten sizes, making thumbnails, writing
+
+4
+00:00:12,476 --> 00:00:16,447
+captions, checking for copyright. That can
+take many minutes. Yet the page answered
+
+5
+00:00:16,447 --> 00:00:20,417
+you in a second.
+
+6
+00:00:21,142 --> 00:00:25,877
+The trick is simple. The work wasn't done
+while you waited. It was put in a line,
+
+7
+00:00:25,877 --> 00:00:30,612
+and done a little later. Today: queues,
+CDNs, and the edge.
+
+8
+00:00:32,362 --> 00:00:36,802
+Last time, in episode 20, you grew one app
+from a single server to a million users,
+
+9
+00:00:36,802 --> 00:00:41,243
+finding and fixing the bottleneck at each
+stage.
+
+10
+00:00:41,843 --> 00:00:46,296
+Today, we move slow work out of the way
+and bring content closer to users.
+
+11
+00:00:47,396 --> 00:00:52,240
+By the end, you'll know async processing,
+how message queues work with producers,
+
+12
+00:00:52,240 --> 00:00:57,085
+consumers and workers, event driven
+design, what CDNs and the edge do, and the
+
+13
+00:00:57,085 --> 00:01:01,929
+trade off triangle every system lives
+inside.
+
+14
+00:01:05,479 --> 00:01:09,522
+First, the problem. Asha's shop sends an
+order confirmation email. The email
+
+15
+00:01:09,522 --> 00:01:13,565
+service takes three seconds to reply.
+
+16
+00:01:14,165 --> 00:01:17,740
+So when Asha clicks place order, she
+stares at a spinner for three seconds,
+
+17
+00:01:17,740 --> 00:01:21,316
+just for an email. And if the email
+service is down, her whole order fails.
+
+18
+00:01:21,316 --> 00:01:24,891
+For an email!
+
+19
+00:01:25,616 --> 00:01:29,649
+Some work has to happen before the reply.
+Saving the order, charging the card. Other
+
+20
+00:01:29,649 --> 00:01:33,682
+work can happen after. Sending the email,
+updating stats, generating the invoice
+
+21
+00:01:33,682 --> 00:01:37,715
+PDF.
+
+22
+00:01:38,440 --> 00:01:42,762
+That second kind is async work. Short for
+asynchronous. It means not right now,
+
+23
+00:01:42,762 --> 00:01:47,084
+while the user waits. A little later, in
+the background.
+
+24
+00:01:47,809 --> 00:01:51,779
+So the order route saves the order, adds a
+job to a list that says send confirmation
+
+25
+00:01:51,779 --> 00:01:55,748
+for order forty two, and replies straight
+away. Something else picks up that job a
+
+26
+00:01:55,748 --> 00:01:59,718
+moment later.
+
+27
+00:02:00,568 --> 00:02:03,992
+Asha sees order placed in two hundred
+milliseconds. The email lands half a
+
+28
+00:02:03,992 --> 00:02:07,416
+minute later. Nobody notices the
+difference, except that the shop feels
+
+29
+00:02:07,416 --> 00:02:10,840
+fast.
+
+30
+00:02:13,890 --> 00:02:18,803
+That list of jobs is called a message
+queue. Think of a restaurant. The waiter
+
+31
+00:02:18,803 --> 00:02:23,716
+takes your order, sticks the ticket on the
+kitchen rail, and goes to the next table.
+
+32
+00:02:24,316 --> 00:02:28,013
+The waiter is the producer. The code that
+adds jobs to the queue.
+
+33
+00:02:28,738 --> 00:02:32,326
+The cooks are the consumers, often called
+workers. They take a ticket off the rail,
+
+34
+00:02:32,326 --> 00:02:35,915
+cook it, and take the next one.
+
+35
+00:02:36,640 --> 00:02:40,430
+The waiter never waits for the cook. And
+if dinner rush comes, you don't need more
+
+36
+00:02:40,430 --> 00:02:44,221
+waiters. You add cooks. In software, that
+means more worker processes, reading from
+
+37
+00:02:44,221 --> 00:02:48,011
+the same queue.
+
+38
+00:02:48,736 --> 00:02:52,772
+Queues also protect you from spikes. If
+ten thousand orders arrive in a minute,
+
+39
+00:02:52,772 --> 00:02:56,808
+the queue just gets longer. The workers
+keep going at their own pace, and the
+
+40
+00:02:56,808 --> 00:03:00,844
+queue drains when things calm down.
+
+41
+00:03:01,694 --> 00:03:05,836
+And if a worker crashes halfway through a
+job? A good queue gives the job back, and
+
+42
+00:03:05,836 --> 00:03:09,979
+another worker tries again. That's called
+a retry.
+
+43
+00:03:10,829 --> 00:03:16,431
+But careful. A retry means a job might run
+twice. If it charges a card, running twice
+
+44
+00:03:16,431 --> 00:03:22,033
+is a disaster. So jobs should be safe to
+repeat. The fancy word is idempotent. Send
+
+45
+00:03:22,033 --> 00:03:27,635
+email for order forty two, but first check
+if it was already sent.
+
+46
+00:03:28,485 --> 00:03:33,308
+And jobs that keep failing, say five
+times, go to a separate list called a dead
+
+47
+00:03:33,308 --> 00:03:38,130
+letter queue, so a human can look at them,
+instead of retrying forever.
+
+48
+00:03:38,980 --> 00:03:45,003
+In Node, a popular choice is BullMQ, which
+keeps the queue in Redis. Bigger systems
+
+49
+00:03:45,003 --> 00:03:51,026
+use RabbitMQ, Amazon SQS, or Kafka. Same
+idea, different sizes.
+
+50
+00:03:51,876 --> 00:03:56,486
+The code is short. The producer adds a job
+with a name and some data. The worker is a
+
+51
+00:03:56,486 --> 00:04:01,097
+function that receives each job and does
+the work.
+
+52
+00:04:01,947 --> 00:04:06,771
+Queues are also handy for work you want
+later on purpose. Send a reminder in three
+
+53
+00:04:06,771 --> 00:04:11,594
+days, or try a failed payment again
+tomorrow. BullMQ lets you add a delay, and
+
+54
+00:04:11,594 --> 00:04:16,418
+the worker only sees the job when its time
+comes.
+
+55
+00:04:19,468 --> 00:04:23,666
+Now, a bigger idea built on the same
+thing. Event driven design.
+
+56
+00:04:24,266 --> 00:04:28,225
+Instead of the order code calling the
+email service, then the stock service,
+
+57
+00:04:28,225 --> 00:04:32,183
+then the analytics service, one by one, it
+just announces: an order was placed. That
+
+58
+00:04:32,183 --> 00:04:36,142
+announcement is an event.
+
+59
+00:04:36,867 --> 00:04:40,635
+Any service that cares listens for that
+event. Email sends the receipt. Stock
+
+60
+00:04:40,635 --> 00:04:44,402
+reduces the count. Analytics adds a sale.
+The order code doesn't even know they
+
+61
+00:04:44,402 --> 00:04:48,170
+exist.
+
+62
+00:04:48,895 --> 00:04:52,066
+Want to add loyalty points next month?
+Write a new listener. You don't touch the
+
+63
+00:04:52,066 --> 00:04:55,238
+order code at all. That's the big win.
+Parts that don't need to know about each
+
+64
+00:04:55,238 --> 00:04:58,409
+other.
+
+65
+00:04:59,259 --> 00:05:02,941
+The cost: it's harder to follow. When
+something goes wrong, there's no single
+
+66
+00:05:02,941 --> 00:05:06,623
+function to read top to bottom. You need
+good logs that follow one order through
+
+67
+00:05:06,623 --> 00:05:10,305
+every service.
+
+68
+00:05:11,155 --> 00:05:15,635
+A good rule for beginners. Use a queue as
+soon as some work is slow, and doesn't
+
+69
+00:05:15,635 --> 00:05:20,114
+need to finish before you reply. Use full
+event driven design when many separate
+
+70
+00:05:20,114 --> 00:05:24,594
+teams or services react to the same thing.
+
+71
+00:05:27,644 --> 00:05:32,293
+Now, the other half of today. Getting
+things to users fast, wherever they are.
+
+72
+00:05:32,893 --> 00:05:37,081
+Light in a cable is fast, but not
+infinitely fast. A request from Mumbai to
+
+73
+00:05:37,081 --> 00:05:41,270
+a server in Virginia and back takes around
+two hundred milliseconds, before your
+
+74
+00:05:41,270 --> 00:05:45,458
+server even starts working.
+
+75
+00:05:46,183 --> 00:05:50,437
+A CDN, a content delivery network, puts
+copies of your files on servers in
+
+76
+00:05:50,437 --> 00:05:54,692
+hundreds of cities. These are called edge
+locations, because they sit at the edge of
+
+77
+00:05:54,692 --> 00:05:58,946
+the network, close to users.
+
+78
+00:05:59,671 --> 00:06:05,196
+The first student in Mumbai asks for logo
+dot png. The Mumbai edge doesn't have it,
+
+79
+00:06:05,196 --> 00:06:10,720
+so it fetches it from your server once,
+keeps a copy, and sends it. That's a miss.
+
+80
+00:06:11,445 --> 00:06:16,131
+The next thousand students in Mumbai get
+it straight from the Mumbai edge. Ten
+
+81
+00:06:16,131 --> 00:06:20,817
+milliseconds instead of two hundred. Your
+server never even hears about them.
+
+82
+00:06:21,667 --> 00:06:26,532
+CDNs also absorb huge traffic spikes, and
+many block attacks before they reach you.
+
+83
+00:06:26,532 --> 00:06:31,397
+Cloudflare, Fastly and CloudFront are
+common ones. Vercel and Netlify include
+
+84
+00:06:31,397 --> 00:06:36,262
+one automatically when you deploy.
+
+85
+00:06:37,112 --> 00:06:42,790
+The tricky part, again, is old copies.
+Change logo dot png, and the edges might
+
+86
+00:06:42,790 --> 00:06:48,467
+keep the old one for hours. The common fix
+is to put a version or a hash in the file
+
+87
+00:06:48,467 --> 00:06:54,145
+name. A new name means a brand new file,
+so no edge has an old copy.
+
+88
+00:06:54,995 --> 00:06:59,697
+CDNs aren't only for small files. Video
+sites stream almost everything from the
+
+89
+00:06:59,697 --> 00:07:04,400
+edge. When you watch a cricket highlight,
+it comes from a server near your city,
+
+90
+00:07:04,400 --> 00:07:09,102
+chopped into small pieces of a few seconds
+each.
+
+91
+00:07:12,152 --> 00:07:15,673
+Edge computing goes one step further. If
+edges can store files, why not run small
+
+92
+00:07:15,673 --> 00:07:19,194
+bits of code there too?
+
+93
+00:07:19,794 --> 00:07:24,338
+These are edge functions. Tiny pieces of
+code that run in the city closest to the
+
+94
+00:07:24,338 --> 00:07:28,882
+user, before the request ever reaches your
+main server.
+
+95
+00:07:29,607 --> 00:07:33,437
+Good jobs for the edge: redirecting users
+by country, checking a login token,
+
+96
+00:07:33,437 --> 00:07:37,266
+picking which version of a page to show in
+an A B test, or resizing an image on the
+
+97
+00:07:37,266 --> 00:07:41,096
+fly.
+
+98
+00:07:41,821 --> 00:07:47,112
+Bad jobs for the edge: anything that needs
+your main database a lot. Your database
+
+99
+00:07:47,112 --> 00:07:52,404
+still lives in one region. An edge
+function in Toronto that talks to a
+
+100
+00:07:52,404 --> 00:07:57,695
+database in Mumbai five times is slower
+than just running in Mumbai.
+
+101
+00:07:58,545 --> 00:08:01,700
+So the edge is great for quick decisions
+with no heavy data. Everything else stays
+
+102
+00:08:01,700 --> 00:08:04,855
+near the database.
+
+103
+00:08:05,705 --> 00:08:09,747
+Edge functions also start very fast,
+because they run in a lighter setup than a
+
+104
+00:08:09,747 --> 00:08:13,789
+normal server. That's why some Node
+features don't work there. Read the limits
+
+105
+00:08:13,789 --> 00:08:17,831
+before you move code to the edge.
+
+106
+00:08:20,881 --> 00:08:23,822
+Let's finish with the idea behind every
+lesson in this part of the series. The
+
+107
+00:08:23,822 --> 00:08:26,764
+trade off triangle.
+
+108
+00:08:27,364 --> 00:08:30,605
+Three corners. Performance, cost, and
+complexity.
+
+109
+00:08:31,330 --> 00:08:35,462
+A queue makes the app faster for users.
+But now you run Redis, workers, retries,
+
+110
+00:08:35,462 --> 00:08:39,593
+and a dead letter queue. More complexity.
+
+111
+00:08:40,318 --> 00:08:44,484
+A CDN makes things faster, and often
+cheaper. But now you think about old
+
+112
+00:08:44,484 --> 00:08:48,649
+copies and cache headers. A little more
+complexity.
+
+113
+00:08:49,374 --> 00:08:53,134
+Edge functions are fastest of all for the
+right jobs. But debugging code in three
+
+114
+00:08:53,134 --> 00:08:56,893
+hundred cities is no fun at all.
+
+115
+00:08:57,743 --> 00:09:02,180
+You can rarely win all three corners. The
+skill is knowing which corner matters most
+
+116
+00:09:02,180 --> 00:09:06,618
+for your app, right now. A college project
+should be simple. A payment system should
+
+117
+00:09:06,618 --> 00:09:11,055
+be reliable. A game should be fast.
+
+118
+00:09:11,905 --> 00:09:14,555
+When someone shows you a design with no
+trade offs, they just haven't told you the
+
+119
+00:09:14,555 --> 00:09:17,206
+trade offs yet.
+
+120
+00:09:18,056 --> 00:09:22,353
+Try it yourself. Install BullMQ, add an
+email job when an order is saved, and run
+
+121
+00:09:22,353 --> 00:09:26,651
+a worker in a second terminal. Watch the
+route reply instantly while the worker
+
+122
+00:09:26,651 --> 00:09:30,948
+logs the job.
+
+123
+00:09:34,748 --> 00:09:39,182
+One. Slow work that can wait goes into a
+queue. Producers add jobs, workers process
+
+124
+00:09:39,182 --> 00:09:43,615
+them, and jobs must be safe to retry.
+
+125
+00:09:44,340 --> 00:09:49,314
+Two. Events let many services react to one
+thing, without knowing about each other.
+
+126
+00:09:50,039 --> 00:09:54,858
+Three. CDNs and edge functions move files
+and small decisions close to users. Every
+
+127
+00:09:54,858 --> 00:09:59,677
+choice trades performance, cost and
+complexity.
+
+128
+00:10:01,027 --> 00:10:04,329
+Your task. Move one slow step in your app,
+like sending email, into a BullMQ queue
+
+129
+00:10:04,329 --> 00:10:07,631
+with a worker.
+
+130
+00:10:08,231 --> 00:10:11,215
+Then put your static files behind a CDN,
+and compare the load time from two
+
+131
+00:10:11,215 --> 00:10:14,199
+different places.
+
+132
+00:10:15,799 --> 00:10:19,825
+Next episode: distributed systems and the
+CAP theorem.
+
+133
+00:10:20,425 --> 00:10:21,266
+See you soon.

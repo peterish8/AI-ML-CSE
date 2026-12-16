@@ -17,7 +17,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 17 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 21 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -85,7 +85,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 | 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | 10:47 | [Watch](Full-Stack/ep18-scaling-compute.mp4) | [srt](Full-Stack/subtitles/ep18-scaling-compute.srt) |
 | 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | 10:39 | [Watch](Full-Stack/ep19-scaling-data.mp4) | [srt](Full-Stack/subtitles/ep19-scaling-data.srt) |
 | 20 | From 0 to 1 million users: scaling step by step | 10:35 | [Watch](Full-Stack/ep20-from-0-to-1-million-users.mp4) | [srt](Full-Stack/subtitles/ep20-from-0-to-1-million-users.srt) |
-| 21 | Queues, CDNs and the edge: async work and architectural trade-offs | ~15 min | coming soon |  |
+| 21 | Queues, CDNs and the edge: async work and architectural trade-offs | 10:24 | [Watch](Full-Stack/ep21-queues-cdns-and-the-edge.mp4) | [srt](Full-Stack/subtitles/ep21-queues-cdns-and-the-edge.srt) |
 | 22 | Distributed systems and the CAP theorem | 10:18 | [Watch](Full-Stack/ep22-distributed-systems-and-the-cap-theorem.mp4) | [srt](Full-Stack/subtitles/ep22-distributed-systems-and-the-cap-theorem.srt) |
 
 ## ML Maths from Zero
