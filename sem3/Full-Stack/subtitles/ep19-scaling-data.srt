@@ -1,0 +1,624 @@
+1
+00:00:00,600 --> 00:00:04,501
+Last episode, scaling the app was almost
+easy. Make it stateless, run more copies,
+
+2
+00:00:04,501 --> 00:00:08,402
+put a load balancer in front.
+
+3
+00:00:09,002 --> 00:00:12,841
+But all those copies still talk to one
+database. And the database is different,
+
+4
+00:00:12,841 --> 00:00:16,681
+because it holds the one truth. You can't
+just run five databases that each believe
+
+5
+00:00:16,681 --> 00:00:20,520
+something else.
+
+6
+00:00:21,245 --> 00:00:25,786
+Today, three tools for scaling data. Copy
+it, split it, and cache it. Plus, finally,
+
+7
+00:00:25,786 --> 00:00:30,326
+a straight answer on SQL versus NoSQL.
+
+8
+00:00:32,076 --> 00:00:37,398
+Last time, in episode 18, you compared
+monoliths and distributed systems,
+
+9
+00:00:37,398 --> 00:00:42,721
+vertical and horizontal scaling, load
+balancing strategies and serverless.
+
+10
+00:00:43,321 --> 00:00:46,010
+Today, we scale the database and add a
+cache.
+
+11
+00:00:47,110 --> 00:00:52,734
+By the end, you'll know replication with a
+primary and replicas, sharding by a key,
+
+12
+00:00:52,734 --> 00:00:58,357
+when to pick SQL or NoSQL, and three Redis
+caching patterns with TTLs.
+
+13
+00:01:01,907 --> 00:01:06,176
+First, replication. Copy the whole
+database onto more machines.
+
+14
+00:01:06,776 --> 00:01:12,239
+One machine is the primary. All writes go
+there. New orders, new users, updates. The
+
+15
+00:01:12,239 --> 00:01:17,703
+others are replicas. They copy every
+change from the primary, a moment later.
+
+16
+00:01:18,428 --> 00:01:22,160
+Why bother? Because most apps read far
+more than they write. On a shop, people
+
+17
+00:01:22,160 --> 00:01:25,893
+view a hundred products for every one they
+buy.
+
+18
+00:01:26,618 --> 00:01:30,912
+So you send reads to the replicas, and
+writes to the primary. Three replicas,
+
+19
+00:01:30,912 --> 00:01:35,207
+roughly three times the reading power.
+That's read scaling.
+
+20
+00:01:35,932 --> 00:01:39,808
+And if the primary dies, one replica can
+be promoted to become the new primary.
+
+21
+00:01:39,808 --> 00:01:43,683
+That's called failover. Your shop stays
+up.
+
+22
+00:01:44,408 --> 00:01:49,254
+There's one catch, and it bites everyone
+once. Copying takes a moment. That delay
+
+23
+00:01:49,254 --> 00:01:54,101
+is called replication lag. Usually
+milliseconds, sometimes seconds.
+
+24
+00:01:54,826 --> 00:01:59,331
+So Asha updates her profile photo. The
+write goes to the primary. The page
+
+25
+00:01:59,331 --> 00:02:03,835
+reloads, the read goes to a replica that
+hasn't caught up yet, and she sees her old
+
+26
+00:02:03,835 --> 00:02:08,340
+photo. She uploads it again, annoyed.
+
+27
+00:02:09,190 --> 00:02:12,767
+The fix is called read your own writes.
+Right after someone changes something,
+
+28
+00:02:12,767 --> 00:02:16,344
+read their own data from the primary for a
+short while. Everyone else can read from
+
+29
+00:02:16,344 --> 00:02:19,921
+replicas.
+
+30
+00:02:20,771 --> 00:02:25,784
+The good news: MongoDB replica sets and
+managed Postgres give you all this with a
+
+31
+00:02:25,784 --> 00:02:30,798
+few clicks. You mostly need to know it
+exists, and watch for the lag.
+
+32
+00:02:31,648 --> 00:02:36,964
+One more use for replicas. Heavy reports,
+like monthly sales totals, can run on a
+
+33
+00:02:36,964 --> 00:02:42,280
+replica, so real customers never feel
+them. But a replica is not a backup.
+
+34
+00:02:42,280 --> 00:02:47,596
+Delete a table on the primary, and every
+replica happily deletes it too.
+
+35
+00:02:50,646 --> 00:02:54,745
+Replication helps reads. But every replica
+still holds all the data, and every write
+
+36
+00:02:54,745 --> 00:02:58,844
+still goes to one primary. What happens
+when the data is too big, or the writes
+
+37
+00:02:58,844 --> 00:03:02,943
+too many, for one machine?
+
+38
+00:03:03,543 --> 00:03:07,026
+You split the data itself. That's
+sharding. Each shard is a separate
+
+39
+00:03:07,026 --> 00:03:10,509
+database holding only part of the data.
+
+40
+00:03:11,234 --> 00:03:15,388
+To decide which shard a row lives on, you
+pick a shard key. Say, user id. Users one
+
+41
+00:03:15,388 --> 00:03:19,543
+to a million on shard one. A million to
+two million on shard two. That's range
+
+42
+00:03:19,543 --> 00:03:23,697
+sharding.
+
+43
+00:03:24,422 --> 00:03:29,942
+Or you hash the user id and take the
+remainder. Hash, modulo four, gives a
+
+44
+00:03:29,942 --> 00:03:35,461
+number from zero to three. That's the
+shard. Hash sharding spreads users evenly.
+
+45
+00:03:36,186 --> 00:03:40,448
+Choosing the key is everything. A good key
+spreads data evenly, and keeps related
+
+46
+00:03:40,448 --> 00:03:44,711
+data together. User id is great for a
+social app, because almost every query is
+
+47
+00:03:44,711 --> 00:03:48,973
+about one user.
+
+48
+00:03:49,823 --> 00:03:55,306
+A bad key creates a hot shard. Shard by
+country, and one shard gets all of India,
+
+49
+00:03:55,306 --> 00:04:00,789
+while another gets a tiny island. One
+machine on fire, the others asleep.
+
+50
+00:04:01,639 --> 00:04:06,370
+And sharding has real costs. A query
+across all users now asks every shard and
+
+51
+00:04:06,370 --> 00:04:11,100
+combines the results. Joins across shards
+are painful. Moving data when you add a
+
+52
+00:04:11,100 --> 00:04:15,831
+shard is a project in itself.
+
+53
+00:04:16,681 --> 00:04:20,390
+So sharding comes last, after indexes,
+caching and replicas. Most apps never need
+
+54
+00:04:20,390 --> 00:04:24,099
+it. When you do, it's a good problem to
+have, because it means you're very
+
+55
+00:04:24,099 --> 00:04:27,808
+popular.
+
+56
+00:04:28,658 --> 00:04:33,540
+One idea worth knowing by name: consistent
+hashing. With hash modulo four, adding a
+
+57
+00:04:33,540 --> 00:04:38,421
+fifth shard changes the answer for almost
+every user, so almost all the data has to
+
+58
+00:04:38,421 --> 00:04:43,303
+move. Consistent hashing puts shards on a
+ring, so a new shard only takes a small
+
+59
+00:04:43,302 --> 00:04:48,184
+slice. Cassandra works this way.
+
+60
+00:04:49,034 --> 00:04:53,308
+Quick puzzle. Shard a chat app by room id.
+Then a live cricket match room gets two
+
+61
+00:04:53,308 --> 00:04:57,583
+million people. That one room is now your
+hot shard. Good keys depend on how people
+
+62
+00:04:57,583 --> 00:05:01,857
+actually use your app.
+
+63
+00:05:04,907 --> 00:05:08,910
+Now, the question everyone fights about.
+SQL or NoSQL?
+
+64
+00:05:09,510 --> 00:05:14,172
+SQL databases, like Postgres and MySQL,
+store data in tables with a fixed schema.
+
+65
+00:05:14,172 --> 00:05:18,834
+They're great at joins, and at
+transactions.
+
+66
+00:05:19,559 --> 00:05:23,372
+A transaction means a group of changes
+either all happen, or none happen. Move
+
+67
+00:05:23,372 --> 00:05:27,186
+money from Asha to Ravi: take from one,
+add to the other. You never want only half
+
+68
+00:05:27,186 --> 00:05:30,999
+of that.
+
+69
+00:05:31,724 --> 00:05:38,202
+NoSQL is a family, not one thing. Document
+stores like MongoDB. Key value stores like
+
+70
+00:05:38,202 --> 00:05:44,680
+Redis. Wide column stores like Cassandra.
+Graph databases like Neo4j.
+
+71
+00:05:45,405 --> 00:05:50,596
+Document stores give you a flexible shape,
+and they were built to shard more easily.
+
+72
+00:05:50,596 --> 00:05:55,786
+Great when each record is read as a whole,
+like a product with all its details.
+
+73
+00:05:56,511 --> 00:06:00,884
+So here's a fair rule. Data with lots of
+relationships, and money, and strict
+
+74
+00:06:00,884 --> 00:06:05,257
+rules? Start with SQL. Data that's read as
+whole documents, with a shape that changes
+
+75
+00:06:05,257 --> 00:06:09,630
+often? A document store fits well.
+
+76
+00:06:10,480 --> 00:06:14,736
+Huge write volumes, like sensor readings
+or event logs? Wide column stores. Friends
+
+77
+00:06:14,736 --> 00:06:18,993
+of friends questions? A graph database.
+
+78
+00:06:19,843 --> 00:06:24,609
+And the boring truth: modern Postgres
+handles JSON well, and modern MongoDB has
+
+79
+00:06:24,609 --> 00:06:29,375
+transactions. The gap is smaller than the
+internet arguments suggest. Pick what your
+
+80
+00:06:29,375 --> 00:06:34,141
+team knows, and model the data well.
+
+81
+00:06:34,991 --> 00:06:40,583
+Big apps often use several. Postgres for
+orders and payments, Redis for sessions
+
+82
+00:06:40,583 --> 00:06:46,175
+and caching, and maybe a search engine for
+the search box. Each tool for its job.
+
+83
+00:06:47,025 --> 00:06:51,336
+One habit before choosing: write down your
+most common query first. If it needs data
+
+84
+00:06:51,336 --> 00:06:55,646
+from five tables at once, SQL shines. If
+it just fetches one thing by its id,
+
+85
+00:06:55,646 --> 00:06:59,957
+almost anything works.
+
+86
+00:07:03,007 --> 00:07:07,039
+Last tool, and usually the first one you
+should reach for. Caching.
+
+87
+00:07:07,639 --> 00:07:11,746
+A cache is a small, very fast store that
+keeps answers you'll need again. Redis
+
+88
+00:07:11,746 --> 00:07:15,854
+keeps everything in memory, so a lookup
+takes well under a millisecond. A database
+
+89
+00:07:15,854 --> 00:07:19,961
+query might take twenty.
+
+90
+00:07:20,686 --> 00:07:25,549
+The most common pattern is cache aside.
+When a request comes in, first check
+
+91
+00:07:25,549 --> 00:07:30,412
+Redis. If the answer is there, that's a
+cache hit. Send it back. Done.
+
+92
+00:07:31,137 --> 00:07:34,544
+If it's not there, that's a miss. Ask the
+database, save the answer in Redis for
+
+93
+00:07:34,544 --> 00:07:37,950
+next time, then send it back.
+
+94
+00:07:38,675 --> 00:07:43,738
+In code, it's a handful of lines. Get the
+key. If found, parse and return it. If
+
+95
+00:07:43,738 --> 00:07:48,801
+not, query Mongo, set the key with an
+expiry, and return.
+
+96
+00:07:49,526 --> 00:07:54,834
+That expiry is the TTL. Set it to sixty
+seconds, and Redis deletes the key on its
+
+97
+00:07:54,834 --> 00:08:00,142
+own after a minute. The next request
+refreshes it from the database.
+
+98
+00:08:00,867 --> 00:08:06,450
+The TTL is your trade off. Short TTL,
+fresher data, more database work. Long
+
+99
+00:08:06,450 --> 00:08:12,032
+TTL, less work, but people might see old
+prices for a while.
+
+100
+00:08:12,882 --> 00:08:17,405
+When data changes, you can also delete the
+key yourself. Asha edits a product's
+
+101
+00:08:17,405 --> 00:08:21,928
+price, the code deletes product forty two
+from Redis, and the next read loads the
+
+102
+00:08:21,928 --> 00:08:26,451
+new price. That's called invalidation.
+
+103
+00:08:27,301 --> 00:08:30,713
+Second pattern, write through. Every write
+goes to the cache and the database
+
+104
+00:08:30,713 --> 00:08:34,124
+together. Reads are always fresh and
+always fast, but every write does double
+
+105
+00:08:34,124 --> 00:08:37,536
+work.
+
+106
+00:08:38,386 --> 00:08:43,824
+Third, write behind. Write to the cache
+now, and copy to the database a little
+
+107
+00:08:43,824 --> 00:08:49,262
+later, in batches. Very fast writes, but
+if Redis crashes before the copy, you lose
+
+108
+00:08:49,262 --> 00:08:54,700
+data. Use it only for things like view
+counts, where losing a few is fine.
+
+109
+00:08:55,550 --> 00:08:59,174
+There's an old joke: there are only two
+hard things in computer science. Cache
+
+110
+00:08:59,174 --> 00:09:02,797
+invalidation, and naming things. After
+this part, you know why the first one is
+
+111
+00:09:02,797 --> 00:09:06,421
+on the list.
+
+112
+00:09:07,271 --> 00:09:11,613
+One more trap, called a stampede. A
+popular key expires, and a thousand
+
+113
+00:09:11,613 --> 00:09:15,954
+requests miss at the same moment. All
+thousand hit the database together. The
+
+114
+00:09:15,954 --> 00:09:20,296
+simple fix: add a few random seconds to
+each TTL, so keys don't all expire at
+
+115
+00:09:20,296 --> 00:09:24,638
+once.
+
+116
+00:09:25,488 --> 00:09:29,907
+And don't cache everything. Cache what's
+read often and changes slowly, like
+
+117
+00:09:29,907 --> 00:09:34,325
+product pages. Skip things that must be
+exact right now, like the last two items
+
+118
+00:09:34,325 --> 00:09:38,744
+in a sale, or someone's bank balance.
+
+119
+00:09:39,594 --> 00:09:45,342
+Try it yourself. Add cache aside to one
+slow route, with a sixty second TTL. Log
+
+120
+00:09:45,342 --> 00:09:51,091
+hit or miss, and call the route twice. The
+second call should be much faster.
+
+121
+00:09:54,891 --> 00:09:57,950
+One. Replicas handle reads, the primary
+handles writes. Watch out for replication
+
+122
+00:09:57,950 --> 00:10:01,010
+lag.
+
+123
+00:10:01,735 --> 00:10:04,763
+Two. Sharding splits data by a key across
+machines. Choose the key carefully, and do
+
+124
+00:10:04,763 --> 00:10:07,791
+it last.
+
+125
+00:10:08,516 --> 00:10:12,358
+Three. Cache aside: check Redis, then the
+database, and save with a TTL. Delete the
+
+126
+00:10:12,358 --> 00:10:16,201
+key when the data changes.
+
+127
+00:10:17,551 --> 00:10:23,033
+Your task. Put cache aside with Redis in
+front of your products route, with a TTL.
+
+128
+00:10:23,633 --> 00:10:26,544
+Then delete the cache key whenever a
+product is updated, and measure the speed
+
+129
+00:10:26,544 --> 00:10:29,454
+before and after.
+
+130
+00:10:31,054 --> 00:10:34,149
+Next episode: from zero to a million
+users.
+
+131
+00:10:34,749 --> 00:10:35,590
+See you soon.
