@@ -20,7 +20,7 @@ Statistics tells you whether a pattern is real. Calculus tells a model which way
 | 10 | LU and QR decomposition: breaking matrices into easy parts | 6:09 | [Watch](ep10-lu-and-qr-decomposition.mp4) | [srt](subtitles/ep10-lu-and-qr-decomposition.srt) |
 | 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | 7:15 | [Watch](ep11-eigendecomposition-and-svd.mp4) | [srt](subtitles/ep11-eigendecomposition-and-svd.srt) |
 | 12 | PCA step by step: squeezing data without losing the story | 6:07 | [Watch](ep12-pca-step-by-step.mp4) | [srt](subtitles/ep12-pca-step-by-step.srt) |
-| 13 | Training that works: learning rates, saddle points and exploding gradients | ~13 min | coming soon |  |
+| 13 | Training that works: learning rates, saddle points and exploding gradients | 7:11 | [Watch](ep13-training-that-works.mp4) | [srt](subtitles/ep13-training-that-works.srt) |
 | 14 | Gaussian, Bernoulli, categorical and softmax: probability in model outputs | ~14 min | coming soon |  |
 | 15 | Entropy, cross-entropy and KL divergence: the losses behind deep learning | ~15 min | coming soon |  |
 
