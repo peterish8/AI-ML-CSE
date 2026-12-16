@@ -18,7 +18,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 21 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
-| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 10 |
+| Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 11 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
 
@@ -106,7 +106,7 @@ Fifteen episodes that start from 'what is a distribution' and end at the loss fu
 | 8 | Integration for ML: area, expectations and the Gaussian integral | 6:48 | [Watch](Maths-for-AI-ML-II/ep08-integration-for-ml.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep08-integration-for-ml.srt) |
 | 9 | Chain rule and backpropagation: how neural networks learn | 6:33 | [Watch](Maths-for-AI-ML-II/ep09-chain-rule-and-backpropagation.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep09-chain-rule-and-backpropagation.srt) |
 | 10 | LU and QR decomposition: breaking matrices into easy parts | 6:09 | [Watch](Maths-for-AI-ML-II/ep10-lu-and-qr-decomposition.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep10-lu-and-qr-decomposition.srt) |
-| 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | ~15 min | coming soon |  |
+| 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | 7:15 | [Watch](Maths-for-AI-ML-II/ep11-eigendecomposition-and-svd.mp4) | [srt](Maths-for-AI-ML-II/subtitles/ep11-eigendecomposition-and-svd.srt) |
 | 12 | PCA step by step: squeezing data without losing the story | ~14 min | coming soon |  |
 | 13 | Training that works: learning rates, saddle points and exploding gradients | ~13 min | coming soon |  |
 | 14 | Gaussian, Bernoulli, categorical and softmax: probability in model outputs | ~14 min | coming soon |  |
