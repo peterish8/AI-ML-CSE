@@ -1,0 +1,371 @@
+1
+00:00:00,600 --> 00:00:05,516
+Here's a dataset with a hundred columns.
+Try to picture it. Go on, I'll wait.
+
+2
+00:00:05,991 --> 00:00:10,391
+Nobody can. We can picture two columns.
+Maybe three, on a good day.
+
+3
+00:00:10,991 --> 00:00:15,380
+PCA squeezes a hundred columns down to
+two, and keeps most of the story. Today we
+
+4
+00:00:15,380 --> 00:00:19,768
+do every step by hand, on five points.
+
+5
+00:00:21,268 --> 00:00:26,248
+Last time, in episode 11, you diagonalised
+a matrix, met the spectral theorem, and
+
+6
+00:00:26,248 --> 00:00:31,227
+derived the SVD as rotate, stretch,
+rotate.
+
+7
+00:00:31,826 --> 00:00:35,939
+Today, we squeeze a dataset down to fewer
+columns, step by step.
+
+8
+00:00:37,039 --> 00:00:40,162
+By the end, you'll find the direction
+where data spreads the most, and build a
+
+9
+00:00:40,162 --> 00:00:43,286
+covariance matrix from scratch.
+
+10
+00:00:43,761 --> 00:00:46,632
+You'll run all four steps of PCA with real
+numbers, and decide how many components to
+
+11
+00:00:46,632 --> 00:00:49,503
+keep.
+
+12
+00:00:53,053 --> 00:00:56,512
+Here are five points. Each one has an x
+and a y. Notice how they lean, from bottom
+
+13
+00:00:56,512 --> 00:00:59,972
+left to top right.
+
+14
+00:01:00,572 --> 00:01:03,758
+Now draw a line through the middle, and
+drop every point straight onto it. Like
+
+15
+00:01:03,758 --> 00:01:06,945
+the shadows from episode ten.
+
+16
+00:01:07,545 --> 00:01:11,698
+Measure how spread out those shadows are.
+That's the variance along the line.
+
+17
+00:01:12,298 --> 00:01:15,507
+Turn the line. The spread changes. Lying
+this way, the shadows bunch up. Lying that
+
+18
+00:01:15,507 --> 00:01:18,716
+way, they spread out.
+
+19
+00:01:19,316 --> 00:01:23,475
+PCA wants the direction with the biggest
+spread. Here, that's at forty five
+
+20
+00:01:23,475 --> 00:01:27,634
+degrees, with a variance of four point two
+five.
+
+21
+00:01:28,234 --> 00:01:31,762
+Why the biggest? Spread is information. If
+every point lands on the same spot, the
+
+22
+00:01:31,762 --> 00:01:35,290
+line tells you nothing.
+
+23
+00:01:38,590 --> 00:01:41,985
+To find that direction with maths, instead
+of turning lines, we need one matrix. The
+
+24
+00:01:41,985 --> 00:01:45,380
+covariance matrix.
+
+25
+00:01:45,980 --> 00:01:50,377
+Step zero, centre the data. The mean of x
+is three, and the mean of y is four.
+
+26
+00:01:50,377 --> 00:01:54,774
+Subtract them, and the cloud sits on the
+origin.
+
+27
+00:01:55,374 --> 00:01:59,553
+Variance of x. Square each centred x, and
+add them up. Ten. Divide by n minus one,
+
+28
+00:01:59,553 --> 00:02:03,732
+that's four. Two point five.
+
+29
+00:02:04,332 --> 00:02:07,966
+Same for y. Also ten, so also two point
+five.
+
+30
+00:02:08,566 --> 00:02:14,603
+Covariance is the interesting one.
+Multiply each x by its own y, and add.
+
+31
+00:02:14,603 --> 00:02:20,639
+Seven. Divided by four, one point seven
+five. Positive means they rise together.
+
+32
+00:02:21,239 --> 00:02:24,838
+Put them in a grid. Variances on the
+diagonal, the covariance in both corners.
+
+33
+00:02:24,838 --> 00:02:28,438
+It's symmetric, by design.
+
+34
+00:02:31,738 --> 00:02:35,217
+Here's the neat part. The spread along any
+unit arrow u is u transpose, C, u. One
+
+35
+00:02:35,217 --> 00:02:38,696
+small formula.
+
+36
+00:02:39,296 --> 00:02:44,805
+Try forty five degrees. That arrow is zero
+point seven one, zero point seven one.
+
+37
+00:02:44,805 --> 00:02:50,314
+Plug it in, and you get four point two
+five. The biggest spread we found.
+
+38
+00:02:50,914 --> 00:02:56,520
+Now multiply C by that arrow. You get
+three, three. That's four point two five
+
+39
+00:02:56,520 --> 00:03:02,125
+times the arrow. So it's an eigenvector,
+and its eigenvalue is the spread itself.
+
+40
+00:03:02,725 --> 00:03:06,222
+In plain words, C stretches arrows the
+most along the direction the data spreads
+
+41
+00:03:06,222 --> 00:03:09,720
+the most. That's the whole trick.
+
+42
+00:03:10,320 --> 00:03:14,870
+And C is symmetric, so by the spectral
+theorem, the next direction is at right
+
+43
+00:03:14,870 --> 00:03:19,421
+angles. Its eigenvalue is zero point seven
+five.
+
+44
+00:03:22,721 --> 00:03:25,784
+So here's PCA as a recipe. Four steps.
+
+45
+00:03:26,384 --> 00:03:30,270
+One, centre the data. Two, build the
+covariance matrix.
+
+46
+00:03:30,870 --> 00:03:36,655
+Three, decompose it. Eigenvalues four
+point two five and zero point seven five.
+
+47
+00:03:36,655 --> 00:03:42,440
+The top eigenvector is zero point seven
+one, zero point seven one.
+
+48
+00:03:43,040 --> 00:03:48,257
+Four, project. Each point's new value is
+its dot product with that arrow. The first
+
+49
+00:03:48,257 --> 00:03:53,474
+point, minus two, minus two, becomes minus
+two point eight three.
+
+50
+00:03:54,074 --> 00:03:57,470
+Two columns became one, and each point is
+now just a spot on a line. That's
+
+51
+00:03:57,470 --> 00:04:00,866
+dimensionality reduction.
+
+52
+00:04:04,166 --> 00:04:08,168
+But how much did we lose? Divide each
+eigenvalue by the total. Four point two
+
+53
+00:04:08,168 --> 00:04:12,170
+five, out of five. Eighty five percent.
+
+54
+00:04:12,770 --> 00:04:15,414
+That's the explained variance ratio. Our
+one line keeps eighty five percent of the
+
+55
+00:04:15,414 --> 00:04:18,057
+spread.
+
+56
+00:04:18,657 --> 00:04:23,460
+A common rule is to keep components until
+you reach about ninety five percent. Here,
+
+57
+00:04:23,460 --> 00:04:28,263
+that means keeping both. Five points is a
+tiny demo.
+
+58
+00:04:28,863 --> 00:04:34,208
+Real data is where it shines. Say a
+dataset has six columns. The components
+
+59
+00:04:34,208 --> 00:04:39,554
+explain sixty two percent, then twenty
+one, nine, five, two and one.
+
+60
+00:04:40,154 --> 00:04:45,104
+Add them up as you go. Sixty two, eighty
+three, ninety two, ninety seven. Four
+
+61
+00:04:45,104 --> 00:04:50,054
+components pass ninety five percent. Six
+columns became four.
+
+62
+00:04:51,154 --> 00:04:55,455
+Your turn. Import numpy, type in the five
+points, and centre them.
+
+63
+00:04:56,055 --> 00:04:59,574
+numpy's cov gives the covariance matrix.
+Two point five, one point seven five, two
+
+64
+00:04:59,574 --> 00:05:03,094
+point five.
+
+65
+00:05:03,694 --> 00:05:08,212
+eigh is made for symmetric matrices.
+Eigenvalues, zero point seven five and
+
+66
+00:05:08,212 --> 00:05:12,729
+four point two five, smallest first.
+
+67
+00:05:13,329 --> 00:05:16,742
+The share for the top component. Zero
+point eight five.
+
+68
+00:05:17,342 --> 00:05:20,275
+Finally, project onto the top eigenvector.
+The same five numbers we worked out by
+
+69
+00:05:20,275 --> 00:05:23,208
+hand.
+
+70
+00:05:26,758 --> 00:05:27,648
+Quick recap.
+
+71
+00:05:28,123 --> 00:05:32,531
+PCA directions are the eigenvectors of the
+covariance matrix.
+
+72
+00:05:33,131 --> 00:05:37,005
+Four steps. Centre, covariance, decompose,
+project.
+
+73
+00:05:37,605 --> 00:05:42,126
+Keep components until you explain about
+ninety five percent of the variance.
+
+74
+00:05:42,726 --> 00:05:43,744
+Here's your task.
+
+75
+00:05:44,719 --> 00:05:50,074
+Take the points zero, one, one, zero, two,
+three and three, two. Centre them, build
+
+76
+00:05:50,074 --> 00:05:55,430
+the covariance matrix, and find the first
+direction. Then check with numpy.
+
+77
+00:05:56,280 --> 00:05:59,634
+Next episode: learning rates, saddle
+points and exploding gradients: making
+
+78
+00:05:59,634 --> 00:06:02,987
+training actually work.
+
+79
+00:06:03,587 --> 00:06:04,426
+See you soon.
