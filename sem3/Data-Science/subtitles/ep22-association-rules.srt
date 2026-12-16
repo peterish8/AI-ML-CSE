@@ -1,0 +1,769 @@
+1
+00:00:00,600 --> 00:00:04,773
+Ever noticed that the chips always seem to
+sit right next to the cold drinks? Or that
+
+2
+00:00:04,773 --> 00:00:08,947
+a shopping app says "people who bought
+this also bought that"?
+
+3
+00:00:09,547 --> 00:00:12,532
+Somebody looked at thousands of receipts
+and asked a simple question: which things
+
+4
+00:00:12,532 --> 00:00:15,517
+get bought together?
+
+5
+00:00:16,117 --> 00:00:21,170
+The answer comes down to three numbers:
+support, confidence and lift. Learn those,
+
+6
+00:00:21,170 --> 00:00:26,224
+and you can read any of these rules, and
+spot the ones that are lying to you.
+
+7
+00:00:26,824 --> 00:00:31,004
+Today, we find which items get bought
+together, by hand first, and then with two
+
+8
+00:00:31,004 --> 00:00:35,185
+famous algorithms: Apriori and F P Growth.
+
+9
+00:00:36,685 --> 00:00:41,020
+Last time, in episode 21, you flagged
+outliers with z-scores and IQR, and caught
+
+10
+00:00:41,020 --> 00:00:45,354
+harder ones with Isolation Forest.
+
+11
+00:00:45,954 --> 00:00:48,599
+Today, we find which items get bought
+together.
+
+12
+00:00:49,699 --> 00:00:52,750
+By the end, you'll turn receipts into a
+table, and score any rule with support,
+
+13
+00:00:52,750 --> 00:00:55,800
+confidence and lift.
+
+14
+00:00:56,275 --> 00:01:00,108
+You'll see how Apriori skips most of the
+work with one clever rule, and how F P
+
+15
+00:01:00,108 --> 00:01:03,942
+Growth packs every receipt into one small
+tree.
+
+16
+00:01:07,492 --> 00:01:11,801
+Meet Kiran. Kiran runs the college
+canteen, and sells exactly five things:
+
+17
+00:01:11,801 --> 00:01:16,110
+chai, samosa, biscuit, juice and sandwich.
+
+18
+00:01:16,710 --> 00:01:20,327
+Here are ten receipts from one morning.
+Each receipt is one transaction: a little
+
+19
+00:01:20,327 --> 00:01:23,944
+basket of items bought together.
+
+20
+00:01:24,544 --> 00:01:28,588
+This whole field is called market basket
+analysis. Same idea whether it's a
+
+21
+00:01:28,588 --> 00:01:32,631
+canteen, a supermarket, or a website.
+
+22
+00:01:33,231 --> 00:01:37,728
+First job: turn the receipts into a table.
+One row per receipt. One column per item.
+
+23
+00:01:37,728 --> 00:01:42,226
+A tick if that item is in the basket.
+
+24
+00:01:42,826 --> 00:01:46,445
+Computers love this shape. It is the same
+table you would build in pandas, and every
+
+25
+00:01:46,445 --> 00:01:50,064
+algorithm today starts from it.
+
+26
+00:01:50,664 --> 00:01:54,256
+Ten rows, five columns, a lot of ticks in
+the chai column. It's a college canteen.
+
+27
+00:01:54,256 --> 00:01:57,848
+Chai is not optional.
+
+28
+00:01:58,448 --> 00:02:03,111
+Any group of items is called an itemset.
+Chai on its own is an itemset of one.
+
+29
+00:02:03,111 --> 00:02:07,774
+Juice and sandwich together is an itemset
+of two.
+
+30
+00:02:08,374 --> 00:02:12,974
+And a rule looks like this: if a basket
+has juice, then it probably has a sandwich
+
+31
+00:02:12,974 --> 00:02:17,573
+too. Juice is the "if" side, sandwich is
+the "then" side.
+
+32
+00:02:18,173 --> 00:02:21,970
+Now, how do we tell a good rule from a
+useless one? Three numbers.
+
+33
+00:02:25,270 --> 00:02:30,203
+Number one: support. Support is simply how
+often an itemset shows up.
+
+34
+00:02:30,803 --> 00:02:34,783
+Juice and sandwich appear together in
+three receipts out of ten. So their
+
+35
+00:02:34,783 --> 00:02:38,763
+support is three out of ten, or zero point
+three.
+
+36
+00:02:39,363 --> 00:02:43,501
+Support tells you whether a pattern is
+common enough to matter. A rule that shows
+
+37
+00:02:43,501 --> 00:02:47,639
+up once in a year of receipts isn't worth
+a new shelf.
+
+38
+00:02:48,239 --> 00:02:53,110
+Single items have support too. Chai shows
+up in nine receipts, so its support is
+
+39
+00:02:53,110 --> 00:02:57,980
+zero point nine. Remember that number. It
+comes back to bite us.
+
+40
+00:02:58,580 --> 00:03:01,754
+Number two: confidence. Out of the baskets
+that have the "if" item, how many also
+
+41
+00:03:01,754 --> 00:03:04,927
+have the "then" item?
+
+42
+00:03:05,527 --> 00:03:10,206
+Three receipts have juice. All three also
+have a sandwich. So the confidence of
+
+43
+00:03:10,206 --> 00:03:14,886
+juice, then sandwich, is three out of
+three. One hundred percent.
+
+44
+00:03:15,486 --> 00:03:20,611
+In probability words, confidence is the
+chance of B, given A. If you watched the
+
+45
+00:03:20,611 --> 00:03:25,736
+episode on probability, that's conditional
+probability wearing an apron.
+
+46
+00:03:26,336 --> 00:03:31,518
+Now a rule that looks just as good.
+Samosa, then chai. Five receipts have a
+
+47
+00:03:31,518 --> 00:03:36,700
+samosa. Four of those also have chai.
+Confidence: eighty percent.
+
+48
+00:03:37,300 --> 00:03:41,909
+Eighty percent! Put the samosas next to
+the chai, right? Not so fast.
+
+49
+00:03:42,509 --> 00:03:46,027
+Nine out of ten receipts have chai anyway.
+Almost everybody buys chai, samosa or no
+
+50
+00:03:46,027 --> 00:03:49,546
+samosa.
+
+51
+00:03:50,146 --> 00:03:55,501
+So among samosa buyers, eighty percent buy
+chai. Among everyone, ninety percent buy
+
+52
+00:03:55,501 --> 00:04:00,856
+chai. Samosa buyers are actually a little
+less likely to buy chai.
+
+53
+00:04:01,456 --> 00:04:05,314
+That's why we need number three: lift.
+Lift is the confidence, divided by how
+
+54
+00:04:05,314 --> 00:04:09,172
+common the "then" item is on its own.
+
+55
+00:04:09,772 --> 00:04:13,858
+For samosa, then chai: zero point eight,
+divided by zero point nine. Lift zero
+
+56
+00:04:13,858 --> 00:04:17,945
+point eight nine. Below one.
+
+57
+00:04:18,545 --> 00:04:24,076
+For juice, then sandwich: one point zero,
+divided by zero point three, because only
+
+58
+00:04:24,076 --> 00:04:29,608
+three receipts in ten have a sandwich.
+Lift: three point three three.
+
+59
+00:04:30,208 --> 00:04:35,215
+Here's how to read lift. Above one: the
+items go together more than chance.
+
+60
+00:04:35,215 --> 00:04:40,221
+Exactly one: no link at all. Below one:
+they tend to avoid each other.
+
+61
+00:04:40,821 --> 00:04:44,478
+So juice buyers are three times more
+likely than average to grab a sandwich.
+
+62
+00:04:44,478 --> 00:04:48,134
+That's a real link. Samosa and chai only
+looked like one, because chai is
+
+63
+00:04:48,134 --> 00:04:51,791
+everywhere.
+
+64
+00:04:52,391 --> 00:04:55,480
+Big lesson: high confidence alone can fool
+you. Always check the lift before you move
+
+65
+00:04:55,480 --> 00:04:58,569
+any shelves.
+
+66
+00:04:59,169 --> 00:05:03,127
+One more warning. A rule built on just two
+receipts can have a huge lift by pure
+
+67
+00:05:03,127 --> 00:05:07,085
+luck. That is why you check the support
+too.
+
+68
+00:05:07,685 --> 00:05:12,438
+So what does Kiran do with juice and
+sandwich? A combo. Juice plus sandwich,
+
+69
+00:05:12,438 --> 00:05:17,192
+ten rupees off. Now people who came for a
+juice leave with lunch.
+
+70
+00:05:17,792 --> 00:05:22,974
+The same idea goes way beyond canteens:
+shopping apps, songs that get played
+
+71
+00:05:22,974 --> 00:05:28,157
+together, even which symptoms tend to show
+up together in hospital records.
+
+72
+00:05:31,457 --> 00:05:36,433
+With five items, we could just check every
+itemset by hand. But how many are there?
+
+73
+00:05:37,033 --> 00:05:41,086
+Five itemsets of one item. Ten of two. Ten
+of three. Five of four. One of all five.
+
+74
+00:05:41,086 --> 00:05:45,138
+Thirty one in total.
+
+75
+00:05:45,738 --> 00:05:50,934
+A real supermarket sells thousands of
+items. The number of possible itemsets is
+
+76
+00:05:50,934 --> 00:05:56,131
+bigger than the number of atoms in the
+universe. Checking them all is not a plan.
+
+77
+00:05:56,731 --> 00:06:01,193
+So first we set a minimum support. Kiran
+only cares about patterns in at least
+
+78
+00:06:01,193 --> 00:06:05,655
+three receipts out of ten. A support of
+zero point three.
+
+79
+00:06:06,255 --> 00:06:10,449
+Anything rarer, we call infrequent, and we
+ignore it. Now the trick is to throw away
+
+80
+00:06:10,449 --> 00:06:14,643
+rare itemsets without even counting them.
+
+81
+00:06:15,243 --> 00:06:19,036
+Apriori's clever rule goes like this: if
+an itemset is rare, every bigger itemset
+
+82
+00:06:19,036 --> 00:06:22,829
+that contains it is rare too.
+
+83
+00:06:23,429 --> 00:06:27,785
+Think about it. If samosa and biscuit
+appear together in only two receipts, then
+
+84
+00:06:27,785 --> 00:06:32,141
+chai, samosa and biscuit can't appear in
+more than two.
+
+85
+00:06:32,741 --> 00:06:35,995
+Adding an item to a basket never makes it
+more common.
+
+86
+00:06:36,595 --> 00:06:40,500
+This is called the downward closure rule.
+Or, in plain words: a team can't be more
+
+87
+00:06:40,500 --> 00:06:44,404
+popular than its least popular pair.
+
+88
+00:06:45,004 --> 00:06:49,270
+So Apriori works level by level. Level
+one: count single items. All five reach
+
+89
+00:06:49,270 --> 00:06:53,535
+zero point three, so all five stay.
+
+90
+00:06:54,135 --> 00:06:59,646
+Level two: count pairs, but only pairs
+made of items that survived. Ten pairs.
+
+91
+00:06:59,646 --> 00:07:05,158
+Three of them pass: chai and biscuit, chai
+and samosa, and juice and sandwich.
+
+92
+00:07:05,758 --> 00:07:10,333
+Level three: build triples only from pairs
+that passed. Chai and biscuit plus chai
+
+93
+00:07:10,333 --> 00:07:14,908
+and samosa suggests chai, samosa and
+biscuit.
+
+94
+00:07:15,508 --> 00:07:19,390
+But inside that triple is samosa and
+biscuit, which failed. So the triple is
+
+95
+00:07:19,390 --> 00:07:23,273
+crossed out without counting a single
+receipt.
+
+96
+00:07:23,873 --> 00:07:28,592
+Nothing survives level three, so Apriori
+stops. Out of thirty one itemsets, it
+
+97
+00:07:28,592 --> 00:07:33,310
+counted fifteen, and never even thought
+about most of the rest.
+
+98
+00:07:33,910 --> 00:07:37,444
+Then it turns the frequent itemsets into
+rules, scores each one with confidence and
+
+99
+00:07:37,444 --> 00:07:40,978
+lift, and keeps the good ones.
+
+100
+00:07:41,578 --> 00:07:46,873
+Take chai and biscuit. Biscuit, then chai:
+confidence five out of five, one hundred
+
+101
+00:07:46,873 --> 00:07:52,168
+percent. Chai, then biscuit: five out of
+nine, fifty six percent.
+
+102
+00:07:52,768 --> 00:07:57,403
+Same pair, different direction, different
+confidence. But the lift is one point one
+
+103
+00:07:57,403 --> 00:08:02,038
+one both ways. Lift is symmetric.
+Confidence is not.
+
+104
+00:08:02,638 --> 00:08:06,816
+Kiran sets a minimum confidence too, say
+sixty percent. So biscuit, then chai
+
+105
+00:08:06,816 --> 00:08:10,995
+stays, and chai, then biscuit is dropped.
+
+106
+00:08:11,595 --> 00:08:15,826
+The catch? Apriori reads all the receipts
+again at every level. With millions of
+
+107
+00:08:15,826 --> 00:08:20,057
+receipts and long candidate lists, that
+gets slow.
+
+108
+00:08:23,357 --> 00:08:28,081
+F P Growth fixes that. F P stands for
+frequent pattern. Its big idea: read the
+
+109
+00:08:28,081 --> 00:08:32,805
+receipts only twice, and squeeze them into
+a tree.
+
+110
+00:08:33,405 --> 00:08:36,690
+First read: count every item. Chai nine,
+biscuit five, samosa five, juice three,
+
+111
+00:08:36,690 --> 00:08:39,976
+sandwich three.
+
+112
+00:08:40,576 --> 00:08:44,144
+Then rewrite every receipt with its items
+sorted from most common to least common.
+
+113
+00:08:44,144 --> 00:08:47,713
+Chai first, sandwich last.
+
+114
+00:08:48,313 --> 00:08:52,356
+Second read: drop the sorted receipts into
+a tree, one at a time. Receipts that start
+
+115
+00:08:52,356 --> 00:08:56,400
+the same way share the same branch.
+
+116
+00:08:57,000 --> 00:09:02,881
+Receipt one: chai, samosa. A new branch:
+chai, then samosa. Each box keeps a count.
+
+117
+00:09:03,481 --> 00:09:08,656
+Receipt two: chai, biscuit, samosa. It
+starts with chai, so it walks down the
+
+118
+00:09:08,656 --> 00:09:13,830
+same chai box, bumps its count to two,
+then grows a new biscuit branch.
+
+119
+00:09:14,430 --> 00:09:18,041
+Keep going for all ten receipts. Chai ends
+up at the top with a count of nine,
+
+120
+00:09:18,041 --> 00:09:21,652
+because nine receipts walked through it.
+
+121
+00:09:22,252 --> 00:09:26,172
+Twenty five ticks on the receipts fit into
+just nine boxes in the tree. Common starts
+
+122
+00:09:26,172 --> 00:09:30,092
+get shared, so the tree stays small.
+
+123
+00:09:30,692 --> 00:09:33,834
+Real receipts repeat a lot, so on real
+data the tree is often far smaller than
+
+124
+00:09:33,834 --> 00:09:36,977
+the data itself.
+
+125
+00:09:37,577 --> 00:09:41,067
+Now the mining. To find what goes with
+sandwich, F P Growth only looks at the
+
+126
+00:09:41,067 --> 00:09:44,557
+paths that end in sandwich.
+
+127
+00:09:45,157 --> 00:09:48,099
+There are two: chai, juice, sandwich, with
+count two. And samosa, juice, sandwich,
+
+128
+00:09:48,099 --> 00:09:51,041
+with count one.
+
+129
+00:09:51,641 --> 00:09:56,535
+Juice shows up on both paths, three times
+in total. So juice and sandwich is
+
+130
+00:09:56,535 --> 00:10:01,429
+frequent, with support three out of ten.
+Same answer as Apriori.
+
+131
+00:10:02,029 --> 00:10:05,594
+Then it does the same for juice, then
+samosa, and so on up the list, until every
+
+132
+00:10:05,594 --> 00:10:09,158
+frequent itemset is found.
+
+133
+00:10:09,758 --> 00:10:14,504
+The big difference: F P Growth never
+builds long lists of candidates, and never
+
+134
+00:10:14,504 --> 00:10:19,251
+rereads the receipts. On big data, it's
+usually much faster.
+
+135
+00:10:19,851 --> 00:10:23,836
+Same results, different road. Apriori is
+easier to understand. F P Growth is what
+
+136
+00:10:23,836 --> 00:10:27,822
+you'd use when the receipts pile up.
+
+137
+00:10:31,122 --> 00:10:36,202
+Your turn. Open a notebook. We'll score
+Kiran's rules with nothing but pandas.
+
+138
+00:10:36,802 --> 00:10:39,824
+Type in the ten baskets, one string per
+receipt. Then split each string into a
+
+139
+00:10:39,824 --> 00:10:42,847
+list of items.
+
+140
+00:10:43,447 --> 00:10:48,703
+Then build the tick table: one column per
+item, true if the item is in that basket.
+
+141
+00:10:49,303 --> 00:10:53,054
+The mean of each column is its support.
+Chai, zero point nine. Juice and sandwich,
+
+142
+00:10:53,054 --> 00:10:56,804
+zero point three each.
+
+143
+00:10:57,404 --> 00:10:59,832
+This little function scores a rule.
+Support of both, then confidence, then
+
+144
+00:10:59,832 --> 00:11:02,261
+lift.
+
+145
+00:11:02,861 --> 00:11:06,262
+Notice the and sign. It keeps only the
+rows where both columns are true. That is
+
+146
+00:11:06,262 --> 00:11:09,664
+the "both" in support.
+
+147
+00:11:10,264 --> 00:11:14,699
+Juice, then sandwich: zero point three,
+one point oh, three point three three.
+
+148
+00:11:14,699 --> 00:11:19,134
+Samosa, then chai: zero point four, zero
+point eight, zero point eight nine. Same
+
+149
+00:11:19,134 --> 00:11:23,569
+as our hand maths.
+
+150
+00:11:24,169 --> 00:11:29,024
+Your turn: install the mlxtend package,
+and run its apriori and association rules
+
+151
+00:11:29,024 --> 00:11:33,878
+functions on the same table. Do you get
+the same rules?
+
+152
+00:11:37,428 --> 00:11:38,319
+Quick recap.
+
+153
+00:11:38,794 --> 00:11:42,392
+Support is how often an itemset appears.
+Confidence is the chance of the "then"
+
+154
+00:11:42,392 --> 00:11:45,989
+item, given the "if" item.
+
+155
+00:11:46,589 --> 00:11:50,752
+Lift divides confidence by how common the
+"then" item is. Above one is a real link.
+
+156
+00:11:50,752 --> 00:11:54,915
+High confidence alone can fool you.
+
+157
+00:11:55,515 --> 00:11:59,683
+Apriori skips any itemset with a rare part
+inside it. F P Growth packs the receipts
+
+158
+00:11:59,683 --> 00:12:03,851
+into a tree and reads them only twice.
+
+159
+00:12:04,451 --> 00:12:05,469
+Here's your task.
+
+160
+00:12:06,444 --> 00:12:09,940
+Write down fifteen receipts from your own
+week, or make them up. Find the rule with
+
+161
+00:12:09,940 --> 00:12:13,437
+the highest lift. Does it make sense?
+
+162
+00:12:14,287 --> 00:12:19,456
+Next episode: hyperparameter tuning: grid
+search, random search and Optuna.
+
+163
+00:12:20,056 --> 00:12:20,894
+See you soon.

@@ -16,7 +16,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 23 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 24 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 15 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
@@ -53,7 +53,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 19 | PCA and SVD in practice: scree plots and reconstruction error | 12:07 | [Watch](Data-Science/ep19-pca-and-svd-in-practice.mp4) | [srt](Data-Science/subtitles/ep19-pca-and-svd-in-practice.srt) |
 | 20 | t-SNE and UMAP: drawing high-dimensional data | 12:01 | [Watch](Data-Science/ep20-t-sne-and-umap.mp4) | [srt](Data-Science/subtitles/ep20-t-sne-and-umap.srt) |
 | 21 | Anomaly detection: z-scores, IQR and Isolation Forest | 12:06 | [Watch](Data-Science/ep21-anomaly-detection.mp4) | [srt](Data-Science/subtitles/ep21-anomaly-detection.srt) |
-| 22 | Association rules: market baskets, Apriori and FP-Growth | ~15 min | coming soon |  |
+| 22 | Association rules: market baskets, Apriori and FP-Growth | 12:24 | [Watch](Data-Science/ep22-association-rules.mp4) | [srt](Data-Science/subtitles/ep22-association-rules.srt) |
 | 23 | Hyperparameter tuning: grid search, random search and Optuna | 12:01 | [Watch](Data-Science/ep23-hyperparameter-tuning.mp4) | [srt](Data-Science/subtitles/ep23-hyperparameter-tuning.srt) |
 | 24 | Two mini projects: customer segmentation and document clustering | 13:55 | [Watch](Data-Science/ep24-two-mini-projects.mp4) | [srt](Data-Science/subtitles/ep24-two-mini-projects.srt) |
 
