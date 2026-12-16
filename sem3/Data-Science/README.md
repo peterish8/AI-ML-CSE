@@ -31,6 +31,6 @@ Supervised learning predicts a known answer: regression for numbers, classificat
 | 21 | Anomaly detection: z-scores, IQR and Isolation Forest | 12:06 | [Watch](ep21-anomaly-detection.mp4) | [srt](subtitles/ep21-anomaly-detection.srt) |
 | 22 | Association rules: market baskets, Apriori and FP-Growth | ~15 min | coming soon |  |
 | 23 | Hyperparameter tuning: grid search, random search and Optuna | ~14 min | coming soon |  |
-| 24 | Two mini projects: customer segmentation and document clustering | ~15 min | coming soon |  |
+| 24 | Two mini projects: customer segmentation and document clustering | 13:55 | [Watch](ep24-two-mini-projects.mp4) | [srt](subtitles/ep24-two-mini-projects.srt) |
 
 Subtitles are in [`subtitles/`](subtitles/), named like the video. Press **View raw** or download a video to watch it.

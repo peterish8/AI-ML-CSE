@@ -16,7 +16,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 21 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 22 |
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 22 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 15 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
@@ -55,7 +55,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 21 | Anomaly detection: z-scores, IQR and Isolation Forest | 12:06 | [Watch](Data-Science/ep21-anomaly-detection.mp4) | [srt](Data-Science/subtitles/ep21-anomaly-detection.srt) |
 | 22 | Association rules: market baskets, Apriori and FP-Growth | ~15 min | coming soon |  |
 | 23 | Hyperparameter tuning: grid search, random search and Optuna | ~14 min | coming soon |  |
-| 24 | Two mini projects: customer segmentation and document clustering | ~15 min | coming soon |  |
+| 24 | Two mini projects: customer segmentation and document clustering | 13:55 | [Watch](Data-Science/ep24-two-mini-projects.mp4) | [srt](Data-Science/subtitles/ep24-two-mini-projects.srt) |
 
 ## Full Stack from Zero
 

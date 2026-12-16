@@ -1,0 +1,897 @@
+1
+00:00:00,600 --> 00:00:05,124
+Twenty three episodes. Regression, trees,
+boosting, clustering, PCA, tuning. That's
+
+2
+00:00:05,124 --> 00:00:09,649
+a lot of tools sitting in one toolbox.
+
+3
+00:00:10,249 --> 00:00:13,078
+But a toolbox doesn't build a shelf. At
+some point, you have to pick up the hammer
+
+4
+00:00:13,078 --> 00:00:15,908
+and make something.
+
+5
+00:00:16,508 --> 00:00:20,799
+So today there's no new algorithm.
+Instead, we take messy data, and carry it
+
+6
+00:00:20,799 --> 00:00:25,090
+all the way to an answer a real person can
+use.
+
+7
+00:00:25,690 --> 00:00:29,858
+Two projects, start to finish. First,
+grouping the customers of a small shop.
+
+8
+00:00:29,858 --> 00:00:34,025
+Then, grouping news headlines by topic.
+
+9
+00:00:35,525 --> 00:00:40,465
+Last time, in episode 23, you tuned models
+with grid and random search using
+
+10
+00:00:40,465 --> 00:00:45,405
+cross-validation, and with Optuna's
+Bayesian search and pruning.
+
+11
+00:00:46,005 --> 00:00:49,243
+Today, we build two real projects from
+start to finish.
+
+12
+00:00:50,343 --> 00:00:55,156
+By the end, you'll turn raw orders into
+recency, frequency and money, scale them,
+
+13
+00:00:55,156 --> 00:00:59,969
+cluster them, and give each group a name a
+shop owner understands.
+
+14
+00:01:00,444 --> 00:01:04,325
+Then you'll turn plain text into numbers
+with TF IDF, cluster the headlines, and
+
+15
+00:01:04,325 --> 00:01:08,206
+read each topic from its top words.
+
+16
+00:01:11,756 --> 00:01:15,909
+Meet Kavya. Kavya runs a small online
+spice shop. Turmeric, chilli powder, a
+
+17
+00:01:15,909 --> 00:01:20,062
+garam masala her customers swear by.
+
+18
+00:01:20,662 --> 00:01:23,902
+She has three hundred customers, and she
+wants to send them offers. But one offer
+
+19
+00:01:23,902 --> 00:01:27,142
+for everyone feels wrong.
+
+20
+00:01:27,742 --> 00:01:31,288
+Her best customers don't need a discount.
+And someone who bought once, a year ago,
+
+21
+00:01:31,288 --> 00:01:34,834
+won't care about a loyalty card.
+
+22
+00:01:35,434 --> 00:01:39,638
+Her question is simple: what kinds of
+customers do I have? That's a clustering
+
+23
+00:01:39,638 --> 00:01:43,843
+problem. There's no answer column. We're
+looking for groups.
+
+24
+00:01:44,443 --> 00:01:48,286
+Here's her data. It's not a table of
+customers. It's a table of orders. Two
+
+25
+00:01:48,286 --> 00:01:52,129
+thousand three hundred and seventeen rows.
+
+26
+00:01:52,729 --> 00:01:57,285
+Each row says who ordered, on which date,
+and how much they paid. That's it.
+
+27
+00:01:57,885 --> 00:02:01,320
+K-Means can't group customers from this.
+It needs one row per customer. So first,
+
+28
+00:02:01,320 --> 00:02:04,754
+we build features.
+
+29
+00:02:05,354 --> 00:02:08,566
+The classic recipe for shop data is called
+R F M. Three questions about every
+
+30
+00:02:08,566 --> 00:02:11,778
+customer.
+
+31
+00:02:12,378 --> 00:02:15,376
+R is recency. How many days since their
+last order? Small is good. They were here
+
+32
+00:02:15,376 --> 00:02:18,373
+recently.
+
+33
+00:02:18,973 --> 00:02:22,377
+F is frequency. How many orders in total?
+And M is monetary. How much have they
+
+34
+00:02:22,377 --> 00:02:25,781
+spent, all together?
+
+35
+00:02:26,381 --> 00:02:30,648
+In pandas, that's one groupby on the
+customer. For each one: days since the
+
+36
+00:02:30,648 --> 00:02:34,916
+newest date, the number of rows, and the
+sum of the amounts.
+
+37
+00:02:35,516 --> 00:02:39,867
+Customer one thousand and one: last order
+fifteen days ago, nineteen orders,
+
+38
+00:02:39,867 --> 00:02:44,218
+fourteen thousand four hundred and seventy
+rupees.
+
+39
+00:02:44,818 --> 00:02:48,966
+Two thousand rows of orders just became
+three hundred rows of customers, with
+
+40
+00:02:48,966 --> 00:02:53,113
+three numbers each. Now we have something
+to cluster.
+
+41
+00:02:56,413 --> 00:03:01,132
+Before K-Means, look at the numbers.
+Recency runs from one to about three
+
+42
+00:03:01,132 --> 00:03:05,852
+hundred and sixty days. Frequency runs
+from one to twenty four.
+
+43
+00:03:06,452 --> 00:03:10,470
+And money runs from ninety rupees to
+almost twenty four thousand.
+
+44
+00:03:11,070 --> 00:03:15,085
+Remember, K-Means measures distance. A gap
+of a thousand rupees looks a thousand
+
+45
+00:03:15,085 --> 00:03:19,100
+times bigger than a gap of one order.
+
+46
+00:03:19,700 --> 00:03:24,520
+So what happens if we skip scaling? Let's
+try it. Four clusters, raw numbers.
+
+47
+00:03:25,120 --> 00:03:28,336
+It splits the big spenders into two
+groups, by how much they spent. And it
+
+48
+00:03:28,336 --> 00:03:31,551
+throws the loyal regulars and the
+customers who are drifting away into one
+
+49
+00:03:31,551 --> 00:03:34,767
+bucket.
+
+50
+00:03:35,367 --> 00:03:39,223
+Money was the only thing it could see.
+Recency barely counted.
+
+51
+00:03:39,823 --> 00:03:43,528
+Two fixes. First, money and frequency are
+skewed. A few customers spend huge
+
+52
+00:03:43,528 --> 00:03:47,233
+amounts, and most spend a little.
+
+53
+00:03:47,833 --> 00:03:51,473
+Taking the log squeezes that long tail.
+Ten thousand and a hundred thousand end up
+
+54
+00:03:51,473 --> 00:03:55,113
+as neighbours, not strangers.
+
+55
+00:03:55,713 --> 00:03:59,568
+Second, standard scaling. Every column
+gets an average of zero and the same
+
+56
+00:03:59,568 --> 00:04:03,422
+spread, so each one gets an equal vote.
+
+57
+00:04:04,022 --> 00:04:07,358
+Now, how many groups? We don't know. So we
+ask the data, two ways, like we did in the
+
+58
+00:04:07,358 --> 00:04:10,694
+K-Means episode.
+
+59
+00:04:11,294 --> 00:04:14,790
+The elbow. The total spread inside the
+clusters drops from three hundred and
+
+60
+00:04:14,790 --> 00:04:18,285
+twenty eight with two groups, to a hundred
+and thirty seven with three, and sixty
+
+61
+00:04:18,285 --> 00:04:21,781
+nine with four.
+
+62
+00:04:22,381 --> 00:04:25,733
+After four, the curve flattens: fifty
+seven, forty nine, forty one. Extra groups
+
+63
+00:04:25,733 --> 00:04:29,085
+stop buying us much.
+
+64
+00:04:29,685 --> 00:04:33,522
+And the silhouette score, which asks how
+well each customer fits its own group,
+
+65
+00:04:33,522 --> 00:04:37,359
+peaks at four too, at zero point six four.
+
+66
+00:04:37,959 --> 00:04:42,528
+Two tests, one answer. When they agree,
+you can stop worrying and move on.
+
+67
+00:04:45,828 --> 00:04:50,590
+Four clusters. K-Means hands them back as
+zero, one, two and three. Those numbers
+
+68
+00:04:50,590 --> 00:04:55,352
+mean nothing. Kavya can't send an email to
+cluster two.
+
+69
+00:04:55,952 --> 00:04:58,856
+So we do the most important step of the
+whole project. We look inside each group,
+
+70
+00:04:58,856 --> 00:05:01,759
+and give it a name.
+
+71
+00:05:02,359 --> 00:05:05,057
+For each cluster, take the middle value,
+the median, of recency, frequency and
+
+72
+00:05:05,057 --> 00:05:07,755
+money.
+
+73
+00:05:08,355 --> 00:05:12,949
+Cluster two: last order a week ago,
+seventeen orders, fifteen and a half
+
+74
+00:05:12,949 --> 00:05:17,543
+thousand rupees. Sixty customers. These
+are her champions.
+
+75
+00:05:18,143 --> 00:05:22,100
+Cluster three: about four weeks since the
+last order, six orders, two thousand eight
+
+76
+00:05:22,100 --> 00:05:26,056
+hundred rupees. Ninety customers. Loyal
+regulars. Not big spenders, but they keep
+
+77
+00:05:26,056 --> 00:05:30,013
+coming back.
+
+78
+00:05:30,613 --> 00:05:35,900
+Cluster zero is the interesting one. Eight
+orders, nearly five thousand rupees. Good
+
+79
+00:05:35,900 --> 00:05:41,188
+customers. But the last order was a
+hundred and forty six days ago.
+
+80
+00:05:41,788 --> 00:05:46,994
+Seventy people who used to buy often, and
+have gone quiet. That group is at risk.
+
+81
+00:05:47,594 --> 00:05:50,828
+That's the group a shop owner most needs
+to hear about, and it was hiding inside a
+
+82
+00:05:50,828 --> 00:05:54,062
+table of two thousand orders.
+
+83
+00:05:54,662 --> 00:05:58,604
+Cluster one: one order, about four hundred
+rupees, nine months ago. Eighty customers.
+
+84
+00:05:58,604 --> 00:06:02,545
+They tried the shop once, and left.
+
+85
+00:06:03,145 --> 00:06:07,496
+Now draw it. Days since the last order
+across the bottom, number of orders up the
+
+86
+00:06:07,496 --> 00:06:11,847
+side. Each dot is a customer, coloured by
+group.
+
+87
+00:06:12,447 --> 00:06:17,496
+Champions sit top left: recent and
+frequent. Regulars below them. The at risk
+
+88
+00:06:17,496 --> 00:06:22,544
+group has slid to the right. One timers
+lie flat along the bottom.
+
+89
+00:06:23,144 --> 00:06:26,516
+And now each group gets its own plan.
+Champions get early access to new blends.
+
+90
+00:06:26,516 --> 00:06:29,889
+No discount needed.
+
+91
+00:06:30,489 --> 00:06:34,025
+Regulars get a loyalty card, to push them
+up a level. The at risk group gets a we
+
+92
+00:06:34,025 --> 00:06:37,561
+miss you note, with a small offer.
+
+93
+00:06:38,161 --> 00:06:40,758
+And the one timers? A cheap reminder
+email, at most. Don't spend much chasing
+
+94
+00:06:40,758 --> 00:06:43,355
+them.
+
+95
+00:06:43,955 --> 00:06:48,162
+One honest warning. The names come from
+you, not from the algorithm. K-Means found
+
+96
+00:06:48,162 --> 00:06:52,370
+the groups. A human decided what they
+mean.
+
+97
+00:06:55,670 --> 00:06:58,798
+Project two. Arjun is building a tiny news
+app, and he has eighteen headlines with no
+
+98
+00:06:58,798 --> 00:07:01,927
+labels.
+
+99
+00:07:02,527 --> 00:07:06,742
+India win the cricket final by six
+wickets. New phone launches with a bigger
+
+100
+00:07:06,742 --> 00:07:10,957
+battery. Easy recipe for crispy dosa at
+home.
+
+101
+00:07:11,557 --> 00:07:15,447
+He wants the app to group them by topic,
+without anyone tagging them by hand.
+
+102
+00:07:15,447 --> 00:07:19,337
+Again, no answer column. Clustering.
+
+103
+00:07:19,937 --> 00:07:23,925
+But there's a problem. K-Means needs
+numbers, and a headline is words. So how
+
+104
+00:07:23,925 --> 00:07:27,913
+do you turn a sentence into a row of
+numbers?
+
+105
+00:07:28,513 --> 00:07:33,522
+Simplest idea: make a column for every
+word in all the headlines. Then each
+
+106
+00:07:33,522 --> 00:07:38,532
+headline gets a one where it uses that
+word, and a zero where it doesn't.
+
+107
+00:07:39,132 --> 00:07:42,721
+That's called a bag of words, because it
+throws away the order. Phone beats camera
+
+108
+00:07:42,721 --> 00:07:46,310
+and camera beats phone look the same.
+
+109
+00:07:46,910 --> 00:07:50,208
+Losing the order sounds bad, but for
+finding the topic, the word list alone
+
+110
+00:07:50,208 --> 00:07:53,505
+gets you surprisingly far.
+
+111
+00:07:54,105 --> 00:07:59,313
+Two improvements. First, drop words like
+the, a, and by. They're in almost every
+
+112
+00:07:59,313 --> 00:08:04,521
+sentence, and say nothing about the topic.
+These are called stop words.
+
+113
+00:08:05,121 --> 00:08:09,818
+Second, not all words are equally useful.
+A word that shows up in every cricket
+
+114
+00:08:09,818 --> 00:08:14,514
+headline tells you less about one headline
+than a rare word does.
+
+115
+00:08:15,114 --> 00:08:19,028
+That's the idea behind TF IDF. Term
+frequency, how often a word appears in
+
+116
+00:08:19,028 --> 00:08:22,941
+this headline, times inverse document
+frequency, how rare it is across all of
+
+117
+00:08:22,941 --> 00:08:26,855
+them.
+
+118
+00:08:27,455 --> 00:08:32,395
+Rare words get a bigger score. Common
+words get a smaller one. Then each row is
+
+119
+00:08:32,395 --> 00:08:37,336
+scaled to length one, so long headlines
+don't win just by being long.
+
+120
+00:08:37,935 --> 00:08:44,148
+Here's the first headline as TF IDF. Win,
+final and wickets each get zero point four
+
+121
+00:08:44,148 --> 00:08:50,360
+seven. India gets zero point four two, and
+cricket only zero point three nine.
+
+122
+00:08:50,960 --> 00:08:55,421
+Why is cricket the smallest? Because
+cricket appears in four headlines, and the
+
+123
+00:08:55,421 --> 00:08:59,882
+other words appear in only two or three.
+It's the least special.
+
+124
+00:09:00,482 --> 00:09:04,414
+To compare two headlines, we use cosine
+similarity, from the distance episode. How
+
+125
+00:09:04,414 --> 00:09:08,346
+much do their arrows point the same way?
+
+126
+00:09:08,946 --> 00:09:13,938
+India win the final, against captain hits
+a century as India win the match. They
+
+127
+00:09:13,938 --> 00:09:18,930
+share India and win. Cosine similarity:
+zero point three five.
+
+128
+00:09:19,530 --> 00:09:23,066
+The cricket final against the new phone.
+Not one shared word. Similarity: zero.
+
+129
+00:09:23,066 --> 00:09:26,602
+Exactly what we'd hope.
+
+130
+00:09:29,902 --> 00:09:35,469
+Now cluster. Eighteen rows, sixty nine
+word columns, K-Means with three groups.
+
+131
+00:09:36,069 --> 00:09:40,294
+Because every row has length one, plain
+distance between rows follows cosine
+
+132
+00:09:40,294 --> 00:09:44,520
+similarity. So regular K-Means works fine
+here.
+
+133
+00:09:45,120 --> 00:09:49,852
+The result: six headlines, six headlines,
+six headlines. Every cricket story
+
+134
+00:09:49,852 --> 00:09:54,584
+together, every phone story together,
+every recipe together.
+
+135
+00:09:55,184 --> 00:09:58,334
+But again, K-Means only says group zero,
+one and two. To name them, look at each
+
+136
+00:09:58,334 --> 00:10:01,485
+cluster's centre.
+
+137
+00:10:02,085 --> 00:10:05,260
+The centre is a row of word scores too.
+Sort it, and read the biggest ones. Those
+
+138
+00:10:05,260 --> 00:10:08,435
+are the top words.
+
+139
+00:10:09,035 --> 00:10:12,628
+Group one: cricket, India, match. Group
+two: phone, battery, camera. Group zero:
+
+140
+00:10:12,628 --> 00:10:16,220
+recipe, home, rice.
+
+141
+00:10:16,820 --> 00:10:19,812
+You don't need to read all eighteen
+headlines. Three words per group, and the
+
+142
+00:10:19,812 --> 00:10:22,804
+topics name themselves.
+
+143
+00:10:23,404 --> 00:10:26,512
+To draw them, squash those sixty nine
+columns down to two with PCA. Three clean
+
+144
+00:10:26,512 --> 00:10:29,619
+islands.
+
+145
+00:10:30,219 --> 00:10:34,350
+A quick reality check. The silhouette
+score here is only zero point one four. On
+
+146
+00:10:34,350 --> 00:10:38,482
+customers it was zero point six four.
+
+147
+00:10:39,082 --> 00:10:44,312
+That's normal for text. Each headline uses
+a handful of words out of sixty nine, so
+
+148
+00:10:44,312 --> 00:10:49,541
+every row is mostly zeros, and everything
+looks far from everything.
+
+149
+00:10:50,141 --> 00:10:54,782
+With thousands of real articles, people
+use more data, UMAP for the picture, or
+
+150
+00:10:54,782 --> 00:10:59,424
+word embeddings that know phone and mobile
+mean the same thing.
+
+151
+00:11:00,024 --> 00:11:05,507
+But the steps stay exactly the same: text,
+numbers, cluster, then read the top words.
+
+152
+00:11:08,807 --> 00:11:12,951
+Last step, and the one people skip. A
+clustering project isn't finished when the
+
+153
+00:11:12,951 --> 00:11:17,095
+code runs. It's finished when someone else
+understands it.
+
+154
+00:11:17,695 --> 00:11:20,317
+So, what goes in the report? Six things.
+
+155
+00:11:20,917 --> 00:11:24,733
+One: the question. What kinds of customers
+does Kavya have?
+
+156
+00:11:25,333 --> 00:11:29,404
+Two: the data and the features. Two
+thousand orders became three hundred
+
+157
+00:11:29,404 --> 00:11:33,476
+customers, with recency, frequency and
+money.
+
+158
+00:11:34,076 --> 00:11:37,298
+Three: the choices you made. Log, then
+scale. K of four, because the elbow and
+
+159
+00:11:37,298 --> 00:11:40,520
+the silhouette agreed.
+
+160
+00:11:41,120 --> 00:11:43,830
+Four: one table, with each group's size,
+its typical numbers, and the name you gave
+
+161
+00:11:43,830 --> 00:11:46,540
+it.
+
+162
+00:11:47,140 --> 00:11:50,496
+Five: one picture. The scatter of
+customers, coloured by group. People
+
+163
+00:11:50,496 --> 00:11:53,851
+remember pictures, not tables.
+
+164
+00:11:54,451 --> 00:11:58,202
+Six: the limits and the next step. These
+groups come from made up orders. Try the
+
+165
+00:11:58,202 --> 00:12:01,954
+offers, and run it again in three months.
+
+166
+00:12:02,554 --> 00:12:07,665
+Keep it to one page. If your report needs
+a scroll bar, your reader needs a coffee.
+
+167
+00:12:10,965 --> 00:12:14,174
+Your turn. Open a notebook, and grab the
+orders file and the headlines file that
+
+168
+00:12:14,174 --> 00:12:17,382
+come with this episode.
+
+169
+00:12:17,982 --> 00:12:21,888
+Read the orders, with the date column
+parsed as dates. Then group by customer,
+
+170
+00:12:21,888 --> 00:12:25,794
+and build recency, frequency and money.
+
+171
+00:12:26,394 --> 00:12:31,095
+Take the log, scale, and run K-Means with
+four clusters. Then print the median of
+
+172
+00:12:31,095 --> 00:12:35,796
+each column for each cluster. You'll see
+the same four groups.
+
+173
+00:12:36,396 --> 00:12:40,402
+Champions at a week and seventeen orders.
+Regulars, the at risk group at a hundred
+
+174
+00:12:40,402 --> 00:12:44,409
+and forty six days, and the one timers.
+
+175
+00:12:45,009 --> 00:12:50,717
+Then the headlines. TF IDF with English
+stop words, K-Means with three groups.
+
+176
+00:12:51,317 --> 00:12:54,070
+Last, for each centre, sort it, and print
+the top three words. Recipe, cricket,
+
+177
+00:12:54,070 --> 00:12:56,824
+phone.
+
+178
+00:12:57,424 --> 00:13:01,048
+Your turn: try five clusters on the
+customers. Which group splits in two, and
+
+179
+00:13:01,048 --> 00:13:04,671
+would Kavya treat the halves differently?
+
+180
+00:13:08,221 --> 00:13:09,111
+Quick recap.
+
+181
+00:13:09,586 --> 00:13:14,205
+For shop data, build recency, frequency
+and money for each customer. Take the log,
+
+182
+00:13:14,205 --> 00:13:18,824
+scale, then pick K with the elbow and the
+silhouette.
+
+183
+00:13:19,424 --> 00:13:23,527
+For text, TF IDF turns words into numbers.
+Cluster the rows, and read each centre's
+
+184
+00:13:23,527 --> 00:13:27,631
+top words to find the topic.
+
+185
+00:13:28,231 --> 00:13:32,422
+Always look inside your clusters, give
+them names people understand, and draw a
+
+186
+00:13:32,422 --> 00:13:36,614
+picture. The algorithm finds groups. You
+explain them.
+
+187
+00:13:37,214 --> 00:13:38,231
+Here's your task.
+
+188
+00:13:39,206 --> 00:13:43,138
+Write a one page report for Kavya. Her
+question, your four groups with names, one
+
+189
+00:13:43,138 --> 00:13:47,071
+picture, and one offer for each group.
+
+190
+00:13:47,921 --> 00:13:50,946
+That's the end of this series. Thanks for
+learning with me.
+
+191
+00:13:51,546 --> 00:13:52,385
+See you soon.
