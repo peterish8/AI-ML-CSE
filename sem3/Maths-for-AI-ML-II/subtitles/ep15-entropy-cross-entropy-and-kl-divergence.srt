@@ -1,0 +1,410 @@
+1
+00:00:00,600 --> 00:00:06,058
+Almost every classifier you'll ever train
+is graded by one formula. Cross entropy.
+
+2
+00:00:06,658 --> 00:00:09,863
+And it comes from a nineteen forty eight
+idea by Claude Shannon, about how
+
+3
+00:00:09,863 --> 00:00:13,068
+surprised you are by a message.
+
+4
+00:00:13,668 --> 00:00:17,324
+Today, in the last episode of the series,
+we go from surprise all the way to the
+
+5
+00:00:17,324 --> 00:00:20,979
+loss that trains neural networks.
+
+6
+00:00:22,479 --> 00:00:27,743
+Last time, in episode 14, you met the
+multivariate Gaussian, Bernoulli and
+
+7
+00:00:27,743 --> 00:00:33,007
+categorical outputs, and turned logits
+into probabilities with softmax.
+
+8
+00:00:33,606 --> 00:00:37,649
+Today, we learn the loss function almost
+every classifier uses.
+
+9
+00:00:38,749 --> 00:00:41,046
+By the end, you'll measure surprise in
+bits, and work out the entropy of any
+
+10
+00:00:41,046 --> 00:00:43,343
+coin.
+
+11
+00:00:43,818 --> 00:00:48,500
+You'll see cross entropy and KL as the
+cost of a wrong guess, derive the
+
+12
+00:00:48,500 --> 00:00:53,181
+classifier loss, and find KL hiding inside
+a VAE.
+
+13
+00:00:56,731 --> 00:01:01,562
+Say your friend texts you, the sun rose
+today. Zero surprise. You learned nothing.
+
+14
+00:01:02,162 --> 00:01:04,971
+Now they text, I won the lottery. Huge
+surprise. Rare events carry more
+
+15
+00:01:04,971 --> 00:01:07,780
+information.
+
+16
+00:01:08,380 --> 00:01:11,336
+Shannon measured surprise as minus log
+base two of the probability. The unit is
+
+17
+00:01:11,336 --> 00:01:14,292
+the bit.
+
+18
+00:01:14,892 --> 00:01:20,212
+A coin flip, with probability a half, is
+one bit. One in eight is three bits. One
+
+19
+00:01:20,212 --> 00:01:25,533
+in a thousand and twenty four is ten bits.
+Something certain is zero bits.
+
+20
+00:01:26,133 --> 00:01:30,967
+Halve the probability, and you add one bit
+of surprise. That's the whole log trick.
+
+21
+00:01:34,267 --> 00:01:37,721
+Entropy is the average surprise. Weight
+each outcome's surprise by how often it
+
+22
+00:01:37,721 --> 00:01:41,176
+happens, and add them up.
+
+23
+00:01:41,776 --> 00:01:44,943
+A fair coin. Heads, half the time, one
+bit. Tails, half the time, one bit.
+
+24
+00:01:44,943 --> 00:01:48,110
+Entropy, one bit.
+
+25
+00:01:48,710 --> 00:01:54,236
+A biased coin that lands heads ninety
+percent of the time. Heads is barely
+
+26
+00:01:54,236 --> 00:01:59,763
+surprising, zero point one five bits.
+Tails is rare, three point three two bits.
+
+27
+00:02:00,363 --> 00:02:05,557
+Weight and add. Zero point nine times zero
+point one five, plus zero point one times
+
+28
+00:02:05,557 --> 00:02:10,751
+three point three two. About zero point
+four seven bits.
+
+29
+00:02:11,351 --> 00:02:14,336
+And a coin with two heads? Always heads.
+Entropy, zero. You knew the answer before
+
+30
+00:02:14,336 --> 00:02:17,320
+it landed.
+
+31
+00:02:17,920 --> 00:02:21,209
+So entropy measures uncertainty. The fair
+coin is as unpredictable as a two way
+
+32
+00:02:21,209 --> 00:02:24,497
+choice can get.
+
+33
+00:02:27,797 --> 00:02:31,118
+Now, what if your beliefs are wrong? The
+coin is really fair, but you think it
+
+34
+00:02:31,118 --> 00:02:34,438
+lands heads ninety percent of the time.
+
+35
+00:02:35,038 --> 00:02:38,706
+Cross entropy is the average surprise you
+feel, using your wrong beliefs, while the
+
+36
+00:02:38,706 --> 00:02:42,373
+real coin decides what happens.
+
+37
+00:02:42,973 --> 00:02:47,497
+Heads comes up half the time, and you feel
+zero point one five bits. Tails comes up
+
+38
+00:02:47,497 --> 00:02:52,020
+half the time, and you feel three point
+three two bits.
+
+39
+00:02:52,620 --> 00:02:57,570
+Average, one point seven four bits. More
+than the one bit the coin truly has.
+
+40
+00:02:58,170 --> 00:03:03,163
+That extra is the KL divergence. One point
+seven four minus one. Zero point seven
+
+41
+00:03:03,163 --> 00:03:08,156
+four bits. The price of believing the
+wrong thing.
+
+42
+00:03:08,756 --> 00:03:13,573
+KL is never negative, and it's zero only
+when your beliefs match reality.
+
+43
+00:03:14,173 --> 00:03:19,624
+One catch. Swap the two coins, and you get
+zero point five three, not zero point
+
+44
+00:03:19,624 --> 00:03:25,075
+seven four. KL isn't a distance. It cares
+which one is the truth.
+
+45
+00:03:28,375 --> 00:03:31,792
+Now, the payoff. A classifier sees a cat
+photo. The truth is one hot. Cat, one,
+
+46
+00:03:31,792 --> 00:03:35,209
+zero, zero.
+
+47
+00:03:35,684 --> 00:03:39,568
+The model says zero point six six, zero
+point two four, zero point one. That's
+
+48
+00:03:39,568 --> 00:03:43,451
+softmax, from last time.
+
+49
+00:03:44,051 --> 00:03:49,597
+Take the cross entropy between the truth
+and the prediction. The zeros wipe out
+
+50
+00:03:49,597 --> 00:03:55,143
+every term but one. So the loss is just
+minus log of the true class's probability.
+
+51
+00:03:55,743 --> 00:04:01,157
+In machine learning we use the natural
+log, so the unit is nats, not bits. Same
+
+52
+00:04:01,157 --> 00:04:06,571
+idea. Minus log of zero point six six is
+zero point four two.
+
+53
+00:04:07,171 --> 00:04:10,140
+If the model had said zero point nine nine
+for cat, the loss is just zero point zero
+
+54
+00:04:10,140 --> 00:04:13,110
+one.
+
+55
+00:04:13,585 --> 00:04:16,520
+If it had said zero point one, the loss is
+two point three. Confidently wrong hurts
+
+56
+00:04:16,520 --> 00:04:19,454
+the most.
+
+57
+00:04:20,054 --> 00:04:24,522
+This is also called negative log
+likelihood. Making the loss small is the
+
+58
+00:04:24,522 --> 00:04:28,991
+same as making the true answers as likely
+as possible.
+
+59
+00:04:29,591 --> 00:04:33,453
+Average it over a batch, take the
+gradient, step downhill. Logistic
+
+60
+00:04:33,453 --> 00:04:37,315
+regression and every image classifier
+learn this way.
+
+61
+00:04:40,615 --> 00:04:44,257
+One more place KL shows up. A variational
+autoencoder, or VAE. It learns to make new
+
+62
+00:04:44,257 --> 00:04:47,899
+images.
+
+63
+00:04:48,499 --> 00:04:53,548
+The encoder squeezes an image into a small
+cloud, described by a mean and a spread.
+
+64
+00:04:53,548 --> 00:04:58,598
+The decoder picks a point in that cloud
+and rebuilds the image.
+
+65
+00:04:59,198 --> 00:05:04,535
+Its loss has two parts. Reconstruction,
+how close the rebuilt image is to the
+
+66
+00:05:04,535 --> 00:05:09,873
+original. And KL, how far the cloud is
+from a plain standard Gaussian.
+
+67
+00:05:10,473 --> 00:05:15,502
+Why the KL part? It keeps every cloud
+packed near the middle, so any point you
+
+68
+00:05:15,502 --> 00:05:20,532
+pick decodes into something sensible.
+Without it, the space is full of holes.
+
+69
+00:05:21,132 --> 00:05:25,394
+A cloud with spread one, sitting at mean
+two, has a KL of two nats. Slide it back
+
+70
+00:05:25,394 --> 00:05:29,656
+to zero, and the KL drops to zero.
+
+71
+00:05:30,256 --> 00:05:35,199
+The VAE maximises the ELBO. Reconstruction
+minus KL. Its loss is just minus the ELBO.
+
+72
+00:05:35,199 --> 00:05:40,143
+Rebuild well, but stay tidy.
+
+73
+00:05:41,243 --> 00:05:46,639
+Your turn. Write entropy in one line.
+Minus the sum of p times log two of p.
+
+74
+00:05:47,239 --> 00:05:52,705
+The fair coin gives one bit. The ninety
+ten coin gives zero point four six nine.
+
+75
+00:05:53,305 --> 00:05:58,415
+Now cross entropy with the wrong beliefs.
+One point seven three seven. Subtract the
+
+76
+00:05:58,415 --> 00:06:03,525
+true entropy, and KL is zero point seven
+three seven.
+
+77
+00:06:04,125 --> 00:06:07,675
+Finally, the classifier loss. Minus the
+natural log of zero point six six. Zero
+
+78
+00:06:07,675 --> 00:06:11,225
+point four two.
+
+79
+00:06:14,775 --> 00:06:15,665
+Quick recap.
+
+80
+00:06:16,140 --> 00:06:17,904
+Entropy is average surprise.
+
+81
+00:06:18,504 --> 00:06:23,115
+Cross entropy loss is minus log of the
+probability of the true class.
+
+82
+00:06:23,715 --> 00:06:26,478
+The ELBO is reconstruction minus KL.
+
+83
+00:06:27,078 --> 00:06:28,096
+Here's your task.
+
+84
+00:06:29,071 --> 00:06:34,276
+A coin lands heads three quarters of the
+time. Find its entropy. Then, if a model
+
+85
+00:06:34,276 --> 00:06:39,481
+gives the true class a half, find the
+loss. Check both with numpy.
+
+86
+00:06:40,331 --> 00:06:43,356
+That's the end of this series. Thanks for
+learning with me.
+
+87
+00:06:43,956 --> 00:06:44,795
+See you soon.
