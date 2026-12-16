@@ -12,7 +12,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 - [Full Stack from Zero](#full-stack-from-zero): Full Stack Web Development · 22 of 22 ready
 - [ML Maths from Zero](#ml-maths-from-zero): Mathematics for AI/ML - II · 15 of 15 ready
 - [Go from Zero](#go-from-zero): Advanced Programming with GO · 0 of 20 ready
-- [Build with GenAI from Zero](#build-with-genai-from-zero): Introduction to AI Applications & GenAI Systems · 11 of 13 ready
+- [Build with GenAI from Zero](#build-with-genai-from-zero): Introduction to AI Applications & GenAI Systems · 13 of 13 ready
 - [How to watch](#how-to-watch)
 - [Folder layout](#folder-layout)
 
@@ -24,9 +24,9 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | [`Full-Stack/`](Full-Stack/) | 22 | 22 | 4 h 10 min |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | [`Maths-for-AI-ML-II/`](Maths-for-AI-ML-II/) | 15 | 15 | 1 h 56 min |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | [`Go/`](Go/) | 20 | 0 | – |
-| Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | [`AI-Applications-and-GenAI/`](AI-Applications-and-GenAI/) | 13 | 11 | 1 h 16 min |
+| Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | [`AI-Applications-and-GenAI/`](AI-Applications-and-GenAI/) | 13 | 13 | 1 h 29 min |
 
-Still being made: Go from Zero, Build with GenAI from Zero. Their rows say _coming soon_ until each video lands.
+Still being made: Go from Zero. Its rows say _coming soon_ until each video lands.
 
 ## How to watch
 
@@ -161,7 +161,7 @@ Twenty episodes: Go basics, structs and interfaces, errors, five episodes of con
 
 ## [Build with GenAI from Zero](AI-Applications-and-GenAI/)
 
-**Introduction to AI Applications & GenAI Systems** · 11 of 13 ready · 1 h 16 min so far · folder [`AI-Applications-and-GenAI/`](AI-Applications-and-GenAI/)
+**Introduction to AI Applications & GenAI Systems** · 13 of 13 ready · 1 h 29 min in all · folder [`AI-Applications-and-GenAI/`](AI-Applications-and-GenAI/)
 
 Thirteen episodes from 'what even is AI' to working RAG apps, multi-agent systems and voice agents. Light on maths, heavy on building: most episodes end with something you can run.
 
@@ -177,9 +177,9 @@ Thirteen episodes from 'what even is AI' to working RAG apps, multi-agent system
 | 08 | RAG from zero: chunk, embed, store, retrieve, with LangChain and ChromaDB | 6:43 | [`ep08-rag-from-zero.mp4`](AI-Applications-and-GenAI/ep08-rag-from-zero.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep08-rag-from-zero.srt) |
 | 09 | AI workflows: LangChain chains and no-code automation with n8n, Zapier and Make | 5:49 | [`ep09-ai-workflows.mp4`](AI-Applications-and-GenAI/ep09-ai-workflows.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep09-ai-workflows.srt) |
 | 10 | Building AI apps: Streamlit, a chatbot with memory and an end-to-end prototype | 5:42 | [`ep10-building-ai-apps.mp4`](AI-Applications-and-GenAI/ep10-building-ai-apps.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep10-building-ai-apps.srt) |
-| 11 | Multi-agent systems: harnesses, autonomy and design patterns | ~14 min | _coming soon_ | – |
+| 11 | Multi-agent systems: harnesses, autonomy and design patterns | 5:50 | [`ep11-multi-agent-systems.mp4`](AI-Applications-and-GenAI/ep11-multi-agent-systems.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep11-multi-agent-systems.srt) |
 | 12 | Voice agents: speech-to-text, text-to-speech and realtime APIs | 5:05 | [`ep12-voice-agents.mp4`](AI-Applications-and-GenAI/ep12-voice-agents.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep12-voice-agents.srt) |
-| 13 | AI ethics: bias, misinformation, copyright, privacy and checking AI output | ~12 min | _coming soon_ | – |
+| 13 | AI ethics: bias, misinformation, copyright, privacy and checking AI output | 6:17 | [`ep13-ai-ethics.mp4`](AI-Applications-and-GenAI/ep13-ai-ethics.mp4) | [srt](AI-Applications-and-GenAI/subtitles/ep13-ai-ethics.srt) |
 
 [Back to contents](#contents)
 

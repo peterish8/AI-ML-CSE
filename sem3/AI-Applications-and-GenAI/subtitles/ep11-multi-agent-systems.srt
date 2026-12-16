@@ -1,0 +1,390 @@
+1
+00:00:00,600 --> 00:00:04,988
+Picture one person running a whole
+restaurant. Cooking, taking orders,
+
+2
+00:00:04,988 --> 00:00:09,377
+serving, billing. It works, until twenty
+people walk in at once.
+
+3
+00:00:09,977 --> 00:00:13,899
+So you hire a chef, a waiter and a
+cashier. Things get faster.
+
+4
+00:00:14,374 --> 00:00:16,759
+And they also break in brand new ways,
+like the waiter writing down the wrong
+
+5
+00:00:16,759 --> 00:00:19,144
+order.
+
+6
+00:00:19,744 --> 00:00:23,751
+AI agents work the same way. Today, we
+make a team of them.
+
+7
+00:00:25,251 --> 00:00:28,872
+Last time, in episode 10, you built a
+Streamlit chatbot with memory and took a
+
+8
+00:00:28,872 --> 00:00:32,493
+prototype from scoping to demo.
+
+9
+00:00:33,093 --> 00:00:36,105
+Today, we make several AI agents work as a
+team.
+
+10
+00:00:37,205 --> 00:00:40,057
+By the end, you'll know what an agent
+really is, what a harness does, and when
+
+11
+00:00:40,057 --> 00:00:42,909
+one agent is enough.
+
+12
+00:00:43,384 --> 00:00:46,188
+Then four team patterns, chain, router,
+orchestrator and evaluator, and how to
+
+13
+00:00:46,188 --> 00:00:48,992
+pick one.
+
+14
+00:00:52,542 --> 00:00:55,990
+In episode seven we built ReAct. Think,
+act, observe, repeat. That loop is the
+
+15
+00:00:55,990 --> 00:00:59,438
+heart of an agent.
+
+16
+00:01:00,038 --> 00:01:04,201
+So an agent is three things. A model that
+decides. Tools it can use. And a loop that
+
+17
+00:01:04,201 --> 00:01:08,365
+keeps going until the job is done.
+
+18
+00:01:08,965 --> 00:01:13,413
+A chatbot answers once and stops. An agent
+keeps working. It searches, reads the
+
+19
+00:01:13,413 --> 00:01:17,861
+result, decides the next step, and goes
+again.
+
+20
+00:01:18,461 --> 00:01:22,678
+How much it does on its own is called
+autonomy. Think of it as a dial.
+
+21
+00:01:23,153 --> 00:01:26,864
+At the low end, it asks you before every
+step. At the high end, it runs the whole
+
+22
+00:01:26,864 --> 00:01:30,575
+job and just shows you the result.
+
+23
+00:01:31,175 --> 00:01:33,841
+More autonomy saves your time, but a
+mistake can run further before anyone
+
+24
+00:01:33,841 --> 00:01:36,507
+notices.
+
+25
+00:01:39,807 --> 00:01:43,154
+Now, the model can't actually run
+anything. It only writes text, like, call
+
+26
+00:01:43,154 --> 00:01:46,500
+the search tool with this query.
+
+27
+00:01:47,100 --> 00:01:49,986
+Something has to read that, run the tool,
+and send the result back. That something
+
+28
+00:01:49,986 --> 00:01:52,871
+is the harness.
+
+29
+00:01:53,471 --> 00:01:56,326
+The name is perfect. A horse has the
+power. The harness points that power
+
+30
+00:01:56,326 --> 00:01:59,180
+somewhere useful.
+
+31
+00:01:59,780 --> 00:02:03,592
+A harness does four jobs. It runs the
+loop. It calls the tools. It manages
+
+32
+00:02:03,592 --> 00:02:07,403
+memory, what goes into each prompt.
+
+33
+00:02:08,003 --> 00:02:11,085
+And it sets limits. A maximum number of
+steps, a budget, and what the agent is
+
+34
+00:02:11,085 --> 00:02:14,167
+allowed to touch.
+
+35
+00:02:14,767 --> 00:02:18,616
+The model decides. The harness does.
+Coding assistants like Claude Code are
+
+36
+00:02:18,616 --> 00:02:22,466
+mostly a very good harness around a model.
+
+37
+00:02:25,766 --> 00:02:28,137
+So why use many agents, instead of one?
+
+38
+00:02:28,612 --> 00:02:32,325
+First, focus. Each agent gets a short
+prompt for one role, instead of one giant
+
+39
+00:02:32,325 --> 00:02:36,038
+prompt trying to do everything.
+
+40
+00:02:36,638 --> 00:02:41,573
+Second, speed. Workers can run at the same
+time. Third, safety. A researcher can read
+
+41
+00:02:41,573 --> 00:02:46,508
+the web, without also having access to
+your files.
+
+42
+00:02:47,108 --> 00:02:50,764
+And fourth, checking. One agent can review
+another's work.
+
+43
+00:02:51,364 --> 00:02:55,361
+But there's a cost. Every agent is more
+calls and more tokens.
+
+44
+00:02:55,836 --> 00:02:59,382
+And mistakes travel. One agent's small
+error becomes the next agent's starting
+
+45
+00:02:59,382 --> 00:03:02,927
+point, like a game of telephone.
+
+46
+00:03:03,527 --> 00:03:06,105
+So here's the rule. Start with one agent.
+Split it only when it's clearly
+
+47
+00:03:06,105 --> 00:03:08,683
+struggling.
+
+48
+00:03:11,983 --> 00:03:14,948
+When you do split, four patterns cover
+most teams.
+
+49
+00:03:15,423 --> 00:03:18,902
+One. The chain. Steps in a fixed order,
+each output feeding the next. Outline,
+
+50
+00:03:18,902 --> 00:03:22,380
+then draft, then polish.
+
+51
+00:03:22,980 --> 00:03:27,973
+Two. The router. A first step reads the
+request and sends it to the right
+
+52
+00:03:27,973 --> 00:03:32,966
+specialist. A refund question goes to
+billing, a bug goes to tech support.
+
+53
+00:03:33,566 --> 00:03:38,976
+Three. The orchestrator with workers. A
+boss agent splits a big job into parts.
+
+54
+00:03:39,451 --> 00:03:42,026
+Workers do the parts, often at the same
+time, and the boss puts the results
+
+55
+00:03:42,026 --> 00:03:44,600
+together.
+
+56
+00:03:45,200 --> 00:03:49,094
+Four. The evaluator loop. One agent
+writes, another checks. If it fails, write
+
+57
+00:03:49,094 --> 00:03:52,987
+again, up to a fixed number of tries.
+
+58
+00:03:56,287 --> 00:04:00,104
+Let's practise picking. Translate an
+article into Hindi, then summarise it. The
+
+59
+00:04:00,104 --> 00:04:03,920
+steps never change, so that's a chain.
+
+60
+00:04:04,520 --> 00:04:07,930
+A college help desk that gets fee, hostel
+and exam questions. Different kinds of
+
+61
+00:04:07,930 --> 00:04:11,341
+question, so a router.
+
+62
+00:04:11,941 --> 00:04:15,870
+A report comparing five laptops. Five
+pieces of research that can run side by
+
+63
+00:04:15,870 --> 00:04:19,800
+side. Orchestrator with workers.
+
+64
+00:04:20,400 --> 00:04:23,225
+Code that must pass its tests. Write,
+test, fix, repeat. That's the evaluator
+
+65
+00:04:23,225 --> 00:04:26,050
+loop.
+
+66
+00:04:26,650 --> 00:04:31,813
+And many real systems mix them. A router
+whose billing branch is itself a chain.
+
+67
+00:04:32,913 --> 00:04:37,128
+Your turn. Here's a tiny team you can run
+with no key. Each agent is a pretend
+
+68
+00:04:37,128 --> 00:04:41,342
+model, just a function with fixed replies.
+
+69
+00:04:41,942 --> 00:04:45,922
+A planner splits the task into jobs. A
+researcher finds notes. A writer writes,
+
+70
+00:04:45,922 --> 00:04:49,903
+and a checker passes or fails it.
+
+71
+00:04:50,503 --> 00:04:54,094
+The if statement is the router. The for
+loop with range three is the evaluator
+
+72
+00:04:54,094 --> 00:04:57,686
+loop, and the three is a harness limit.
+
+73
+00:04:58,286 --> 00:05:02,795
+Run it. The first draft fails for being
+too hard. The second one passes.
+
+74
+00:05:03,395 --> 00:05:07,120
+Then make one agent real. Replace the
+writer with a real messages call, the same
+
+75
+00:05:07,120 --> 00:05:10,845
+one you used in episode four.
+
+76
+00:05:11,445 --> 00:05:14,677
+Same team, same loop. Only one function
+changed.
+
+77
+00:05:18,227 --> 00:05:19,117
+Quick recap.
+
+78
+00:05:19,592 --> 00:05:22,232
+An agent is a model, tools and a loop.
+
+79
+00:05:22,832 --> 00:05:26,164
+The harness runs the loop and the tools,
+and sets the limits.
+
+80
+00:05:26,764 --> 00:05:29,509
+Chain, router, orchestrator, evaluator.
+
+81
+00:05:30,109 --> 00:05:31,126
+Here's your task.
+
+82
+00:05:32,101 --> 00:05:35,271
+Pick a task of your own, and decide which
+pattern fits it.
+
+83
+00:05:35,746 --> 00:05:40,486
+Then change team dot py to match, and make
+one agent a real model call.
+
+84
+00:05:41,336 --> 00:05:45,368
+Next episode: voice agents: AI that
+listens and talks.
+
+85
+00:05:45,968 --> 00:05:46,809
+See you soon.
