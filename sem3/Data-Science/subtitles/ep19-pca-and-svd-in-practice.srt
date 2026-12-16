@@ -1,0 +1,788 @@
+1
+00:00:00,600 --> 00:00:05,518
+Here's a handwritten three. It's tiny:
+eight pixels wide, eight pixels tall.
+
+2
+00:00:05,993 --> 00:00:10,156
+So to a computer, this three is sixty four
+numbers. One number per pixel, from zero
+
+3
+00:00:10,156 --> 00:00:14,319
+for white paper to sixteen for full ink.
+
+4
+00:00:14,919 --> 00:00:17,986
+Now the question. Do we really need all
+sixty four?
+
+5
+00:00:18,586 --> 00:00:22,898
+Look at the corners. On almost every
+digit, they're blank. Three pixels are
+
+6
+00:00:22,898 --> 00:00:27,209
+blank on every single image. Those columns
+tell us nothing.
+
+7
+00:00:27,809 --> 00:00:30,882
+Here's the same three, rebuilt from only
+ten numbers instead of sixty four. Still
+
+8
+00:00:30,882 --> 00:00:33,955
+clearly a three.
+
+9
+00:00:34,555 --> 00:00:38,641
+It's like describing a friend. You could
+list sixty four facts. But "tall, curly
+
+10
+00:00:38,641 --> 00:00:42,727
+hair, always late" already finds them in a
+crowd.
+
+11
+00:00:43,327 --> 00:00:47,488
+Today, we squeeze real data down with PCA,
+decide with one chart how much to keep,
+
+12
+00:00:47,488 --> 00:00:51,648
+and measure exactly what we threw away.
+
+13
+00:00:53,148 --> 00:00:57,464
+Last time, in episode 18, you clustered
+with Gaussian mixtures and EM, and graded
+
+14
+00:00:57,464 --> 00:01:01,781
+clusters with silhouette and
+Davies-Bouldin.
+
+15
+00:01:02,381 --> 00:01:06,671
+Today, we use PCA on real data and decide
+how much to keep.
+
+16
+00:01:07,771 --> 00:01:11,154
+By the end, you'll know what PCA keeps and
+what it drops, and how to read a scree
+
+17
+00:01:11,154 --> 00:01:14,538
+plot to pick the number of components.
+
+18
+00:01:15,013 --> 00:01:19,501
+You'll rebuild digits from a few numbers
+and measure the reconstruction error. And
+
+19
+00:01:19,501 --> 00:01:23,989
+you'll see the S V D trick that
+scikit-learn uses under the hood.
+
+20
+00:01:27,539 --> 00:01:30,757
+First, PCA in one picture. You met it by
+hand in the maths series, so this is the
+
+21
+00:01:30,757 --> 00:01:33,975
+short version.
+
+22
+00:01:34,575 --> 00:01:39,377
+Here are forty students. Across, their
+maths marks. Up, their physics marks.
+
+23
+00:01:39,977 --> 00:01:42,943
+Students good at maths are usually good at
+physics too, so the dots line up along a
+
+24
+00:01:42,943 --> 00:01:45,909
+slanted line.
+
+25
+00:01:46,509 --> 00:01:51,238
+PCA asks one question: in which direction
+are the dots most spread out?
+
+26
+00:01:51,838 --> 00:01:54,619
+That direction is the first principal
+component. Spread, in maths words, is
+
+27
+00:01:54,619 --> 00:01:57,401
+variance.
+
+28
+00:01:58,001 --> 00:02:02,658
+The second component is the next most
+spread out direction, at a right angle to
+
+29
+00:02:02,658 --> 00:02:07,316
+the first. At a right angle means it
+carries no overlap with the first.
+
+30
+00:02:07,916 --> 00:02:12,384
+Now the trick. Slide every dot onto the
+first direction. Each student is now one
+
+31
+00:02:12,384 --> 00:02:16,853
+number, not two. Call it "general science
+ability".
+
+32
+00:02:17,453 --> 00:02:20,856
+How much did we keep? The first direction
+holds ninety three percent of the spread.
+
+33
+00:02:20,856 --> 00:02:24,260
+The second holds only seven.
+
+34
+00:02:24,860 --> 00:02:27,665
+So one number instead of two, and only
+seven percent of the spread lost. That's a
+
+35
+00:02:27,665 --> 00:02:30,470
+good deal.
+
+36
+00:02:31,070 --> 00:02:36,442
+In maths language, these directions are
+the eigenvectors of the covariance matrix,
+
+37
+00:02:36,442 --> 00:02:41,814
+and the spread along each is its
+eigenvalue. Same idea, scarier names.
+
+38
+00:02:42,414 --> 00:02:45,228
+One warning. If your columns use different
+units, like rupees and years, scale them
+
+39
+00:02:45,228 --> 00:02:48,042
+first.
+
+40
+00:02:48,517 --> 00:02:52,182
+Otherwise the column with the biggest
+numbers wins. Our digits all use the same
+
+41
+00:02:52,182 --> 00:02:55,846
+zero to sixteen, so we're fine.
+
+42
+00:02:56,446 --> 00:03:01,834
+Why squeeze at all? Three reasons. Fewer
+columns train faster. Two columns can be
+
+43
+00:03:01,834 --> 00:03:07,223
+drawn on a screen. And the small, wobbly
+directions are often just noise.
+
+44
+00:03:07,823 --> 00:03:12,238
+The price? The new columns have no names.
+Component one isn't "ink in the top
+
+45
+00:03:12,238 --> 00:03:16,654
+corner". It's a blend of all sixty four
+pixels.
+
+46
+00:03:17,254 --> 00:03:20,632
+So if you have to explain your model to
+your boss, PCA makes that harder. For
+
+47
+00:03:20,632 --> 00:03:24,010
+speed and pictures, it's great.
+
+48
+00:03:27,310 --> 00:03:30,501
+Back to the digits. One thousand seven
+hundred and ninety seven images, sixty
+
+49
+00:03:30,501 --> 00:03:33,692
+four columns each.
+
+50
+00:03:34,292 --> 00:03:37,010
+Fit PCA, and it finds sixty four
+directions, sorted from most spread to
+
+51
+00:03:37,010 --> 00:03:39,728
+least.
+
+52
+00:03:40,328 --> 00:03:44,842
+Each one gets an explained variance ratio:
+its share of the total spread.
+
+53
+00:03:45,442 --> 00:03:50,192
+The first component explains fifteen
+percent. The second, fourteen. The third,
+
+54
+00:03:50,192 --> 00:03:54,941
+twelve. Then they shrink: eight, six,
+five, and down they go.
+
+55
+00:03:55,541 --> 00:03:59,445
+Draw those shares as bars, biggest first.
+That's a scree plot.
+
+56
+00:04:00,045 --> 00:04:04,898
+Scree is the pile of loose rocks at the
+bottom of a cliff. The cliff on the left,
+
+57
+00:04:04,898 --> 00:04:09,752
+the rubble on the right. Geologists name
+things very literally.
+
+58
+00:04:10,352 --> 00:04:14,652
+Now add a running total. Five components:
+fifty five percent. Ten components:
+
+59
+00:04:14,652 --> 00:04:18,951
+seventy four. Twenty components: eighty
+nine.
+
+60
+00:04:19,551 --> 00:04:23,014
+To keep ninety five percent of the spread,
+you need twenty nine components. Ninety
+
+61
+00:04:23,014 --> 00:04:26,476
+nine percent takes forty one.
+
+62
+00:04:27,076 --> 00:04:29,623
+So how many do you keep? Two common rules.
+
+63
+00:04:30,223 --> 00:04:33,603
+Rule one: pick a target, like ninety or
+ninety five percent, and take the fewest
+
+64
+00:04:33,603 --> 00:04:36,983
+components that reach it.
+
+65
+00:04:37,583 --> 00:04:40,277
+Rule two: look for the elbow, where the
+bars stop dropping fast and flatten into
+
+66
+00:04:40,277 --> 00:04:42,970
+rubble.
+
+67
+00:04:43,570 --> 00:04:48,581
+Careful, though. The elbow is a judgement
+call. Two people can point at two
+
+68
+00:04:48,581 --> 00:04:53,592
+different elbows, and both have a case.
+That's why rule one is the safer default.
+
+69
+00:04:54,192 --> 00:04:59,145
+And just to draw a picture, people keep
+two, so they can plot it. Two components
+
+70
+00:04:59,145 --> 00:05:04,098
+here keep only twenty eight percent. Fine
+for a picture, terrible for a model.
+
+71
+00:05:04,698 --> 00:05:08,791
+For our digits, twenty nine out of sixty
+four keeps ninety five percent. Less than
+
+72
+00:05:08,791 --> 00:05:12,884
+half the columns, almost all the
+information.
+
+73
+00:05:13,484 --> 00:05:17,187
+In practice, a lot of people start at
+ninety five percent, train the model, and
+
+74
+00:05:17,187 --> 00:05:20,890
+only go lower if it's still too slow.
+
+75
+00:05:24,190 --> 00:05:28,006
+Here's a better way to see what was lost.
+Squeeze, then rebuild.
+
+76
+00:05:28,606 --> 00:05:33,222
+Squeezing turns a digit's sixty four
+pixels into k numbers. Rebuilding runs it
+
+77
+00:05:33,222 --> 00:05:37,839
+backwards, from k numbers back to sixty
+four pixels.
+
+78
+00:05:38,439 --> 00:05:43,700
+In scikit-learn, squeezing is transform,
+and rebuilding is inverse transform.
+
+79
+00:05:44,300 --> 00:05:47,518
+How does rebuilding work? Each component
+is itself a picture: a pattern of light
+
+80
+00:05:47,518 --> 00:05:50,735
+and dark pixels.
+
+81
+00:05:51,335 --> 00:05:55,162
+Start from the average digit. Add some of
+pattern one, take away some of pattern
+
+82
+00:05:55,162 --> 00:05:58,989
+two, add some of pattern three, and so on.
+
+83
+00:05:59,589 --> 00:06:03,707
+The k numbers are just how much of each
+pattern to use. A squeezed digit is a
+
+84
+00:06:03,707 --> 00:06:07,825
+recipe: ten amounts of ten ingredients.
+
+85
+00:06:08,425 --> 00:06:12,284
+If nothing was lost, the rebuilt image
+matches the original exactly. Anything
+
+86
+00:06:12,284 --> 00:06:16,142
+that doesn't match is what we threw away.
+
+87
+00:06:16,742 --> 00:06:19,448
+Two components: a blurry blob. You can
+guess it's a digit. Which digit? Anyone's
+
+88
+00:06:19,448 --> 00:06:22,154
+guess.
+
+89
+00:06:22,754 --> 00:06:26,146
+Ten components: clearly a three, just a
+bit smudged.
+
+90
+00:06:26,746 --> 00:06:30,106
+Thirty components: almost identical to the
+original.
+
+91
+00:06:30,706 --> 00:06:34,604
+To measure it, take each pixel's
+difference between original and rebuilt,
+
+92
+00:06:34,604 --> 00:06:38,501
+square it, and average. That's the
+reconstruction error.
+
+93
+00:06:39,101 --> 00:06:43,564
+Averaged over all the digits: thirteen
+point four with two components, four point
+
+94
+00:06:43,564 --> 00:06:48,028
+nine with ten, and zero point seven seven
+with thirty.
+
+95
+00:06:48,628 --> 00:06:52,984
+Plot error against the number of
+components, and it drops fast, then
+
+96
+00:06:52,984 --> 00:06:57,339
+flattens. The same story as the scree
+plot, told the other way round.
+
+97
+00:06:57,939 --> 00:07:04,100
+Reconstruction error is also a free
+anomaly detector. A weird image that PCA
+
+98
+00:07:04,100 --> 00:07:10,260
+can't rebuild well is probably unusual.
+Keep that in mind for episode twenty one.
+
+99
+00:07:10,860 --> 00:07:13,346
+Does squeezing hurt a model? Let's check
+with K nearest neighbours from episode
+
+100
+00:07:13,346 --> 00:07:15,831
+seven.
+
+101
+00:07:16,431 --> 00:07:21,097
+All sixty four columns: ninety eight
+percent correct. Twenty nine components:
+
+102
+00:07:21,097 --> 00:07:25,764
+still ninety eight. Ten components: ninety
+seven point six.
+
+103
+00:07:26,364 --> 00:07:30,463
+Two components: fifty nine percent.
+Squeeze sensibly, and the model barely
+
+104
+00:07:30,463 --> 00:07:34,562
+notices. Squeeze too hard, and it starts
+guessing.
+
+105
+00:07:35,162 --> 00:07:39,545
+One practical rule. Fit PCA on the
+training data only. Then use that same
+
+106
+00:07:39,545 --> 00:07:43,929
+fitted PCA to transform the test data.
+
+107
+00:07:44,529 --> 00:07:49,000
+Fit it on everything, and the test data
+quietly helped pick the directions. It's a
+
+108
+00:07:49,000 --> 00:07:53,470
+small leak, and leaks make scores look
+better than they really are.
+
+109
+00:07:56,770 --> 00:08:00,570
+Remember the third reason to squeeze?
+Noise. Let's test it.
+
+110
+00:08:01,170 --> 00:08:04,929
+Take every digit and sprinkle random
+static on it, like an old TV. Every pixel
+
+111
+00:08:04,929 --> 00:08:08,688
+gets nudged up or down a little.
+
+112
+00:08:09,288 --> 00:08:12,482
+Compared with the clean digits, the noisy
+ones are off by nine point five seven, on
+
+113
+00:08:12,482 --> 00:08:15,676
+our error scale.
+
+114
+00:08:16,276 --> 00:08:20,516
+Now squeeze the noisy digits down to
+twenty components, and rebuild.
+
+115
+00:08:21,116 --> 00:08:23,740
+The rebuilt digits are off by only six
+point four four. A third of the static,
+
+116
+00:08:23,740 --> 00:08:26,363
+gone.
+
+117
+00:08:26,963 --> 00:08:30,644
+Why does that work? The real strokes of a
+digit line up across thousands of images,
+
+118
+00:08:30,644 --> 00:08:34,325
+so they live in the big directions.
+
+119
+00:08:34,800 --> 00:08:38,582
+Static is random, so it's spread thinly
+over all sixty four.
+
+120
+00:08:39,182 --> 00:08:41,748
+Keep the big directions, drop the small
+ones, and most of the static goes in the
+
+121
+00:08:41,748 --> 00:08:44,314
+bin.
+
+122
+00:08:44,914 --> 00:08:48,282
+Keep too few, though, and you start
+deleting the digit too. Like cleaning a
+
+123
+00:08:48,282 --> 00:08:51,651
+window so hard the glass comes out.
+
+124
+00:08:52,251 --> 00:08:57,405
+So PCA doubles as a cheap noise filter.
+Squeeze, rebuild, and keep the rebuilt
+
+125
+00:08:57,405 --> 00:09:02,559
+version. Just test how many components to
+keep, like any other setting.
+
+126
+00:09:05,859 --> 00:09:09,906
+One last thing. How does scikit-learn
+actually compute PCA?
+
+127
+00:09:10,506 --> 00:09:16,078
+The textbook way builds the covariance
+matrix, then finds its eigenvectors.
+
+128
+00:09:16,078 --> 00:09:21,649
+Scikit-learn skips that, and uses S V D:
+the singular value decomposition.
+
+129
+00:09:22,249 --> 00:09:25,947
+S V D says any table of numbers can be
+split into three simpler pieces: U, S, and
+
+130
+00:09:25,947 --> 00:09:29,645
+V transposed.
+
+131
+00:09:30,245 --> 00:09:34,974
+Here's what that means in a picture. Any
+matrix acting on a circle does just three
+
+132
+00:09:34,974 --> 00:09:39,702
+things. Rotate. Stretch along the axes.
+Rotate again.
+
+133
+00:09:40,302 --> 00:09:45,070
+The circle becomes an ellipse. The
+stretches are the singular values, in S.
+
+134
+00:09:45,670 --> 00:09:49,610
+Run S V D on our centred digits table, and
+the rows of V transposed are exactly the
+
+135
+00:09:49,610 --> 00:09:53,551
+PCA directions.
+
+136
+00:09:54,151 --> 00:09:57,959
+And the squared singular values give the
+spread along each one. Same answer as the
+
+137
+00:09:57,959 --> 00:10:01,768
+eigenvector way, to every decimal.
+
+138
+00:10:02,368 --> 00:10:07,010
+And U? Each row of U, times the singular
+values, is one digit's coordinates.
+
+139
+00:10:07,010 --> 00:10:11,651
+Exactly the squeezed numbers that
+transform gives you.
+
+140
+00:10:12,251 --> 00:10:15,372
+Why bother? Because S V D works straight
+on the data, so it never has to build the
+
+141
+00:10:15,372 --> 00:10:18,493
+covariance matrix.
+
+142
+00:10:18,968 --> 00:10:21,660
+That's faster for wide data, and more
+accurate, since squaring numbers loses
+
+143
+00:10:21,660 --> 00:10:24,353
+precision.
+
+144
+00:10:24,953 --> 00:10:29,522
+Same destination, better road. Like taking
+the metro instead of the bus.
+
+145
+00:10:30,622 --> 00:10:34,444
+Your turn. Load the digits, and print the
+shape. One thousand seven hundred and
+
+146
+00:10:34,444 --> 00:10:38,266
+ninety seven rows, sixty four columns.
+
+147
+00:10:38,866 --> 00:10:43,350
+Fit PCA with all components, take the
+running total of explained variance, and
+
+148
+00:10:43,350 --> 00:10:47,833
+find the first one that reaches ninety
+five percent.
+
+149
+00:10:48,433 --> 00:10:50,451
+Twenty nine. Same as our chart.
+
+150
+00:10:51,051 --> 00:10:53,954
+Then for two, ten and thirty components,
+squeeze, rebuild, and print the
+
+151
+00:10:53,954 --> 00:10:56,856
+reconstruction error.
+
+152
+00:10:57,456 --> 00:11:02,217
+Thirteen point four two, four point nine
+one, and zero point seven seven.
+
+153
+00:11:02,817 --> 00:11:05,594
+Error falls fast, then slows down.
+Diminishing returns, in three lines of
+
+154
+00:11:05,594 --> 00:11:08,370
+output.
+
+155
+00:11:08,970 --> 00:11:14,170
+Your turn: pass zero point nine five
+straight into PCA, and it picks the number
+
+156
+00:11:14,170 --> 00:11:19,369
+of components for you. Then plot the first
+two components, coloured by digit.
+
+157
+00:11:22,919 --> 00:11:23,810
+Quick recap.
+
+158
+00:11:24,285 --> 00:11:27,869
+The scree plot shows how much spread each
+component explains. Keep enough to reach
+
+159
+00:11:27,869 --> 00:11:31,453
+your target, or stop at the elbow.
+
+160
+00:11:32,053 --> 00:11:36,722
+Reconstruction error measures what was
+lost: squeeze, rebuild, compare.
+
+161
+00:11:37,322 --> 00:11:40,722
+Scikit-learn computes PCA with S V D,
+straight from the data, without building
+
+162
+00:11:40,722 --> 00:11:44,121
+the covariance matrix.
+
+163
+00:11:44,721 --> 00:11:45,739
+Here's your task.
+
+164
+00:11:46,714 --> 00:11:51,784
+Load the Olivetti faces with scikit-learn.
+Keep ninety five percent of the variance,
+
+165
+00:11:51,784 --> 00:11:56,855
+and rebuild a few faces from fifty
+components. What do they look like?
+
+166
+00:11:57,705 --> 00:12:02,791
+Next episode: t-SNE and UMAP: making
+pictures of high-dimensional data.
+
+167
+00:12:03,391 --> 00:12:04,230
+See you soon.
