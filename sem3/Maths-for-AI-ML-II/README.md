@@ -12,7 +12,7 @@ Statistics tells you whether a pattern is real. Calculus tells a model which way
 | 2 | Sampling, standard error, the CLT and confidence intervals | 10:56 | [Watch](ep02-sampling-standard-error-the-clt.mp4) | [srt](subtitles/ep02-sampling-standard-error-the-clt.srt) |
 | 3 | Hypothesis testing from zero: null, p-value, errors and the z-test | 9:49 | [Watch](ep03-hypothesis-testing-from-zero.mp4) | [srt](subtitles/ep03-hypothesis-testing-from-zero.srt) |
 | 4 | t-tests: one-sample and two-sample, with worked examples | 7:51 | [Watch](ep04-t-tests.mp4) | [srt](subtitles/ep04-t-tests.srt) |
-| 5 | Chi-square and ANOVA: testing categories and many groups | ~15 min | coming soon |  |
+| 5 | Chi-square and ANOVA: testing categories and many groups | 7:38 | [Watch](ep05-chi-square-and-anova.mp4) | [srt](subtitles/ep05-chi-square-and-anova.srt) |
 | 6 | Partial derivatives and the gradient: which way is uphill | ~13 min | coming soon |  |
 | 7 | The Jacobian and the Hessian: many outputs and curvature | ~13 min | coming soon |  |
 | 8 | Integration for ML: area, expectations and the Gaussian integral | ~15 min | coming soon |  |

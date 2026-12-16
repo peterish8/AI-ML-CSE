@@ -1,0 +1,519 @@
+1
+00:00:00,600 --> 00:00:04,391
+Two questions. Do girls and boys pick
+different clubs at school?
+
+2
+00:00:04,866 --> 00:00:07,485
+And do three diets lead to different
+weight loss?
+
+3
+00:00:08,085 --> 00:00:13,086
+A t-test can't answer either one. The
+first is about counts in categories, not
+
+4
+00:00:13,086 --> 00:00:18,086
+averages. The second has three groups, and
+t only handles two.
+
+5
+00:00:18,686 --> 00:00:22,842
+Today you get two new tools. Chi-square
+for counts, and ANOVA for many groups.
+
+6
+00:00:22,842 --> 00:00:26,997
+Both sound scary. Both are just ratios.
+
+7
+00:00:28,497 --> 00:00:32,698
+Last time, in episode 4, you ran a
+one-sample t-test on coffee bags and a
+
+8
+00:00:32,698 --> 00:00:36,900
+two-sample t-test on two teaching methods.
+
+9
+00:00:37,500 --> 00:00:40,984
+Today, we test categories and compare more
+than two groups.
+
+10
+00:00:42,084 --> 00:00:44,881
+By the end, you'll test if a die is fair,
+and if two categories are linked, using
+
+11
+00:00:44,881 --> 00:00:47,678
+chi-square.
+
+12
+00:00:48,153 --> 00:00:50,787
+You'll see why many t-tests cause false
+alarms, and compare three groups with one
+
+13
+00:00:50,787 --> 00:00:53,420
+ANOVA.
+
+14
+00:00:56,970 --> 00:00:59,520
+Chi-square starts with one simple idea.
+Compare what you saw with what you'd
+
+15
+00:00:59,520 --> 00:01:02,070
+expect.
+
+16
+00:01:02,670 --> 00:01:07,048
+The counts you actually saw are called O,
+for observed. The counts you'd expect if
+
+17
+00:01:07,048 --> 00:01:11,425
+nothing special is happening are E, for
+expected.
+
+18
+00:01:12,025 --> 00:01:15,464
+For each category, take the gap, O minus
+E. Square it, so negative gaps don't
+
+19
+00:01:15,464 --> 00:01:18,904
+cancel positive ones.
+
+20
+00:01:19,504 --> 00:01:23,464
+Then divide by E. A gap of five matters a
+lot when you expected ten. It barely
+
+21
+00:01:23,464 --> 00:01:27,425
+matters when you expected a thousand.
+
+22
+00:01:28,025 --> 00:01:30,533
+Add up those pieces, and you have
+chi-square.
+
+23
+00:01:31,133 --> 00:01:34,100
+Small chi-square means your counts look
+like what you expected. Big chi-square
+
+24
+00:01:34,100 --> 00:01:37,068
+means something is off.
+
+25
+00:01:40,368 --> 00:01:43,161
+Let's test a die. You roll it sixty times.
+
+26
+00:01:43,761 --> 00:01:46,536
+If it's fair, each face should come up
+about ten times. So every expected count
+
+27
+00:01:46,536 --> 00:01:49,312
+is ten.
+
+28
+00:01:49,912 --> 00:01:53,372
+Here's what you got. Eight ones, nine
+twos, thirteen threes, seven fours,
+
+29
+00:01:53,372 --> 00:01:56,832
+fifteen fives, and eight sixes.
+
+30
+00:01:57,432 --> 00:02:00,872
+Fifteen fives looks suspicious. Is
+somebody cheating?
+
+31
+00:02:01,472 --> 00:02:04,460
+Work out each piece. Eight minus ten is
+minus two. Squared is four. Over ten,
+
+32
+00:02:04,460 --> 00:02:07,449
+point four.
+
+33
+00:02:08,049 --> 00:02:10,618
+Do the same for every face, and add them
+up. Chi-square comes out at five point
+
+34
+00:02:10,618 --> 00:02:13,186
+two.
+
+35
+00:02:13,786 --> 00:02:17,141
+Now, how big is too big? That depends on
+the degrees of freedom. Six faces, minus
+
+36
+00:02:17,141 --> 00:02:20,496
+one, is five.
+
+37
+00:02:21,096 --> 00:02:23,854
+The chi-square curve with five degrees of
+freedom has its cut off at eleven point oh
+
+38
+00:02:23,854 --> 00:02:26,612
+seven.
+
+39
+00:02:27,212 --> 00:02:30,326
+Five point two isn't even close. The
+p-value is about point three nine. We fail
+
+40
+00:02:30,326 --> 00:02:33,440
+to reject.
+
+41
+00:02:34,040 --> 00:02:38,804
+Fifteen fives felt like proof. But with
+only sixty rolls, a lumpy result like this
+
+42
+00:02:38,804 --> 00:02:43,568
+happens all the time. Random is lumpier
+than you think.
+
+43
+00:02:46,868 --> 00:02:52,207
+Now the club question. A hundred students.
+Each picks dance, football or coding.
+
+44
+00:02:52,807 --> 00:02:56,424
+Here's the table. Sixty girls and forty
+boys. Forty chose dance, thirty five
+
+45
+00:02:56,424 --> 00:03:00,041
+football, twenty five coding.
+
+46
+00:03:00,641 --> 00:03:03,963
+H nought says gender and club are
+independent. Knowing someone's gender
+
+47
+00:03:03,963 --> 00:03:07,285
+tells you nothing about their club.
+
+48
+00:03:07,885 --> 00:03:11,856
+If that were true, what would we expect?
+Sixty percent of students are girls. So
+
+49
+00:03:11,856 --> 00:03:15,827
+sixty percent of the dance group should be
+girls too.
+
+50
+00:03:16,427 --> 00:03:19,111
+Sixty percent of forty is twenty four.
+That's the expected count for girls in
+
+51
+00:03:19,111 --> 00:03:21,795
+dance.
+
+52
+00:03:22,395 --> 00:03:25,320
+The shortcut for every cell is row total
+times column total, divided by the grand
+
+53
+00:03:25,320 --> 00:03:28,246
+total.
+
+54
+00:03:28,846 --> 00:03:33,324
+Fill in all six expected counts. Now
+compare each one with what we saw.
+
+55
+00:03:33,924 --> 00:03:37,464
+Girls in dance: thirty observed, twenty
+four expected. Six squared over twenty
+
+56
+00:03:37,464 --> 00:03:41,003
+four is one point five.
+
+57
+00:03:41,603 --> 00:03:45,239
+Add all six pieces, and chi-square is
+eight point oh four.
+
+58
+00:03:45,839 --> 00:03:49,346
+Degrees of freedom for a table are rows
+minus one, times columns minus one. One
+
+59
+00:03:49,346 --> 00:03:52,852
+times two. Two.
+
+60
+00:03:53,452 --> 00:03:57,634
+The cut off is five point nine nine. We're
+past it, with a p-value of about point
+
+61
+00:03:57,634 --> 00:04:01,815
+zero two. Gender and club choice are
+linked.
+
+62
+00:04:02,415 --> 00:04:06,420
+Linked, but not caused. Chi-square can't
+tell you why girls picked dance more.
+
+63
+00:04:06,420 --> 00:04:10,424
+Maybe the dance teacher is just very
+persuasive.
+
+64
+00:04:13,724 --> 00:04:17,092
+Now three diets. You might think, just run
+three t-tests. A against B, A against C, B
+
+65
+00:04:17,092 --> 00:04:20,459
+against C.
+
+66
+00:04:21,059 --> 00:04:25,434
+Here's the trap. Each test has a five
+percent chance of a false alarm.
+
+67
+00:04:26,034 --> 00:04:30,684
+Run three, and the chance that at least
+one goes off is about fourteen percent.
+
+68
+00:04:31,284 --> 00:04:34,306
+With ten groups, that's forty five pairs.
+The chance of at least one false alarm is
+
+69
+00:04:34,306 --> 00:04:37,327
+ninety percent.
+
+70
+00:04:37,927 --> 00:04:40,276
+Test enough pairs, and you will always
+find something. Even when nothing is
+
+71
+00:04:40,276 --> 00:04:42,624
+there.
+
+72
+00:04:43,224 --> 00:04:46,579
+So instead, we ask one question with one
+test. Are all the group means the same?
+
+73
+00:04:46,579 --> 00:04:49,934
+That test is ANOVA.
+
+74
+00:04:53,234 --> 00:04:57,770
+Five people try each diet. Here's how many
+kilos each person lost.
+
+75
+00:04:58,370 --> 00:05:02,346
+Diet A averages four kilos. Diet B, six.
+Diet C, three. The average of everyone is
+
+76
+00:05:02,346 --> 00:05:06,323
+four point three three.
+
+77
+00:05:06,923 --> 00:05:11,253
+ANOVA compares two kinds of spread. First,
+how far the group averages sit from the
+
+78
+00:05:11,253 --> 00:05:15,583
+overall average. That's the spread between
+groups.
+
+79
+00:05:16,183 --> 00:05:19,618
+Second, how far people sit from their own
+group's average. That's the spread within
+
+80
+00:05:19,618 --> 00:05:23,052
+groups. Just everyday noise.
+
+81
+00:05:23,652 --> 00:05:27,784
+If the diets do nothing, the group
+averages only differ because of noise. So
+
+82
+00:05:27,784 --> 00:05:31,917
+between and within should be about the
+same size.
+
+83
+00:05:32,517 --> 00:05:37,497
+The F ratio is between-group variance
+divided by within-group variance.
+
+84
+00:05:38,097 --> 00:05:41,341
+Here, the between-group variance is eleven
+point six seven. The within-group variance
+
+85
+00:05:41,341 --> 00:05:44,585
+is point six seven.
+
+86
+00:05:45,185 --> 00:05:50,437
+F is eleven point six seven over point six
+seven. Seventeen point five.
+
+87
+00:05:51,037 --> 00:05:55,968
+The cut off for these group sizes is three
+point eight nine. Seventeen point five
+
+88
+00:05:55,968 --> 00:06:00,899
+blows past it. The p-value is point zero
+zero zero three.
+
+89
+00:06:01,499 --> 00:06:05,202
+So at least one diet is different. Notice
+the wording. ANOVA tells you something
+
+90
+00:06:05,202 --> 00:06:08,904
+differs. It doesn't say which one.
+
+91
+00:06:09,504 --> 00:06:13,398
+For that, you run a follow up test that's
+built to keep false alarms under control.
+
+92
+00:06:13,398 --> 00:06:17,292
+A popular one is called Tukey's test.
+
+93
+00:06:18,392 --> 00:06:22,246
+Your turn. Open Python, and import stats
+from scipy.
+
+94
+00:06:22,846 --> 00:06:26,272
+For the die, call chisquare with the six
+counts. You get five point two, and a
+
+95
+00:06:26,272 --> 00:06:29,697
+p-value of point three nine.
+
+96
+00:06:30,297 --> 00:06:34,140
+For the club table, put the two rows in a
+list and call chi2 contingency. Turn off
+
+97
+00:06:34,140 --> 00:06:37,983
+correction, to match our hand maths.
+
+98
+00:06:38,583 --> 00:06:41,351
+Eight point oh four, and point zero one
+eight.
+
+99
+00:06:41,951 --> 00:06:44,773
+For the diets, call f oneway with the
+three lists.
+
+100
+00:06:45,373 --> 00:06:48,585
+Seventeen point five, and point zero zero
+zero three. Same as by hand, in three
+
+101
+00:06:48,585 --> 00:06:51,797
+lines.
+
+102
+00:06:55,347 --> 00:06:56,237
+Quick recap.
+
+103
+00:06:56,712 --> 00:07:01,573
+Chi-square adds up O minus E, squared,
+over E, for every category.
+
+104
+00:07:02,173 --> 00:07:05,868
+To test if two categories are linked, use
+a contingency table, and expected counts
+
+105
+00:07:05,868 --> 00:07:09,562
+from row and column totals.
+
+106
+00:07:10,162 --> 00:07:15,404
+ANOVA's F is the variance between groups,
+divided by the variance within groups.
+
+107
+00:07:16,004 --> 00:07:17,022
+Here's your task.
+
+108
+00:07:17,997 --> 00:07:22,168
+Roll a real die sixty times, or ask
+Python's random module to. Count each
+
+109
+00:07:22,168 --> 00:07:26,340
+face, and run chisquare. Is your die fair?
+
+110
+00:07:27,190 --> 00:07:30,212
+Next episode: partial derivatives and the
+gradient: how a model knows which way is
+
+111
+00:07:30,212 --> 00:07:33,233
+downhill.
+
+112
+00:07:33,833 --> 00:07:34,672
+See you soon.
