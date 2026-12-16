@@ -29,6 +29,6 @@ Frontend state and speed first, then the database layer, then real-time communic
 | 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | 10:39 | [Watch](ep19-scaling-data.mp4) | [srt](subtitles/ep19-scaling-data.srt) |
 | 20 | From 0 to 1 million users: scaling step by step | 10:35 | [Watch](ep20-from-0-to-1-million-users.mp4) | [srt](subtitles/ep20-from-0-to-1-million-users.srt) |
 | 21 | Queues, CDNs and the edge: async work and architectural trade-offs | ~15 min | coming soon |  |
-| 22 | Distributed systems and the CAP theorem | ~15 min | coming soon |  |
+| 22 | Distributed systems and the CAP theorem | 10:18 | [Watch](ep22-distributed-systems-and-the-cap-theorem.mp4) | [srt](subtitles/ep22-distributed-systems-and-the-cap-theorem.srt) |
 
 Subtitles are in [`subtitles/`](subtitles/), named like the video. Press **View raw** or download a video to watch it.

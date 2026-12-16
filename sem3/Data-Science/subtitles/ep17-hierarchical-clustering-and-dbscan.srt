@@ -1,0 +1,829 @@
+1
+00:00:00,600 --> 00:00:04,182
+Here are two moons, curled into each
+other. Your eyes see two groups instantly.
+
+2
+00:00:04,182 --> 00:00:07,765
+One top moon, one bottom moon.
+
+3
+00:00:08,240 --> 00:00:11,997
+Give this to K-Means, and it draws a
+straight line down the middle. Each
+
+4
+00:00:11,997 --> 00:00:15,753
+cluster gets half of one moon and half of
+the other.
+
+5
+00:00:16,353 --> 00:00:19,586
+About seventy four percent of points end
+up with the right moon. For data this
+
+6
+00:00:19,586 --> 00:00:22,820
+obvious, that's embarrassing.
+
+7
+00:00:23,420 --> 00:00:27,059
+Real data isn't neat round blobs. It has
+snakes, rings, long streaks, and random
+
+8
+00:00:27,059 --> 00:00:30,697
+junk scattered everywhere.
+
+9
+00:00:31,297 --> 00:00:35,779
+K-Means isn't bad. It's a cookie cutter,
+and it only owns the round one.
+
+10
+00:00:36,379 --> 00:00:41,314
+Today, two methods that think differently.
+The first builds clusters by gluing the
+
+11
+00:00:41,314 --> 00:00:46,250
+closest points together, step by step, and
+draws you a family tree.
+
+12
+00:00:46,850 --> 00:00:50,472
+The second follows crowds. If you're
+standing in a crowd, you're in a cluster.
+
+13
+00:00:50,472 --> 00:00:54,093
+If you're standing alone in a field,
+you're noise.
+
+14
+00:00:54,693 --> 00:00:58,137
+No shapes drawn by hand, and no K chosen
+up front.
+
+15
+00:00:58,737 --> 00:01:02,714
+That second one puts two hundred and
+ninety nine of the three hundred moon
+
+16
+00:01:02,714 --> 00:01:06,692
+points in the right group. And it tells
+you which points are junk.
+
+17
+00:01:08,192 --> 00:01:12,413
+Last time, in episode 16, you ran K-Means,
+seeded it with K-Means++, and picked K
+
+18
+00:01:12,413 --> 00:01:16,634
+with the elbow and silhouette.
+
+19
+00:01:17,234 --> 00:01:20,519
+Today, we find clusters of any shape, and
+spot noise.
+
+20
+00:01:21,619 --> 00:01:24,914
+By the end, you'll know how hierarchical
+clustering glues points together, and the
+
+21
+00:01:24,914 --> 00:01:28,210
+four ways to measure "closest".
+
+22
+00:01:28,685 --> 00:01:31,866
+You'll read a dendrogram, and cut it. Then
+you'll learn DBSCAN, find odd shapes, and
+
+23
+00:01:31,866 --> 00:01:35,048
+spot the noise.
+
+24
+00:01:38,598 --> 00:01:41,531
+Hierarchical clustering comes in two
+directions.
+
+25
+00:01:42,006 --> 00:01:47,219
+Bottom up: start with every point as its
+own tiny cluster, and keep merging the two
+
+26
+00:01:47,219 --> 00:01:52,432
+closest clusters. That's called
+agglomerative. Fancy word for gluing.
+
+27
+00:01:53,032 --> 00:01:57,270
+Top down: start with everything in one big
+cluster, and keep splitting it. That's
+
+28
+00:01:57,270 --> 00:02:01,509
+called divisive. It exists, but you'll
+rarely meet it.
+
+29
+00:02:02,109 --> 00:02:05,568
+Bottom up is like friends forming groups
+at a party. Pairs first, then pairs of
+
+30
+00:02:05,568 --> 00:02:09,027
+pairs, then the whole kitchen.
+
+31
+00:02:09,627 --> 00:02:14,695
+So let's glue. Six points, A to F, on a
+line, so you can see every distance.
+
+32
+00:02:15,295 --> 00:02:19,322
+A is at one, B at one and a half. Then C
+at four, D at four point six, E at five,
+
+33
+00:02:19,322 --> 00:02:23,350
+and F all the way out at nine.
+
+34
+00:02:23,950 --> 00:02:27,653
+Every point starts alone. Six clusters.
+Which two are closest? D and E, just point
+
+35
+00:02:27,653 --> 00:02:31,356
+four apart. Glue them.
+
+36
+00:02:31,956 --> 00:02:36,470
+We measure distance the usual way, a
+straight line, from episode seven.
+
+37
+00:02:37,070 --> 00:02:41,357
+As we glue, we draw. On the right, a
+little bridge joins D and E, at height
+
+38
+00:02:41,357 --> 00:02:45,644
+point four. The height is the distance
+when they merged.
+
+39
+00:02:46,244 --> 00:02:49,060
+Next closest: A and B, point five apart.
+Glue them, and draw a bridge at point
+
+40
+00:02:49,060 --> 00:02:51,875
+five.
+
+41
+00:02:52,475 --> 00:02:56,024
+Next, C joins the D E pair. The gap from C
+to D is point six, so the bridge is at
+
+42
+00:02:56,024 --> 00:02:59,572
+point six.
+
+43
+00:03:00,172 --> 00:03:03,926
+Then the A B group joins the C D E group,
+at two and a half. And finally, lonely F
+
+44
+00:03:03,926 --> 00:03:07,680
+joins everyone, at four.
+
+45
+00:03:08,280 --> 00:03:11,432
+That drawing is called a dendrogram.
+Dendron is Greek for tree. It's a family
+
+46
+00:03:11,432 --> 00:03:14,584
+tree for your data.
+
+47
+00:03:15,184 --> 00:03:19,522
+Points that merged low are close cousins.
+Points that only meet near the top are
+
+48
+00:03:19,522 --> 00:03:23,861
+barely related. Like you and that uncle at
+weddings.
+
+49
+00:03:24,462 --> 00:03:28,204
+And notice: we never chose how many
+clusters. We got every possible answer at
+
+50
+00:03:28,204 --> 00:03:31,945
+once, from six clusters down to one.
+
+51
+00:03:32,545 --> 00:03:35,240
+Want three clusters? Four? You just read
+them off the tree. We'll see how in part
+
+52
+00:03:35,240 --> 00:03:37,935
+three.
+
+53
+00:03:41,235 --> 00:03:44,258
+There's one question I skipped. When a
+cluster has several points, how far is it
+
+54
+00:03:44,258 --> 00:03:47,280
+from another cluster?
+
+55
+00:03:47,880 --> 00:03:51,279
+That rule is called linkage, and there are
+four common ones.
+
+56
+00:03:51,879 --> 00:03:55,596
+Single linkage: the distance between the
+two closest points, one from each cluster.
+
+57
+00:03:55,596 --> 00:03:59,313
+Their nearest neighbours decide.
+
+58
+00:03:59,913 --> 00:04:03,386
+One friendly pair is enough to bring two
+whole groups together.
+
+59
+00:04:03,986 --> 00:04:06,964
+Complete linkage: the distance between the
+two farthest points. The most distant pair
+
+60
+00:04:06,964 --> 00:04:09,941
+decides.
+
+61
+00:04:10,541 --> 00:04:14,963
+Average linkage: the average over every
+pair, one point from each side.
+
+62
+00:04:15,563 --> 00:04:19,341
+Average is the compromise. Not too
+trusting, not too strict.
+
+63
+00:04:19,941 --> 00:04:24,678
+And Ward linkage: merge the pair that
+makes the total inertia grow the least.
+
+64
+00:04:24,678 --> 00:04:29,415
+Same inertia from last episode. It's
+sklearn's default.
+
+65
+00:04:30,015 --> 00:04:34,597
+Let's see them on C and the D E pair.
+Single: C to D, point six. Complete: C to
+
+66
+00:04:34,597 --> 00:04:39,180
+E, one. Average: halfway, point eight.
+
+67
+00:04:39,780 --> 00:04:43,818
+Ward needs a bit more arithmetic, so we'll
+let the computer do that one.
+
+68
+00:04:44,418 --> 00:04:48,428
+Why does it matter? Single linkage can
+follow curvy shapes, like a chain of
+
+69
+00:04:48,428 --> 00:04:52,438
+hands. On clean moons, it gets one hundred
+percent.
+
+70
+00:04:53,038 --> 00:04:57,613
+But add a few random junk points. Single
+linkage chains through them, and puts
+
+71
+00:04:57,613 --> 00:05:02,188
+three hundred and thirteen points in one
+cluster, and two in the other.
+
+72
+00:05:02,788 --> 00:05:05,815
+Two lonely outliers, in a cluster of their
+own, feeling special. Everyone else, one
+
+73
+00:05:05,815 --> 00:05:08,842
+giant blob.
+
+74
+00:05:09,442 --> 00:05:13,890
+Ward likes compact, round groups, a lot
+like K-Means. On the noisy moons, it gets
+
+75
+00:05:13,890 --> 00:05:18,338
+about eighty three percent. Better, not
+great.
+
+76
+00:05:18,938 --> 00:05:23,914
+So pick linkage based on the shapes you
+expect. When in doubt, start with Ward.
+
+77
+00:05:24,514 --> 00:05:30,176
+In sklearn, it's one setting: linkage
+equals single, complete, average, or ward.
+
+78
+00:05:33,476 --> 00:05:37,184
+Now, how do you get actual clusters out of
+the tree? You cut it.
+
+79
+00:05:37,784 --> 00:05:41,631
+Draw a horizontal line across the
+dendrogram, and count how many vertical
+
+80
+00:05:41,631 --> 00:05:45,478
+lines it crosses. That's your number of
+clusters.
+
+81
+00:05:46,078 --> 00:05:49,870
+Like sawing across a tree, then counting
+the branches you cut through.
+
+82
+00:05:50,469 --> 00:05:54,639
+Cut at height one. The line crosses three
+branches. So three clusters: A and B, then
+
+83
+00:05:54,639 --> 00:05:58,809
+C, D and E, and F by itself.
+
+84
+00:05:59,409 --> 00:06:04,301
+Cut at height three, and it crosses two
+branches. A to E together, and F alone.
+
+85
+00:06:04,901 --> 00:06:08,820
+Same tree, different cut, different
+answer. And you choose the cut after
+
+86
+00:06:08,820 --> 00:06:12,739
+you've seen the tree, which is a nice
+change from K-Means.
+
+87
+00:06:13,339 --> 00:06:17,792
+A good place to cut is where the vertical
+lines are longest. Long lines mean the
+
+88
+00:06:17,792 --> 00:06:22,245
+groups stayed apart for a long time before
+being glued.
+
+89
+00:06:22,845 --> 00:06:26,696
+Here, the bridge at two and a half sits
+way above the one at point six. That big
+
+90
+00:06:26,696 --> 00:06:30,548
+jump says: three groups, or two, are real.
+
+91
+00:06:31,148 --> 00:06:34,144
+Same idea as the elbow. Look for the big
+jump.
+
+92
+00:06:34,744 --> 00:06:38,884
+One warning. Hierarchical clustering
+compares every pair of points. With ten
+
+93
+00:06:38,884 --> 00:06:43,024
+thousand rows, that's about fifty million
+pairs.
+
+94
+00:06:43,624 --> 00:06:46,191
+Every pair, because to find the two
+closest clusters, it needs all the
+
+95
+00:06:46,191 --> 00:06:48,758
+distances.
+
+96
+00:06:49,358 --> 00:06:53,292
+With a million rows, it's so many that
+your laptop starts making take-off noises.
+
+97
+00:06:53,292 --> 00:06:57,227
+So it's great for small and medium data.
+
+98
+00:07:00,527 --> 00:07:03,439
+Now, the crowd follower. It's called
+DBSCAN. Density based clustering, with
+
+99
+00:07:03,439 --> 00:07:06,351
+noise.
+
+100
+00:07:06,951 --> 00:07:10,774
+It has two settings. Epsilon, written e p
+s, is a distance. Draw a circle of that
+
+101
+00:07:10,774 --> 00:07:14,598
+radius around a point.
+
+102
+00:07:15,198 --> 00:07:19,091
+min samples is a count. How many points
+must sit inside that circle, the point
+
+103
+00:07:19,091 --> 00:07:22,984
+itself included, to call it a crowd?
+
+104
+00:07:23,584 --> 00:07:27,635
+Think of it as: is this point at a party,
+or just walking past one?
+
+105
+00:07:28,235 --> 00:07:32,974
+Say eps is point two, and min samples is
+five. Around this point, the circle holds
+
+106
+00:07:32,974 --> 00:07:37,713
+seven points. Seven is at least five. It's
+a core point.
+
+107
+00:07:38,313 --> 00:07:41,649
+We count every point within point two of
+it, including itself.
+
+108
+00:07:42,249 --> 00:07:44,013
+A core point is deep in a crowd.
+
+109
+00:07:44,613 --> 00:07:49,243
+This point's circle holds only three. Not
+core. But it sits inside a core point's
+
+110
+00:07:49,243 --> 00:07:53,873
+circle. That makes it a border point. On
+the edge of the crowd.
+
+111
+00:07:54,473 --> 00:07:58,169
+And this one holds only itself, and no
+core point is nearby. That's noise. A
+
+112
+00:07:58,169 --> 00:08:01,865
+point standing alone in a field.
+
+113
+00:08:02,465 --> 00:08:07,081
+Every point gets exactly one of three
+labels: core, border or noise.
+
+114
+00:08:07,681 --> 00:08:10,261
+Now the clustering. Start at a core point.
+Everything in its circle joins its
+
+115
+00:08:10,261 --> 00:08:12,841
+cluster.
+
+116
+00:08:13,441 --> 00:08:17,743
+If any of those are core points too, their
+circles join as well. The cluster spreads,
+
+117
+00:08:17,743 --> 00:08:22,045
+from crowd to crowd, like gossip in a
+hostel.
+
+118
+00:08:22,645 --> 00:08:26,250
+When it can't spread any further, that
+cluster's done. Jump to a core point
+
+119
+00:08:26,250 --> 00:08:29,855
+that's not taken yet, and start the next
+cluster.
+
+120
+00:08:30,455 --> 00:08:33,331
+A border point can sit near two crowds. It
+just joins whichever cluster reaches it
+
+121
+00:08:33,331 --> 00:08:36,207
+first.
+
+122
+00:08:36,807 --> 00:08:39,762
+Notice what's missing. You never said how
+many clusters. DBSCAN finds that by
+
+123
+00:08:39,762 --> 00:08:42,717
+itself.
+
+124
+00:08:46,017 --> 00:08:50,051
+Back to our two moons, with fifteen random
+junk points sprinkled in.
+
+125
+00:08:50,651 --> 00:08:55,532
+Watch the circles spread along each moon.
+The top moon fills up. Then the bottom
+
+126
+00:08:55,532 --> 00:09:00,412
+moon. They never touch, because the gap
+between them is wider than eps.
+
+127
+00:09:01,012 --> 00:09:03,805
+No straight line anywhere. The cluster
+simply follows the crowd, wherever the
+
+128
+00:09:03,805 --> 00:09:06,598
+crowd curves.
+
+129
+00:09:07,198 --> 00:09:10,892
+Result: two clusters, one per moon. Two
+hundred and ninety nine of the three
+
+130
+00:09:10,892 --> 00:09:14,587
+hundred moon points land in the right one.
+
+131
+00:09:15,187 --> 00:09:18,050
+The odd one sits at the tip of the top
+moon, right where a few junk points make a
+
+132
+00:09:18,050 --> 00:09:20,913
+bridge to the other moon.
+
+133
+00:09:21,513 --> 00:09:25,801
+And ten points are marked noise. All ten
+are the random junk. The other five junk
+
+134
+00:09:25,801 --> 00:09:30,089
+points landed close enough to a moon to
+join it.
+
+135
+00:09:30,689 --> 00:09:34,086
+K-Means can't say "this point is junk". It
+forces every point into some cluster.
+
+136
+00:09:34,086 --> 00:09:37,483
+DBSCAN can.
+
+137
+00:09:38,083 --> 00:09:42,239
+Sometimes the junk is the interesting
+part. A strange login, a weird sensor
+
+138
+00:09:42,239 --> 00:09:46,396
+reading. More on that in episode twenty
+one.
+
+139
+00:09:46,996 --> 00:09:51,301
+The catch: choosing eps. Too small, and
+everything is noise. With eps point one,
+
+140
+00:09:51,301 --> 00:09:55,606
+twenty eight noise points and ten tiny
+clusters.
+
+141
+00:09:56,206 --> 00:09:59,072
+Too big, and everything merges. With eps
+point five, the two moons become one
+
+142
+00:09:59,072 --> 00:10:01,937
+cluster.
+
+143
+00:10:02,537 --> 00:10:05,904
+Point two is the sweet spot here. For min
+samples, a common starting point is twice
+
+144
+00:10:05,904 --> 00:10:09,271
+the number of columns.
+
+145
+00:10:09,871 --> 00:10:14,124
+We have two columns, so a min samples of
+four or five is sensible.
+
+146
+00:10:14,724 --> 00:10:19,572
+The other catch: DBSCAN struggles when
+clusters have very different densities.
+
+147
+00:10:19,572 --> 00:10:24,421
+One eps can't fit a packed city and a
+quiet village at the same time.
+
+148
+00:10:25,021 --> 00:10:27,997
+Like using one zoom level for both a city
+map and a village map. Something always
+
+149
+00:10:27,997 --> 00:10:30,973
+looks wrong.
+
+150
+00:10:31,573 --> 00:10:36,758
+So, summing up. Round blobs and a known K:
+K-Means. A family tree, on small data:
+
+151
+00:10:36,758 --> 00:10:41,943
+hierarchical. Odd shapes and noise:
+DBSCAN.
+
+152
+00:10:43,043 --> 00:10:45,898
+Your turn. Make the two moons, add fifteen
+random points, and import all three
+
+153
+00:10:45,898 --> 00:10:48,754
+methods.
+
+154
+00:10:49,354 --> 00:10:54,181
+Loop over K-Means, single linkage, and
+DBSCAN with eps point two and min samples
+
+155
+00:10:54,181 --> 00:10:59,008
+five. Fit each, and count the points in
+each cluster.
+
+156
+00:10:59,608 --> 00:11:02,837
+I add one to each label before counting,
+so noise, labelled minus one, lands in the
+
+157
+00:11:02,837 --> 00:11:06,066
+first slot.
+
+158
+00:11:06,666 --> 00:11:09,729
+K-Means: no noise, and two halves of about
+a hundred and fifty each. Each half is two
+
+159
+00:11:09,729 --> 00:11:12,792
+half moons.
+
+160
+00:11:13,392 --> 00:11:16,284
+Single linkage: two points in one cluster,
+three hundred and thirteen in the other.
+
+161
+00:11:16,284 --> 00:11:19,177
+The chain.
+
+162
+00:11:19,777 --> 00:11:25,542
+DBSCAN: ten noise points, then one fifty
+four and one fifty one. The two moons.
+
+163
+00:11:26,142 --> 00:11:28,785
+Same data. Three very different opinions.
+
+164
+00:11:29,385 --> 00:11:32,804
+Your turn: change eps to point one, then
+point five, and watch the counts. Then try
+
+165
+00:11:32,804 --> 00:11:36,222
+Ward instead of single.
+
+166
+00:11:39,772 --> 00:11:40,662
+Quick recap.
+
+167
+00:11:41,137 --> 00:11:45,577
+Hierarchical clustering glues the closest
+clusters, step by step. The dendrogram
+
+168
+00:11:45,577 --> 00:11:50,017
+shows every merge, and you cut it to get
+clusters.
+
+169
+00:11:50,617 --> 00:11:55,799
+Linkage decides what "closest" means:
+single, complete, average or Ward.
+
+170
+00:11:56,399 --> 00:12:00,482
+DBSCAN grows clusters from crowded core
+points, using eps and min samples, and
+
+171
+00:12:00,482 --> 00:12:04,565
+labels lonely points as noise.
+
+172
+00:12:05,165 --> 00:12:06,183
+Here's your task.
+
+173
+00:12:06,533 --> 00:12:10,537
+Make two circles, one inside the other,
+with make_circles. Try K-Means, then
+
+174
+00:12:10,537 --> 00:12:14,541
+DBSCAN, and see which finds the rings.
+
+175
+00:12:15,391 --> 00:12:19,886
+Next episode: Gaussian mixture models, and
+how to grade any clustering.
+
+176
+00:12:20,486 --> 00:12:21,325
+See you soon.

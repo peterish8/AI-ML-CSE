@@ -1,0 +1,611 @@
+1
+00:00:00,600 --> 00:00:05,654
+A bank keeps your account on two servers,
+one in Mumbai and one in Delhi, so that if
+
+2
+00:00:05,654 --> 00:00:10,708
+one fails, the other carries on. Your
+balance is ten thousand rupees.
+
+3
+00:00:11,308 --> 00:00:16,240
+Then the cable between them breaks. They
+can't talk. And at that exact moment, you
+
+4
+00:00:16,240 --> 00:00:21,173
+withdraw ten thousand at an ATM in Mumbai,
+and your brother uses your card details
+
+5
+00:00:21,173 --> 00:00:26,105
+online, and the Delhi server takes his ten
+thousand too.
+
+6
+00:00:26,830 --> 00:00:31,470
+Should the Delhi server have said yes? Or
+should it have said, sorry, try again
+
+7
+00:00:31,470 --> 00:00:36,111
+later? There's no answer that's free. And
+that is the whole of today's episode.
+
+8
+00:00:37,861 --> 00:00:43,085
+Last time, in episode 21, you used queues
+and event-driven design for async work,
+
+9
+00:00:43,085 --> 00:00:48,310
+CDNs and edge computing for speed, and
+weighed the trade-offs.
+
+10
+00:00:48,910 --> 00:00:52,975
+Today, we learn the rules every
+distributed system has to live with.
+
+11
+00:00:54,075 --> 00:00:58,698
+By the end, you'll know why networks and
+clocks can't be trusted, how replication
+
+12
+00:00:58,698 --> 00:01:03,321
+gives fault tolerance, what the CAP
+theorem really says, the range from strong
+
+13
+00:01:03,321 --> 00:01:07,944
+to eventual consistency, and how quorums
+let you choose.
+
+14
+00:01:11,494 --> 00:01:16,042
+A distributed system is just many
+computers working together, and pretending
+
+15
+00:01:16,042 --> 00:01:20,590
+to be one. Every app we've drawn since
+episode eighteen is one.
+
+16
+00:01:21,190 --> 00:01:26,048
+And there's a famous list of lies that
+beginners believe about them. The network
+
+17
+00:01:26,048 --> 00:01:30,906
+is reliable. Messages arrive instantly.
+Nothing ever changes.
+
+18
+00:01:31,632 --> 00:01:35,926
+In real life, networks drop messages. They
+delay messages. Sometimes they deliver the
+
+19
+00:01:35,926 --> 00:01:40,220
+same message twice. A cable gets cut by a
+road crew, and half your servers can't see
+
+20
+00:01:40,220 --> 00:01:44,514
+the other half.
+
+21
+00:01:45,240 --> 00:01:50,011
+And the worst part is, when you send a
+message and get no reply, you can't tell
+
+22
+00:01:50,011 --> 00:01:54,782
+what happened. Did the message get lost?
+Did the other server crash? Or is it just
+
+23
+00:01:54,782 --> 00:01:59,553
+very slow? From the outside, all three
+look exactly the same.
+
+24
+00:02:00,403 --> 00:02:04,051
+Clocks are no better. Every server has its
+own clock, and they drift apart. A few
+
+25
+00:02:04,051 --> 00:02:07,699
+milliseconds here, a second there.
+
+26
+00:02:08,424 --> 00:02:12,492
+So if server A says Asha's edit happened
+at ten o'clock and four milliseconds, and
+
+27
+00:02:12,492 --> 00:02:16,560
+server B says Ravi's edit happened at ten
+o'clock and three milliseconds, you can't
+
+28
+00:02:16,560 --> 00:02:20,628
+really trust which came first.
+
+29
+00:02:21,478 --> 00:02:24,893
+That's why careful systems don't trust
+wall clocks for ordering. They use version
+
+30
+00:02:24,893 --> 00:02:28,309
+numbers that go up by one with every
+change, or let one leader decide the
+
+31
+00:02:28,309 --> 00:02:31,724
+order.
+
+32
+00:02:32,574 --> 00:02:37,460
+Here's a little joke engineers tell. A
+distributed system is one where a computer
+
+33
+00:02:37,460 --> 00:02:42,345
+you didn't even know existed can make your
+own computer stop working.
+
+34
+00:02:43,195 --> 00:02:48,027
+So in practice, every call between servers
+needs a timeout, so you never wait
+
+35
+00:02:48,027 --> 00:02:52,859
+forever, and a careful retry, so one lost
+message doesn't become a failed order.
+
+36
+00:02:52,859 --> 00:02:57,691
+Those two habits fix more real bugs than
+any theorem.
+
+37
+00:03:00,741 --> 00:03:04,924
+So if anything can fail at any time, how
+do big apps stay up? Fault tolerance. The
+
+38
+00:03:04,924 --> 00:03:09,106
+system keeps working even when some parts
+break.
+
+39
+00:03:09,706 --> 00:03:14,726
+The main tool is one you already know.
+Replication. Keep copies of the data on
+
+40
+00:03:14,726 --> 00:03:19,746
+several machines, ideally in different
+buildings, or different cities.
+
+41
+00:03:20,471 --> 00:03:24,100
+If one machine dies, another has the data.
+If a whole data centre loses power,
+
+42
+00:03:24,100 --> 00:03:27,730
+another region takes over.
+
+43
+00:03:28,455 --> 00:03:33,312
+But replication creates the real problem.
+Now there are several copies. And the
+
+44
+00:03:33,312 --> 00:03:38,169
+moment you have copies, you have to ask:
+are they all the same right now?
+
+45
+00:03:39,019 --> 00:03:43,072
+When everything works, copies catch up in
+milliseconds, and nobody notices. The
+
+46
+00:03:43,072 --> 00:03:47,125
+trouble starts when the copies can't reach
+each other.
+
+47
+00:03:50,175 --> 00:03:54,539
+That brings us to the famous CAP theorem.
+Three letters, three properties.
+
+48
+00:03:55,139 --> 00:04:00,159
+C is consistency. Every read gets the
+latest write. All copies agree.
+
+49
+00:04:00,884 --> 00:04:06,488
+A is availability. Every request gets an
+answer. The system never says try later.
+
+50
+00:04:07,213 --> 00:04:11,932
+P is partition tolerance. The system keeps
+running even when the network splits it
+
+51
+00:04:11,932 --> 00:04:16,652
+into groups that can't talk. That split is
+called a partition.
+
+52
+00:04:17,377 --> 00:04:21,848
+You'll often hear, pick two out of three.
+That's a little misleading. In a real
+
+53
+00:04:21,848 --> 00:04:26,320
+distributed system, partitions will
+happen. You don't get to skip P.
+
+54
+00:04:27,045 --> 00:04:30,452
+So the real choice is this. When a
+partition happens, do you keep
+
+55
+00:04:30,452 --> 00:04:33,860
+consistency, or do you keep availability?
+
+56
+00:04:34,710 --> 00:04:38,969
+Back to the bank. The cable is cut. The
+Delhi server can choose consistency, and
+
+57
+00:04:38,969 --> 00:04:43,229
+refuse the payment, because it can't check
+with Mumbai. Your brother sees an error.
+
+58
+00:04:43,229 --> 00:04:47,488
+Annoying, but your money is safe.
+
+59
+00:04:48,338 --> 00:04:53,122
+Or it can choose availability, and say
+yes. Your brother's payment goes through.
+
+60
+00:04:53,122 --> 00:04:57,905
+Later, when the cable is fixed, the two
+servers find you've spent twenty thousand
+
+61
+00:04:57,905 --> 00:05:02,689
+from a ten thousand balance. Now someone
+has a mess to clean up.
+
+62
+00:05:03,539 --> 00:05:06,698
+For a bank balance, consistency wins.
+Saying sorry for a minute is much better
+
+63
+00:05:06,698 --> 00:05:09,857
+than losing money.
+
+64
+00:05:10,707 --> 00:05:14,409
+And when there's no partition, which is
+most of the time, you can have both. CAP
+
+65
+00:05:14,409 --> 00:05:18,111
+is only about what happens on the bad day.
+
+66
+00:05:21,161 --> 00:05:24,423
+Consistency isn't just on or off. It's a
+range.
+
+67
+00:05:25,023 --> 00:05:29,010
+At one end is strong consistency. After a
+write finishes, every read, from any copy,
+
+68
+00:05:29,010 --> 00:05:32,996
+sees it. Simple to think about, but
+slower, because copies have to agree
+
+69
+00:05:32,996 --> 00:05:36,983
+before you reply.
+
+70
+00:05:37,708 --> 00:05:42,442
+At the other end is eventual consistency.
+Copies might disagree for a short while,
+
+71
+00:05:42,442 --> 00:05:47,176
+but if writes stop, they all end up the
+same. Eventually.
+
+72
+00:05:47,901 --> 00:05:52,427
+You use eventual consistency every day.
+The like count on a post. You see one
+
+73
+00:05:52,427 --> 00:05:56,953
+hundred and three likes, your friend sees
+one hundred and five. Does anyone care?
+
+74
+00:05:56,953 --> 00:06:01,479
+No. A few seconds later, it's the same
+everywhere.
+
+75
+00:06:02,329 --> 00:06:05,845
+In between there are useful middle levels.
+Read your own writes, which we met in
+
+76
+00:06:05,845 --> 00:06:09,361
+episode nineteen. You always see your own
+changes, even if others see them a bit
+
+77
+00:06:09,361 --> 00:06:12,877
+later.
+
+78
+00:06:13,727 --> 00:06:18,818
+The skill is choosing per feature, not per
+app. Inside one shopping app, the cart can
+
+79
+00:06:18,818 --> 00:06:23,909
+be eventually consistent, and the payment
+must be strongly consistent.
+
+80
+00:06:24,759 --> 00:06:30,270
+Amazon famously built its shopping cart to
+always accept adds, even during failures.
+
+81
+00:06:30,270 --> 00:06:35,782
+Rarely, a deleted item comes back in your
+cart. That's a small price for a cart that
+
+82
+00:06:35,782 --> 00:06:41,293
+never says no. Your card, though, is only
+charged once, carefully.
+
+83
+00:06:42,143 --> 00:06:46,895
+You've met eventual consistency before, in
+episode seventeen. When you change a DNS
+
+84
+00:06:46,895 --> 00:06:51,646
+record, some people see the new address
+and some the old one, for a while. Then
+
+85
+00:06:51,646 --> 00:06:56,398
+everyone agrees. Same idea, different
+place.
+
+86
+00:06:59,448 --> 00:07:04,395
+So how do real databases let you choose?
+One neat idea is called a quorum.
+
+87
+00:07:04,995 --> 00:07:09,051
+Say you keep three copies of every piece
+of data. N equals three.
+
+88
+00:07:09,776 --> 00:07:13,468
+When you write, you wait until W copies
+confirm. When you read, you ask R copies
+
+89
+00:07:13,468 --> 00:07:17,161
+and take the newest answer.
+
+90
+00:07:17,886 --> 00:07:23,458
+Here's the rule to remember. If R plus W
+is bigger than N, every read overlaps with
+
+91
+00:07:23,458 --> 00:07:29,030
+the latest write by at least one copy. So
+reads always see the newest value.
+
+92
+00:07:29,755 --> 00:07:34,696
+With three copies, write to two and read
+from two. Two plus two is four, which is
+
+93
+00:07:34,696 --> 00:07:39,637
+bigger than three. At least one copy you
+read must have the latest write.
+
+94
+00:07:40,487 --> 00:07:46,224
+Want faster writes? Write to one, read
+from three. Still four. Want faster reads?
+
+95
+00:07:46,224 --> 00:07:51,961
+Write to three, read from one. Still four.
+You trade speed between reads and writes.
+
+96
+00:07:52,811 --> 00:07:56,621
+Want the fastest of all? Write to one and
+read from one. Two isn't bigger than
+
+97
+00:07:56,621 --> 00:08:00,430
+three. Now reads might miss the latest
+write. That's eventual consistency, chosen
+
+98
+00:08:00,430 --> 00:08:04,240
+on purpose.
+
+99
+00:08:05,090 --> 00:08:10,062
+Cassandra lets you pick these numbers for
+every single query. MongoDB has write
+
+100
+00:08:10,062 --> 00:08:15,034
+concern and read concern settings that
+work in a similar spirit.
+
+101
+00:08:15,884 --> 00:08:19,695
+Some systems go further and elect a leader
+that decides the order of every write,
+
+102
+00:08:19,695 --> 00:08:23,507
+using algorithms like Raft. You won't
+write Raft yourself, but now you know why
+
+103
+00:08:23,507 --> 00:08:27,318
+it exists.
+
+104
+00:08:30,368 --> 00:08:33,469
+Let's put it all together with two
+features in one app.
+
+105
+00:08:34,069 --> 00:08:38,981
+The shopping cart. If the network splits,
+keep accepting items. Merge the copies
+
+106
+00:08:38,981 --> 00:08:43,893
+later. Worst case, a removed item comes
+back. Choose availability.
+
+107
+00:08:44,618 --> 00:08:48,426
+The bank transfer. If the network splits,
+refuse, or wait. Never let money exist
+
+108
+00:08:48,426 --> 00:08:52,235
+twice. Choose consistency.
+
+109
+00:08:52,960 --> 00:08:56,632
+Same company, same database team, two
+different answers. That's not confusion.
+
+110
+00:08:56,632 --> 00:09:00,304
+That's understanding the trade off.
+
+111
+00:09:01,154 --> 00:09:04,983
+And that's the last big idea of this
+series. From your first HTML page, all the
+
+112
+00:09:04,983 --> 00:09:08,812
+way to servers in many cities that
+disagree with each other. You've come a
+
+113
+00:09:08,812 --> 00:09:12,641
+very long way.
+
+114
+00:09:13,491 --> 00:09:18,480
+Try it yourself. Run a three node MongoDB
+replica set in Docker. Stop the primary,
+
+115
+00:09:18,480 --> 00:09:23,468
+and watch a new one get elected. Then try
+writes with write concern majority, and
+
+116
+00:09:23,468 --> 00:09:28,457
+see what happens with only one node left.
+
+117
+00:09:32,257 --> 00:09:35,218
+One. Networks fail and clocks drift. A
+missing reply could mean lost, crashed, or
+
+118
+00:09:35,218 --> 00:09:38,180
+slow.
+
+119
+00:09:38,905 --> 00:09:43,026
+Two. During a partition, you choose
+consistency or availability. Banks choose
+
+120
+00:09:43,026 --> 00:09:47,146
+consistency, carts choose availability.
+
+121
+00:09:47,871 --> 00:09:53,432
+Three. With N copies, if R plus W is
+bigger than N, reads see the latest write.
+
+122
+00:09:54,782 --> 00:09:58,454
+Your task. Pick three features of an app
+you use daily, and decide strong or
+
+123
+00:09:58,454 --> 00:10:02,127
+eventual consistency for each.
+
+124
+00:10:02,727 --> 00:10:05,844
+Then run a MongoDB replica set, kill the
+primary, and watch the failover with your
+
+125
+00:10:05,844 --> 00:10:08,960
+own eyes.
+
+126
+00:10:10,560 --> 00:10:13,585
+That's the end of this series. Thanks for
+learning with me.
+
+127
+00:10:14,185 --> 00:10:15,026
+See you soon.

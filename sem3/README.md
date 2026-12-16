@@ -16,8 +16,8 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
-| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 16 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 20 |
+| Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 17 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 21 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -48,7 +48,7 @@ Twenty-four episodes, from 'what is machine learning' to tuned ensembles, cluste
 | 14 | Voting, stacking and blending: combining different models | 12:07 | [Watch](Data-Science/ep14-voting-stacking-and-blending.mp4) | [srt](Data-Science/subtitles/ep14-voting-stacking-and-blending.srt) |
 | 15 | Unsupervised learning and the curse of dimensionality | 12:24 | [Watch](Data-Science/ep15-unsupervised-learning.mp4) | [srt](Data-Science/subtitles/ep15-unsupervised-learning.srt) |
 | 16 | K-Means: clustering, K-Means++, the elbow and the silhouette | 12:22 | [Watch](Data-Science/ep16-k-means.mp4) | [srt](Data-Science/subtitles/ep16-k-means.srt) |
-| 17 | Hierarchical clustering and DBSCAN | ~14 min | coming soon |  |
+| 17 | Hierarchical clustering and DBSCAN | 12:24 | [Watch](Data-Science/ep17-hierarchical-clustering-and-dbscan.mp4) | [srt](Data-Science/subtitles/ep17-hierarchical-clustering-and-dbscan.srt) |
 | 18 | Gaussian mixture models and cluster validation | ~13 min | coming soon |  |
 | 19 | PCA and SVD in practice: scree plots and reconstruction error | ~13 min | coming soon |  |
 | 20 | t-SNE and UMAP: drawing high-dimensional data | ~13 min | coming soon |  |
@@ -86,7 +86,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 | 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | 10:39 | [Watch](Full-Stack/ep19-scaling-data.mp4) | [srt](Full-Stack/subtitles/ep19-scaling-data.srt) |
 | 20 | From 0 to 1 million users: scaling step by step | 10:35 | [Watch](Full-Stack/ep20-from-0-to-1-million-users.mp4) | [srt](Full-Stack/subtitles/ep20-from-0-to-1-million-users.srt) |
 | 21 | Queues, CDNs and the edge: async work and architectural trade-offs | ~15 min | coming soon |  |
-| 22 | Distributed systems and the CAP theorem | ~15 min | coming soon |  |
+| 22 | Distributed systems and the CAP theorem | 10:18 | [Watch](Full-Stack/ep22-distributed-systems-and-the-cap-theorem.mp4) | [srt](Full-Stack/subtitles/ep22-distributed-systems-and-the-cap-theorem.srt) |
 
 ## ML Maths from Zero
 
