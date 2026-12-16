@@ -10,7 +10,7 @@ Short video lessons for the B.Tech CSE AI/ML course, drawn on a chalkboard and v
 
 | Semester | Subjects | Episodes | Ready |
 |---|---|---|---|
-| [Semester 3](sem3/) | Data Science, Full Stack, Maths for AI/ML II, Go, AI Applications and GenAI | 94 | 50 |
+| [Semester 3](sem3/) | Data Science, Full Stack, Maths for AI/ML II, Go, AI Applications and GenAI | 94 | 51 |
 
 Open a semester for the episode list and how to watch.
 

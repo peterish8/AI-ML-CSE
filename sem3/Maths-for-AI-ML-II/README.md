@@ -15,7 +15,7 @@ Statistics tells you whether a pattern is real. Calculus tells a model which way
 | 5 | Chi-square and ANOVA: testing categories and many groups | 7:38 | [Watch](ep05-chi-square-and-anova.mp4) | [srt](subtitles/ep05-chi-square-and-anova.srt) |
 | 6 | Partial derivatives and the gradient: which way is uphill | 6:55 | [Watch](ep06-partial-derivatives-and-the-gradient.mp4) | [srt](subtitles/ep06-partial-derivatives-and-the-gradient.srt) |
 | 7 | The Jacobian and the Hessian: many outputs and curvature | 6:38 | [Watch](ep07-the-jacobian-and-the-hessian.mp4) | [srt](subtitles/ep07-the-jacobian-and-the-hessian.srt) |
-| 8 | Integration for ML: area, expectations and the Gaussian integral | ~15 min | coming soon |  |
+| 8 | Integration for ML: area, expectations and the Gaussian integral | 6:48 | [Watch](ep08-integration-for-ml.mp4) | [srt](subtitles/ep08-integration-for-ml.srt) |
 | 9 | Chain rule and backpropagation: how neural networks learn | ~15 min | coming soon |  |
 | 10 | LU and QR decomposition: breaking matrices into easy parts | ~14 min | coming soon |  |
 | 11 | Eigendecomposition and SVD: the matrix decompositions ML runs on | ~15 min | coming soon |  |

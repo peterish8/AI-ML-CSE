@@ -1,0 +1,427 @@
+1
+00:00:00,600 --> 00:00:05,603
+Here's a rule every probability curve must
+follow. The total area under it has to be
+
+2
+00:00:05,603 --> 00:00:10,607
+exactly one. Not point nine. Not one point
+two. One.
+
+3
+00:00:11,082 --> 00:00:14,928
+If the area isn't one, the curve is lying
+to you about the chances.
+
+4
+00:00:15,528 --> 00:00:18,704
+So how do you measure the area under a
+curvy line? Length times width won't work.
+
+5
+00:00:18,704 --> 00:00:21,880
+You need integration.
+
+6
+00:00:22,480 --> 00:00:27,100
+The same tool also finds the average of
+anything random. Today we learn it from
+
+7
+00:00:27,100 --> 00:00:31,720
+zero, and finish with one of the prettiest
+tricks in all of maths.
+
+8
+00:00:33,220 --> 00:00:37,028
+Last time, in episode 7, you built the
+Jacobian for many outputs and used the
+
+9
+00:00:37,028 --> 00:00:40,835
+Hessian to tell a bowl from a saddle.
+
+10
+00:00:41,435 --> 00:00:45,997
+Today, we learn integration, the tool
+behind every probability curve.
+
+11
+00:00:47,097 --> 00:00:51,466
+By the end, you'll find areas with
+integrals, using a few simple rules.
+
+12
+00:00:51,941 --> 00:00:55,256
+You'll fix a curve so its area is one,
+find its average, and see why the bell
+
+13
+00:00:55,256 --> 00:00:58,572
+curve has root two pi in it.
+
+14
+00:01:02,122 --> 00:01:07,333
+Take the curve y equals x squared, from
+zero to three. What's the area under it?
+
+15
+00:01:07,933 --> 00:01:11,168
+Here's the trick. Chop the area into thin
+rectangles. Rectangles are easy. Width
+
+16
+00:01:11,168 --> 00:01:14,403
+times height.
+
+17
+00:01:15,003 --> 00:01:18,235
+Six rectangles give about eleven point
+four. That's too much, because each one
+
+18
+00:01:18,235 --> 00:01:21,467
+pokes out above the curve.
+
+19
+00:01:22,067 --> 00:01:25,317
+Make them thinner. Thirty rectangles give
+nine point four six. Three hundred give
+
+20
+00:01:25,317 --> 00:01:28,567
+nine point oh four.
+
+21
+00:01:29,167 --> 00:01:34,968
+Infinitely thin rectangles give the exact
+answer. Nine. That limit is the integral.
+
+22
+00:01:35,568 --> 00:01:40,584
+The long curly symbol is just a stretched
+S, for sum. A sum of infinitely many thin
+
+23
+00:01:40,584 --> 00:01:45,599
+slices. And the d x at the end means,
+slices along x.
+
+24
+00:01:48,899 --> 00:01:51,880
+Integration is differentiation run
+backwards. You ask, what function has this
+
+25
+00:01:51,880 --> 00:01:54,862
+as its slope?
+
+26
+00:01:55,462 --> 00:01:59,137
+The power rule. Add one to the power, then
+divide by the new power. So x squared
+
+27
+00:01:59,137 --> 00:02:02,811
+becomes x cubed over three.
+
+28
+00:02:03,411 --> 00:02:07,339
+Plus a C, because any constant disappears
+when you take the slope. That's an
+
+29
+00:02:07,339 --> 00:02:11,267
+indefinite integral. A whole family of
+answers.
+
+30
+00:02:11,867 --> 00:02:16,828
+For a definite integral, plug in the top
+limit, and subtract the bottom one. Three
+
+31
+00:02:16,828 --> 00:02:21,788
+cubed over three, minus zero. Nine. Same
+as the rectangles.
+
+32
+00:02:22,388 --> 00:02:25,480
+Constants and sums are friendly. You can
+pull constants out, and do each piece of a
+
+33
+00:02:25,480 --> 00:02:28,571
+sum on its own.
+
+34
+00:02:29,171 --> 00:02:33,324
+Two more tools you'll meet. Substitution,
+which undoes the chain rule. And
+
+35
+00:02:33,324 --> 00:02:37,476
+integration by parts, which undoes the
+product rule.
+
+36
+00:02:38,076 --> 00:02:43,047
+For example, the integral of two x times e
+to the x squared is just e to the x
+
+37
+00:02:43,047 --> 00:02:48,018
+squared. Spot the inside part, with its
+slope sitting right next to it.
+
+38
+00:02:51,318 --> 00:02:55,470
+Back to probability. Say a waiting time
+between zero and two minutes follows a
+
+39
+00:02:55,470 --> 00:02:59,621
+straight ramp. f of x equals c times x.
+
+40
+00:03:00,221 --> 00:03:03,615
+We need the area under it to be one. So
+what should c be?
+
+41
+00:03:04,215 --> 00:03:07,258
+The integral of c x from zero to two is c
+times x squared over two. That's c times
+
+42
+00:03:07,258 --> 00:03:10,302
+two.
+
+43
+00:03:10,902 --> 00:03:14,004
+Set that equal to one, and c is one half.
+Now the curve is an honest probability
+
+44
+00:03:14,004 --> 00:03:17,107
+density.
+
+45
+00:03:17,707 --> 00:03:21,752
+This is called normalising. You'll see the
+word everywhere in machine learning. It
+
+46
+00:03:21,752 --> 00:03:25,798
+just means, scale it until the total is
+one.
+
+47
+00:03:29,098 --> 00:03:31,943
+For a list of numbers, the average is each
+value times how often it happens, all
+
+48
+00:03:31,943 --> 00:03:34,788
+added up.
+
+49
+00:03:35,388 --> 00:03:39,169
+For a smooth curve, swap the adding for an
+integral. The expected value is the
+
+50
+00:03:39,169 --> 00:03:42,950
+integral of x times f of x.
+
+51
+00:03:43,550 --> 00:03:49,360
+A uniform wait between zero and ten
+minutes has f equals one tenth. The
+
+52
+00:03:49,360 --> 00:03:55,170
+integral of x over ten, from zero to ten,
+is five. Right in the middle. No surprise.
+
+53
+00:03:55,770 --> 00:04:00,468
+Now our ramp. The integral of x times half
+x, from zero to two, is x cubed over six.
+
+54
+00:04:00,468 --> 00:04:05,166
+Eight over six. About one point three
+three.
+
+55
+00:04:05,766 --> 00:04:08,969
+That's more than one, because the ramp
+makes long waits more likely. The average
+
+56
+00:04:08,969 --> 00:04:12,172
+leans toward the heavy side.
+
+57
+00:04:15,472 --> 00:04:19,952
+Now the famous one. The bell shape, e to
+the minus x squared. What's the total area
+
+58
+00:04:19,952 --> 00:04:24,432
+under it, from minus infinity to infinity?
+
+59
+00:04:25,032 --> 00:04:28,868
+None of our rules can do it. No simple
+function has e to the minus x squared as
+
+60
+00:04:28,868 --> 00:04:32,704
+its slope. So we cheat, beautifully.
+
+61
+00:04:33,304 --> 00:04:37,994
+Call the area I. Instead of I, work out I
+squared. That's the bell in x, times the
+
+62
+00:04:37,994 --> 00:04:42,684
+same bell in y. A bell shaped hill on a
+flat floor.
+
+63
+00:04:43,284 --> 00:04:47,762
+The hill is perfectly round. So slice it
+into rings, not rectangles.
+
+64
+00:04:48,362 --> 00:04:53,448
+With rings, an extra r appears, and it
+turns the integral into an easy one. One
+
+65
+00:04:53,448 --> 00:04:58,534
+ring direction adds up to one half. Going
+all the way round is two pi.
+
+66
+00:04:59,134 --> 00:05:02,525
+So I squared is pi. And I, the area under
+the bell, is root pi. About one point
+
+67
+00:05:02,525 --> 00:05:05,916
+seven seven.
+
+68
+00:05:06,516 --> 00:05:09,384
+Squaring a problem to make it easier
+sounds like cheating. In maths, it's
+
+69
+00:05:09,384 --> 00:05:12,251
+called being clever.
+
+70
+00:05:15,551 --> 00:05:19,424
+The normal curve uses e to the minus x
+squared over two. That stretches the bell,
+
+71
+00:05:19,424 --> 00:05:23,298
+and its area becomes root two pi.
+
+72
+00:05:23,898 --> 00:05:27,408
+To make the area one, divide by root two
+pi. That's the mystery number at the front
+
+73
+00:05:27,408 --> 00:05:30,918
+of the normal distribution.
+
+74
+00:05:31,518 --> 00:05:35,323
+Every time an ML model assumes Gaussian
+noise, or a variational autoencoder
+
+75
+00:05:35,323 --> 00:05:39,129
+samples from a normal, this little
+constant is quietly keeping the
+
+76
+00:05:39,129 --> 00:05:42,934
+probabilities honest.
+
+77
+00:05:44,034 --> 00:05:49,958
+Your turn. Import numpy, and quad from
+scipy integrate. Quad finds areas for you.
+
+78
+00:05:50,558 --> 00:05:54,145
+The area under x squared, from zero to
+three. Nine.
+
+79
+00:05:54,745 --> 00:05:59,118
+Our ramp. Its area is one, and its average
+is one point three three.
+
+80
+00:05:59,718 --> 00:06:02,651
+Now the bell, from minus infinity to
+infinity.
+
+81
+00:06:03,251 --> 00:06:09,073
+One point seven seven two four, and root
+pi, side by side. Exactly the same.
+
+82
+00:06:12,623 --> 00:06:13,514
+Quick recap.
+
+83
+00:06:13,989 --> 00:06:17,874
+An integral is the area under a curve,
+built from thin slices.
+
+84
+00:06:18,474 --> 00:06:21,369
+A probability density must integrate to
+one.
+
+85
+00:06:21,969 --> 00:06:25,431
+The integral of e to the minus x squared
+is root pi.
+
+86
+00:06:26,031 --> 00:06:27,048
+Here's your task.
+
+87
+00:06:28,023 --> 00:06:32,144
+Take f of x equals c times x squared,
+between zero and three. Find c so the area
+
+88
+00:06:32,144 --> 00:06:36,264
+is one. Then check it with quad.
+
+89
+00:06:37,114 --> 00:06:40,105
+Next episode: the chain rule and
+backpropagation: how a neural network
+
+90
+00:06:40,105 --> 00:06:43,095
+learns, by hand.
+
+91
+00:06:43,695 --> 00:06:44,533
+See you soon.
