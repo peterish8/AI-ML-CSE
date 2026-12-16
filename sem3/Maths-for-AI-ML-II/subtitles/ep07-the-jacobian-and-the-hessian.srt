@@ -1,0 +1,429 @@
+1
+00:00:00,600 --> 00:00:05,673
+Last time, the gradient gave us one arrow
+for one output. Neat and tidy.
+
+2
+00:00:06,148 --> 00:00:09,068
+But a layer in a neural network doesn't
+spit out one number. It spits out
+
+3
+00:00:09,068 --> 00:00:11,988
+hundreds, all at once.
+
+4
+00:00:12,588 --> 00:00:15,925
+So one arrow isn't enough. You need a
+whole table of slopes. And then, a table
+
+5
+00:00:15,925 --> 00:00:19,262
+of how those slopes bend.
+
+6
+00:00:19,862 --> 00:00:23,936
+Those two tables are the Jacobian and the
+Hessian. They sound like villains from a
+
+7
+00:00:23,936 --> 00:00:28,011
+spy movie. They're just grids of
+derivatives.
+
+8
+00:00:29,511 --> 00:00:34,114
+Last time, in episode 6, you found partial
+derivatives by slicing a surface, and
+
+9
+00:00:34,114 --> 00:00:38,717
+stacked them into the gradient, the arrow
+pointing uphill.
+
+10
+00:00:39,317 --> 00:00:43,724
+Today, we handle many outputs at once, and
+measure how a surface curves.
+
+11
+00:00:44,824 --> 00:00:47,471
+By the end, you'll build a Jacobian for a
+function with two outputs, and read what
+
+12
+00:00:47,471 --> 00:00:50,118
+it means.
+
+13
+00:00:50,593 --> 00:00:54,906
+Then you'll build a Hessian, and use it to
+tell a bowl from a dome from a saddle.
+
+14
+00:00:58,456 --> 00:01:01,209
+So far, our functions took two inputs and
+gave back one number. Like a height on a
+
+15
+00:01:01,209 --> 00:01:03,962
+map.
+
+16
+00:01:04,562 --> 00:01:07,596
+Now let's allow more than one output.
+Here's F of x and y. It gives back two
+
+17
+00:01:07,596 --> 00:01:10,629
+numbers.
+
+18
+00:01:11,229 --> 00:01:16,344
+The first output is x squared y. The
+second is five x plus y squared.
+
+19
+00:01:16,944 --> 00:01:19,680
+Think of it like a tiny neural network
+layer. Two numbers go in, two numbers come
+
+20
+00:01:19,680 --> 00:01:22,415
+out.
+
+21
+00:01:23,015 --> 00:01:26,200
+Each output has its own gradient. Two
+outputs, two gradients. The natural move
+
+22
+00:01:26,200 --> 00:01:29,385
+is to stack them.
+
+23
+00:01:32,685 --> 00:01:37,328
+Stack each output's gradient as one row.
+That grid is the Jacobian.
+
+24
+00:01:37,928 --> 00:01:41,114
+Row one is for the first output, x squared
+y. Its partials are two x y, and x
+
+25
+00:01:41,114 --> 00:01:44,299
+squared.
+
+26
+00:01:44,899 --> 00:01:50,333
+Row two is for five x plus y squared. Its
+partials are five, and two y.
+
+27
+00:01:50,933 --> 00:01:55,777
+Rows are outputs. Columns are inputs. Row
+i, column j answers one question. How much
+
+28
+00:01:55,777 --> 00:02:00,621
+does output i move when I nudge input j?
+
+29
+00:02:01,221 --> 00:02:04,606
+Now plug in a point. At x equals one, y
+equals two, the Jacobian is four, one,
+
+30
+00:02:04,606 --> 00:02:07,991
+five, four.
+
+31
+00:02:08,591 --> 00:02:12,736
+Here's the picture. Near that point, F
+acts like a stretch. A tiny square of
+
+32
+00:02:12,736 --> 00:02:16,881
+inputs comes out as a tilted
+parallelogram.
+
+33
+00:02:17,481 --> 00:02:22,996
+The columns of the Jacobian are its new
+sides. And the determinant, four times
+
+34
+00:02:22,996 --> 00:02:28,511
+four minus one times five, is eleven. So
+tiny areas grow eleven times.
+
+35
+00:02:29,111 --> 00:02:33,303
+In deep learning, backpropagation is
+really just multiplying Jacobians
+
+36
+00:02:33,303 --> 00:02:37,495
+together, layer by layer. That's the chain
+rule, at scale.
+
+37
+00:02:40,795 --> 00:02:44,628
+Now, curvature. A first derivative tells
+you the slope. A second derivative tells
+
+38
+00:02:44,628 --> 00:02:48,461
+you how the slope itself is changing.
+
+39
+00:02:49,061 --> 00:02:52,482
+Take y equals x squared. The slope is two
+x. Take the derivative again, and you get
+
+40
+00:02:52,482 --> 00:02:55,903
+two. Positive.
+
+41
+00:02:56,503 --> 00:02:59,541
+A positive second derivative means the
+slope keeps rising. The curve bends up,
+
+42
+00:02:59,541 --> 00:03:02,579
+like a smile.
+
+43
+00:03:03,179 --> 00:03:08,958
+Minus x squared gives minus two. Negative
+means the curve bends down, like a frown.
+
+44
+00:03:09,558 --> 00:03:13,900
+With two inputs, there are four second
+derivatives. Twice in x, twice in y, and
+
+45
+00:03:13,900 --> 00:03:18,242
+two mixed ones, x then y, and y then x.
+
+46
+00:03:18,842 --> 00:03:22,667
+Put them in a grid, and you have the
+Hessian. Let's try f equals x squared,
+
+47
+00:03:22,667 --> 00:03:26,492
+plus three x y, plus five y squared.
+
+48
+00:03:27,092 --> 00:03:30,314
+The partial in x is two x plus three y.
+Differentiate that again in x, two. In y,
+
+49
+00:03:30,314 --> 00:03:33,537
+three.
+
+50
+00:03:34,137 --> 00:03:39,847
+The partial in y is three x plus ten y.
+Again in x, three. In y, ten.
+
+51
+00:03:40,447 --> 00:03:44,678
+So the Hessian is two, three, three, ten.
+Notice the mixed ones match. They always
+
+52
+00:03:44,678 --> 00:03:48,908
+do for smooth functions. The grid is a
+mirror.
+
+53
+00:03:52,208 --> 00:03:54,381
+The Hessian tells you the shape of the
+ground around you. There are three main
+
+54
+00:03:54,381 --> 00:03:56,554
+shapes.
+
+55
+00:03:57,154 --> 00:04:01,957
+A bowl, curving up every way. A dome,
+curving down every way. And a saddle, up
+
+56
+00:04:01,957 --> 00:04:06,760
+one way and down the other. Like a horse
+saddle, or a Pringle.
+
+57
+00:04:07,360 --> 00:04:10,187
+For a two by two Hessian, there's a quick
+test. Look at the top left number, and the
+
+58
+00:04:10,187 --> 00:04:13,014
+determinant.
+
+59
+00:04:13,614 --> 00:04:16,938
+Top left positive, determinant positive.
+That's a bowl. Mathematicians call it
+
+60
+00:04:16,938 --> 00:04:20,263
+positive definite.
+
+61
+00:04:20,863 --> 00:04:24,180
+Top left negative, determinant positive, a
+dome. And if the determinant is negative,
+
+62
+00:04:24,180 --> 00:04:27,497
+it's a saddle.
+
+63
+00:04:28,097 --> 00:04:32,690
+Our example. The top left is two. The
+determinant is two times ten, minus three
+
+64
+00:04:32,690 --> 00:04:37,283
+times three. Eleven. Both positive. It's a
+bowl.
+
+65
+00:04:37,883 --> 00:04:41,998
+Now try x squared minus y squared. The
+Hessian is two, zero, zero, minus two.
+
+66
+00:04:41,998 --> 00:04:46,112
+Determinant minus four. Saddle.
+
+67
+00:04:49,412 --> 00:04:52,133
+So why does machine learning care about
+any of this?
+
+68
+00:04:52,733 --> 00:04:57,154
+If the loss is a bowl everywhere, we call
+it convex. A convex loss has exactly one
+
+69
+00:04:57,154 --> 00:05:01,576
+bottom. Gradient descent can't get lost.
+
+70
+00:05:02,176 --> 00:05:05,354
+Linear regression's loss is a perfect
+bowl. Roll downhill from anywhere, and you
+
+71
+00:05:05,354 --> 00:05:08,532
+reach the best answer.
+
+72
+00:05:09,132 --> 00:05:13,465
+Neural network losses are not bowls.
+They're full of dips and saddles. Less
+
+73
+00:05:13,465 --> 00:05:17,797
+like a bowl, more like an egg carton
+somebody sat on.
+
+74
+00:05:18,397 --> 00:05:22,888
+That's why training deep models is tricky.
+And it's why tricks like momentum exist,
+
+75
+00:05:22,888 --> 00:05:27,379
+to roll past small dips and saddles
+instead of getting stuck.
+
+76
+00:05:28,479 --> 00:05:34,126
+Your turn. Open Python, import numpy, and
+write F, the function with two outputs.
+
+77
+00:05:34,726 --> 00:05:38,505
+Use the nudge trick from last time, once
+for x and once for y. Each nudge gives one
+
+78
+00:05:38,505 --> 00:05:42,284
+column of the Jacobian.
+
+79
+00:05:42,884 --> 00:05:47,685
+Stack the columns, and print. Four, one,
+five, four. Just like by hand.
+
+80
+00:05:48,285 --> 00:05:51,078
+Now type in our Hessian, two, three,
+three, ten. Print its determinant, and run
+
+81
+00:05:51,078 --> 00:05:53,872
+the bowl test.
+
+82
+00:05:54,472 --> 00:05:57,896
+Eleven, and True. A bowl, confirmed by a
+computer.
+
+83
+00:06:01,446 --> 00:06:02,336
+Quick recap.
+
+84
+00:06:02,811 --> 00:06:07,406
+The Jacobian is the grid of first
+partials. One row for each output.
+
+85
+00:06:08,006 --> 00:06:10,533
+The Hessian is the grid of second
+partials.
+
+86
+00:06:11,133 --> 00:06:16,624
+If the Hessian is positive definite, the
+surface is a convex bowl, with one bottom.
+
+87
+00:06:17,224 --> 00:06:18,242
+Here's your task.
+
+88
+00:06:19,217 --> 00:06:22,663
+Find the Hessian of x squared plus y
+squared, and of x times y. Use the quick
+
+89
+00:06:22,663 --> 00:06:26,109
+test to name each shape.
+
+90
+00:06:26,959 --> 00:06:30,302
+Next episode: integration for ML: areas,
+averages, and the integral behind the bell
+
+91
+00:06:30,302 --> 00:06:33,645
+curve.
+
+92
+00:06:34,245 --> 00:06:35,083
+See you soon.
