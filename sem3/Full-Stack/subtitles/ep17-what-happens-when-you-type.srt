@@ -1,0 +1,634 @@
+1
+00:00:00,600 --> 00:00:03,963
+You type a web address, press enter, and
+the page appears in about half a second.
+
+2
+00:00:03,963 --> 00:00:07,326
+Feels like nothing happened.
+
+3
+00:00:07,926 --> 00:00:11,343
+In that half second, about seven different
+systems talked to each other, across
+
+4
+00:00:11,343 --> 00:00:14,760
+cities, maybe across countries.
+
+5
+00:00:15,485 --> 00:00:20,404
+It's also the most famous interview
+question in web development. Today we
+
+6
+00:00:20,404 --> 00:00:25,322
+follow one request, step by step, and put
+a stopwatch on every stop.
+
+7
+00:00:27,072 --> 00:00:32,479
+Last time, in episode 16, you designed a
+schema with ER modelling, keys and
+
+8
+00:00:32,479 --> 00:00:37,886
+normalisation, and learned indexing and
+query optimisation basics.
+
+9
+00:00:38,486 --> 00:00:42,783
+Today, we follow one request from your
+browser to the server and back.
+
+10
+00:00:43,883 --> 00:00:50,283
+By the end, you'll know the full journey
+of a request: DNS, the TCP handshake, the
+
+11
+00:00:50,283 --> 00:00:56,683
+TLS handshake, the HTTP request, reverse
+proxies, and where every millisecond goes.
+
+12
+00:01:00,233 --> 00:01:03,149
+Let's set the scene. Asha types shop dot
+asha dot dev into her browser and presses
+
+13
+00:01:03,149 --> 00:01:06,065
+enter.
+
+14
+00:01:06,665 --> 00:01:12,419
+First, the browser reads what she typed.
+Is it a web address, or a search? It has a
+
+15
+00:01:12,419 --> 00:01:18,173
+dot and no spaces, so it's an address. The
+browser adds https in front.
+
+16
+00:01:18,898 --> 00:01:24,024
+Then it checks its own memory. Has it
+visited this page recently, and is the
+
+17
+00:01:24,024 --> 00:01:29,149
+copy still fresh? If yes, it can show the
+page with almost no network at all.
+
+18
+00:01:29,874 --> 00:01:34,228
+Today, it's a first visit. So here's the
+whole trip. Find the server's address.
+
+19
+00:01:34,228 --> 00:01:38,582
+Open a connection. Secure it. Ask for the
+page. The server works it out, and sends
+
+20
+00:01:38,582 --> 00:01:42,936
+it back. The browser draws it.
+
+21
+00:01:43,786 --> 00:01:46,034
+We'll walk through each stop, and keep a
+stopwatch running at the bottom of the
+
+22
+00:01:46,034 --> 00:01:48,282
+screen.
+
+23
+00:01:49,132 --> 00:01:52,989
+Small warning. If you ever answer this
+interview question with, the browser just
+
+24
+00:01:52,989 --> 00:01:56,846
+loads it, the interviewer will smile
+politely and say, and then? This whole
+
+25
+00:01:56,846 --> 00:02:00,703
+episode is the and then.
+
+26
+00:02:03,753 --> 00:02:09,607
+Stop one, DNS. Computers don't find each
+other by names. They use numbers, called
+
+27
+00:02:09,607 --> 00:02:15,461
+IP addresses. DNS is the internet's phone
+book. Name in, number out.
+
+28
+00:02:16,061 --> 00:02:21,002
+The browser asks its own cache first, then
+the operating system. Still nothing? Then
+
+29
+00:02:21,002 --> 00:02:25,942
+it asks a DNS resolver, usually run by
+your internet provider, or a public one
+
+30
+00:02:25,942 --> 00:02:30,883
+like one dot one dot one dot one.
+
+31
+00:02:31,608 --> 00:02:35,498
+If the resolver doesn't know either, it
+goes on a little journey. First, a root
+
+32
+00:02:35,498 --> 00:02:39,389
+server. The root says, I don't know shop
+dot asha dot dev, but for dot dev, ask
+
+33
+00:02:39,389 --> 00:02:43,279
+these servers.
+
+34
+00:02:44,004 --> 00:02:48,654
+The dot dev servers say, for asha dot dev,
+ask these name servers. Those are the
+
+35
+00:02:48,654 --> 00:02:53,304
+authoritative servers, the ones that
+actually own the answer.
+
+36
+00:02:54,029 --> 00:02:59,516
+And they reply: shop dot asha dot dev is
+one zero four dot two one dot four three
+
+37
+00:02:59,516 --> 00:03:05,002
+dot seven. Done. The resolver passes it
+back to the browser.
+
+38
+00:03:05,727 --> 00:03:10,297
+That full journey can take fifty to a
+hundred milliseconds. So every answer
+
+39
+00:03:10,297 --> 00:03:14,867
+comes with a time to live, a TTL, like
+five minutes, and everyone along the way
+
+40
+00:03:14,867 --> 00:03:19,437
+caches it. The next visit skips all of
+this.
+
+41
+00:03:20,287 --> 00:03:25,774
+This is also why, when you change your
+DNS, people say wait up to a day. Old
+
+42
+00:03:25,774 --> 00:03:31,262
+answers are still sitting in caches around
+the world until their TTL runs out.
+
+43
+00:03:32,112 --> 00:03:37,460
+You can watch this whole chain yourself
+with dig plus trace. It walks from the
+
+44
+00:03:37,460 --> 00:03:42,808
+root, to dot dev, to the final answer, and
+prints every hop. It's oddly satisfying.
+
+45
+00:03:43,658 --> 00:03:49,134
+Try it yourself. Open a terminal and run
+nslookup or dig on any website, like dig
+
+46
+00:03:49,134 --> 00:03:54,610
+example dot com. You'll see the IP address
+and the TTL.
+
+47
+00:03:58,410 --> 00:04:04,074
+Stop two. The browser has an address. Now
+it opens a connection, using TCP.
+
+48
+00:04:04,674 --> 00:04:09,053
+Think of the internet as cutting
+everything into small packets that can get
+
+49
+00:04:09,053 --> 00:04:13,432
+lost, arrive twice, or arrive out of
+order. TCP's job is to make that feel like
+
+50
+00:04:13,432 --> 00:04:17,811
+one clean, reliable line.
+
+51
+00:04:18,536 --> 00:04:22,938
+But first, both sides must agree to talk.
+That's the three way handshake. The
+
+52
+00:04:22,938 --> 00:04:27,340
+browser sends SYN: can we talk? The server
+replies SYN ACK: yes, can you hear me? The
+
+53
+00:04:27,340 --> 00:04:31,742
+browser sends ACK: yes.
+
+54
+00:04:32,467 --> 00:04:37,879
+Three messages. But it costs one full
+round trip before any real data moves. A
+
+55
+00:04:37,879 --> 00:04:43,291
+round trip is there and back. If the
+server is in Mumbai and Asha is in Pune,
+
+56
+00:04:43,291 --> 00:04:48,703
+that's maybe twenty milliseconds. If it's
+in America, maybe two hundred.
+
+57
+00:04:49,553 --> 00:04:52,744
+That's why the distance to the server
+matters so much. You can make code faster.
+
+58
+00:04:52,744 --> 00:04:55,936
+You can't make light faster.
+
+59
+00:04:56,786 --> 00:05:03,223
+One newer twist: HTTP three runs on QUIC,
+which uses UDP instead, and merges the
+
+60
+00:05:03,223 --> 00:05:09,660
+connection and security steps to save a
+round trip. Same idea, fewer trips.
+
+61
+00:05:10,510 --> 00:05:15,986
+And TCP keeps working after the handshake.
+Every packet is numbered. The receiver
+
+62
+00:05:15,986 --> 00:05:21,462
+says, got everything up to packet forty.
+Anything missing gets sent again. That's
+
+63
+00:05:21,462 --> 00:05:26,938
+the reliable part, and it's why a page
+never arrives with a paragraph missing.
+
+64
+00:05:29,988 --> 00:05:35,342
+Stop three. The connection is open, but
+anyone on the same Wi-Fi could read it. So
+
+65
+00:05:35,342 --> 00:05:40,697
+now comes the TLS handshake. That's the S
+in HTTPS.
+
+66
+00:05:41,297 --> 00:05:45,142
+The browser says hello, and lists the
+encryption methods it supports. The server
+
+67
+00:05:45,142 --> 00:05:48,986
+replies with its choice, and its
+certificate.
+
+68
+00:05:49,711 --> 00:05:53,600
+A certificate is like an ID card for the
+website. It says, I really am shop dot
+
+69
+00:05:53,600 --> 00:05:57,490
+asha dot dev, and it's signed by a
+certificate authority that your browser
+
+70
+00:05:57,490 --> 00:06:01,379
+already trusts.
+
+71
+00:06:02,104 --> 00:06:06,722
+The browser checks the signature, the
+name, and the expiry date. If anything's
+
+72
+00:06:06,722 --> 00:06:11,339
+wrong, you get that big red, your
+connection is not private, page.
+
+73
+00:06:12,064 --> 00:06:17,050
+If it's all fine, both sides use a clever
+bit of maths, called a key exchange, to
+
+74
+00:06:17,050 --> 00:06:22,036
+agree on a secret key, without ever
+sending the key itself over the wire.
+
+75
+00:06:22,761 --> 00:06:26,657
+From now on, everything is encrypted with
+that key. In TLS one point three, all this
+
+76
+00:06:26,657 --> 00:06:30,552
+takes just one round trip.
+
+77
+00:06:31,402 --> 00:06:36,574
+And certificates are free now. Let's
+Encrypt gives them away, and most hosting
+
+78
+00:06:36,574 --> 00:06:41,747
+does it for you automatically. There's no
+excuse for plain http anymore.
+
+79
+00:06:42,597 --> 00:06:48,104
+One more nice touch, called HSTS. The
+server can tell the browser: for the next
+
+80
+00:06:48,104 --> 00:06:53,612
+year, only ever talk to me over https. So
+even if you type plain http, the browser
+
+81
+00:06:53,612 --> 00:06:59,119
+upgrades it before anything leaves your
+laptop.
+
+82
+00:07:02,169 --> 00:07:07,036
+Stop four. Finally, the browser sends the
+actual request. GET, slash, with headers
+
+83
+00:07:07,036 --> 00:07:11,903
+like the host name, cookies, and which
+formats it accepts.
+
+84
+00:07:12,503 --> 00:07:16,750
+But it usually doesn't reach your Node app
+directly. It reaches a reverse proxy
+
+85
+00:07:16,750 --> 00:07:20,996
+first, like Nginx, or a cloud load
+balancer.
+
+86
+00:07:21,721 --> 00:07:27,140
+A reverse proxy is the receptionist of
+your servers. Every visitor talks to the
+
+87
+00:07:27,140 --> 00:07:32,559
+receptionist, who decides where to send
+them. Visitors never see the rooms behind.
+
+88
+00:07:33,284 --> 00:07:39,124
+It does useful jobs. It handles TLS, so
+your app doesn't have to. It serves static
+
+89
+00:07:39,124 --> 00:07:44,965
+files like images straight from disk, very
+fast. It compresses responses.
+
+90
+00:07:45,690 --> 00:07:49,941
+And it routes. Requests to slash api go to
+the Node servers. Everything else goes to
+
+91
+00:07:49,941 --> 00:07:54,191
+the React build. With several Node
+servers, it spreads requests between them.
+
+92
+00:07:54,191 --> 00:07:58,442
+That's load balancing.
+
+93
+00:07:59,292 --> 00:08:03,525
+Your Express app gets the request, checks
+the session, maybe asks MongoDB for data,
+
+94
+00:08:03,525 --> 00:08:07,758
+builds the response, and sends it back
+through the proxy. Status two hundred, and
+
+95
+00:08:07,758 --> 00:08:11,991
+the HTML.
+
+96
+00:08:12,841 --> 00:08:17,263
+Then the browser's work begins. It reads
+the HTML, finds the CSS and JavaScript
+
+97
+00:08:17,263 --> 00:08:21,685
+files, and requests those too. Then it
+builds the page and paints it. Our half
+
+98
+00:08:21,685 --> 00:08:26,107
+second is up.
+
+99
+00:08:26,957 --> 00:08:32,085
+And the routing part of an Nginx config is
+only a few lines. location slash api,
+
+100
+00:08:32,085 --> 00:08:37,212
+proxy pass to the Node app on port three
+thousand. location slash, serve the React
+
+101
+00:08:37,212 --> 00:08:42,340
+build folder. That's honestly most of it.
+
+102
+00:08:45,390 --> 00:08:49,719
+Last part. Where did the time actually go?
+Let's add up the stopwatch.
+
+103
+00:08:50,319 --> 00:08:55,352
+DNS, maybe fifty milliseconds, if it
+wasn't cached. TCP handshake, one round
+
+104
+00:08:55,352 --> 00:09:00,384
+trip. TLS handshake, another round trip.
+Then the request and response, a third
+
+105
+00:09:00,384 --> 00:09:05,417
+round trip, plus the server's own thinking
+time.
+
+106
+00:09:06,142 --> 00:09:10,534
+Notice that most of it is waiting on
+distance, not computing. Three round trips
+
+107
+00:09:10,534 --> 00:09:14,927
+to a far away server can cost more than
+all your code.
+
+108
+00:09:15,652 --> 00:09:21,148
+So the big wins are simple. Put servers,
+or a CDN, close to your users. Reuse
+
+109
+00:09:21,148 --> 00:09:26,643
+connections, so you only shake hands once.
+Cache DNS and files.
+
+110
+00:09:27,368 --> 00:09:30,718
+Make the server fast too. Slow database
+queries from last episode show up right
+
+111
+00:09:30,718 --> 00:09:34,069
+here, as thinking time.
+
+112
+00:09:34,794 --> 00:09:38,618
+And send less. Smaller images, compressed
+responses, and fewer files, because every
+
+113
+00:09:38,618 --> 00:09:42,443
+extra file is more waiting.
+
+114
+00:09:43,293 --> 00:09:48,098
+Open DevTools, go to the Network tab, and
+hover over the timing for any request.
+
+115
+00:09:48,098 --> 00:09:52,904
+You'll see exactly these stops: DNS
+lookup, initial connection, SSL, waiting,
+
+116
+00:09:52,904 --> 00:09:57,709
+download. Now you know what each one
+means.
+
+117
+00:09:58,559 --> 00:10:03,405
+So next time a site feels slow, you won't
+guess. You'll open the waterfall and point
+
+118
+00:10:03,405 --> 00:10:08,251
+at the exact stop that's slow. In a team,
+that's a real superpower.
+
+119
+00:10:09,101 --> 00:10:13,523
+Try it yourself. Open the Network tab on
+any site, click one request, and open
+
+120
+00:10:13,523 --> 00:10:17,946
+Timing. Find the DNS, connection, SSL and
+waiting times. Then reload, and see what
+
+121
+00:10:17,946 --> 00:10:22,368
+got faster.
+
+122
+00:10:26,168 --> 00:10:29,552
+One. DNS turns the name into an IP
+address, with caches and TTLs at every
+
+123
+00:10:29,552 --> 00:10:32,936
+step.
+
+124
+00:10:33,661 --> 00:10:37,540
+Two. The TCP handshake opens the
+connection, then the TLS handshake secures
+
+125
+00:10:37,540 --> 00:10:41,418
+it. Each costs a round trip.
+
+126
+00:10:42,143 --> 00:10:45,994
+Three. A reverse proxy receives the
+request, handles TLS and static files, and
+
+127
+00:10:45,994 --> 00:10:49,845
+routes to your app servers.
+
+128
+00:10:51,195 --> 00:10:55,664
+Your task. Run dig on three websites and
+compare their TTLs.
+
+129
+00:10:56,264 --> 00:11:00,604
+Then put Nginx in front of a small Express
+app, routing slash api to Express and
+
+130
+00:11:00,604 --> 00:11:04,944
+serving a static page for everything else.
+
+131
+00:11:06,544 --> 00:11:11,757
+Next episode: scaling compute: bigger
+servers, more servers, or serverless.
+
+132
+00:11:12,357 --> 00:11:13,198
+See you soon.

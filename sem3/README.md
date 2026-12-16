@@ -17,7 +17,7 @@ Video lessons for every semester 3 subject, drawn on a chalkboard and voiced in 
 | Subject | Series | Episodes | Ready |
 |---|---|---|---|
 | Fundamentals of Data Science | [Data Science from Zero](#data-science-from-zero) | 24 | 14 |
-| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 16 |
+| Full Stack Web Development | [Full Stack from Zero](#full-stack-from-zero) | 22 | 17 |
 | Mathematics for AI/ML - II | [ML Maths from Zero](#ml-maths-from-zero) | 15 | 0 |
 | Advanced Programming with GO | [Go from Zero](#go-from-zero) | 20 | 0 |
 | Introduction to AI Applications & GenAI Systems | [Build with GenAI from Zero](#build-with-genai-from-zero) | 13 | 0 |
@@ -81,7 +81,7 @@ Twenty-two episodes: two catch-up episodes for React and the Node/Mongo backend,
 | 14 | Building real-time features: chat, typing, presence and notifications | 11:31 | [Watch](Full-Stack/ep14-building-real-time-features.mp4) | [srt](Full-Stack/subtitles/ep14-building-real-time-features.srt) |
 | 15 | WebRTC: peer-to-peer video and data, from getUserMedia to TURN | 11:04 | [Watch](Full-Stack/ep15-webrtc.mp4) | [srt](Full-Stack/subtitles/ep15-webrtc.srt) |
 | 16 | Database schema design: ER diagrams, keys, normalisation and query speed | 11:37 | [Watch](Full-Stack/ep16-database-schema-design.mp4) | [srt](Full-Stack/subtitles/ep16-database-schema-design.srt) |
-| 17 | What happens when you type a URL: DNS, TCP, TLS, HTTP and reverse proxies | ~15 min | coming soon |  |
+| 17 | What happens when you type a URL: DNS, TCP, TLS, HTTP and reverse proxies | 11:16 | [Watch](Full-Stack/ep17-what-happens-when-you-type.mp4) | [srt](Full-Stack/subtitles/ep17-what-happens-when-you-type.srt) |
 | 18 | Scaling compute: monolith vs distributed, vertical vs horizontal, load balancers and serverless | ~13 min | coming soon |  |
 | 19 | Scaling data: replication, sharding, SQL vs NoSQL and Redis caching | ~14 min | coming soon |  |
 | 20 | From 0 to 1 million users: scaling step by step | ~15 min | coming soon |  |
